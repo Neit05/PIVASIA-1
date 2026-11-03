@@ -1,0 +1,160 @@
+# Định nghĩa ngắn "là gì / KHÔNG phải gì" cho trường dễ nhầm (2026-10-24, người dùng chốt). Phục vụ qua GET /schema/{kind}
+# (khóa "definition"); planner lớp tìm 3 dùng trong prompt agent + prompt thẩm định. CHƯA dùng trong prompt trích xuất của
+# extractor (đổi prompt trích xuất -> phải tăng EXTRACTION_VERSION). Dựa trên lỗi đã gặp: experiments/2026-10-23_layer3-budget,
+# 2026-10-24_layer3-real-run, 2026-10-24_agent-verifier, 2026-10-17_ha-tinh-full.
+
+industrial:
+  rental_and_infrastructure_fees.serviced_land_rent: >-
+    Giá thuê lại ĐẤT CÓ HẠ TẦNG chủ đầu tư KCN chào cho nhà đầu tư thứ cấp, giữ đơn vị gốc (USD/m²/chu kỳ, /năm, VND…).
+    KHÔNG phải giá thuê nhà xưởng, phí quản lý, tiền thuê đất nộp Nhà nước hay bảng giá đất.
+  rental_and_infrastructure_fees.state_land_rent: >-
+    Tiền thuê đất nộp NHÀ NƯỚC (đơn giá thuê đất theo quy định của UBND tỉnh, thường VND/m²/năm, nhỏ). KHÔNG phải giá
+    chủ đầu tư hạ tầng chào.
+  rental_and_infrastructure_fees.factory_rent_usd_m2_year: >-
+    Giá thuê NHÀ XƯỞNG xây sẵn trong KCN (thường USD/m²/tháng). KHÔNG phải giá thuê đất, chi phí xây xưởng, hay kho của
+    khu khác.
+  rental_and_infrastructure_fees.high_rise_factory_rent_usd_m2_year: >-
+    Giá thuê nhà xưởng NHIỀU TẦNG (từ 2 tầng) trong KCN. Giá xưởng 1 tầng thông thường KHÔNG thuộc trường này.
+  rental_and_infrastructure_fees.infrastructure_usage_fee: >-
+    Phí SỬ DỤNG HẠ TẦNG (trả 1 lần cho cả thời hạn hoặc theo kỳ), giữ đơn vị gốc. KHÔNG phải tiền thuê đất, KHÔNG phải
+    phí quản lý / bảo dưỡng hằng năm.
+  rental_and_infrastructure_fees.management_fee_usd_m2_year: >-
+    Phí QUẢN LÝ, BẢO DƯỠNG / duy tu hạ tầng hằng năm (hoặc tháng) trên diện tích đất thuê. KHÔNG phải tiền thuê đất.
+  rental_and_infrastructure_fees.payment_methods: >-
+    Dạng tên : text — tên = khoản / mốc thanh toán (thuê đất, phí quản lý, sau khi ký biên bản…), text = cách trả (1 lần,
+    hằng năm, theo đợt...).
+  construction_costs.office_usd_m2: >-
+    Chi phí XÂY DỰNG văn phòng / suất vốn đầu tư (tiền / m² sàn). KHÔNG phải giá THUÊ văn phòng.
+  construction_costs.standard_factory_usd_m2: >-
+    Chi phí XÂY DỰNG nhà xưởng tiêu chuẩn / suất vốn đầu tư (tiền / m² sàn). KHÔNG phải giá THUÊ nhà xưởng.
+  investment_costs.electricity: >-
+    Giá bán điện cho sản xuất (theo cấp điện áp, khung giờ). KHÔNG phải công suất, điện áp hay số trạm biến áp.
+  investment_costs.water: >-
+    Giá nước sạch cấp cho doanh nghiệp. KHÔNG phải phí xử lý nước thải hay công suất nhà máy nước.
+  investment_costs.fuel: >-
+    Giá nhiên liệu doanh nghiệp mua (xăng, dầu, gas, khí...). Giá gas / dầu bán lẻ cấp tỉnh dùng được (ghi đúng đơn vị gốc).
+    KHÔNG phải nguồn cung / công suất cấp khí.
+  investment_costs.foreign_housing: >-
+    Tiền thuê nhà / căn hộ cho chuyên gia, người nước ngoài làm việc tại KCN hoặc khu vực lân cận. KHÔNG phải số căn hộ,
+    giá bán căn hộ.
+  investment_costs.labour: >-
+    Chi phí lao động: lương tối thiểu vùng, lương thực tế công nhân / kỹ sư (gồm chi phí lao động cũ của nhóm Lao động).
+    KHÔNG phải số lao động hay chỉ tiêu tuyển dụng.
+  investment_costs.transport: >-
+    Dạng tên : text — cước vận chuyển hàng (container, xe tải) từ KCN tới cảng / sân bay / trung tâm; tên = tuyến / loại
+    xe. KHÔNG phải khoảng cách hay thời gian di chuyển.
+  investment_costs.wastewater: >-
+    Phí xử lý nước thải (theo m³). KHÔNG phải phí môi trường chung hay giá nước sạch.
+  investment_costs.environmental: >-
+    Dạng tên : text — phí bảo vệ môi trường / thu gom, xử lý chất thải RẮN, chất thải nguy hại; tên = loại phí / chất thải.
+    KHÔNG phải phí xử lý NƯỚC THẢI (trường riêng).
+  investment_costs.customs: >-
+    Lệ phí / phí hải quan do NHÀ NƯỚC thu (lệ phí làm thủ tục, phí kiểm tra) cho tờ khai, container. KHÔNG phải giá
+    DỊCH VỤ khai thuê hải quan / logistics của doanh nghiệp tư nhân.
+  investment_costs.other: >-
+    Dạng tên : text — chi phí vận hành khác không thuộc các mục trên (phí viễn thông, phí an ninh...); tên = tên phí.
+  construction_costs.other_costs: >-
+    Chi phí xây dựng khác (đường nội bộ, hàng rào, PCCC...). KHÔNG phải giá thuê hay giá điện nước.
+  land_scale.domestic_enterprise_count: >-
+    Số DOANH NGHIỆP vốn trong nước đang hoạt động trong KCN. KHÔNG phải số dự án, số nhà đầu tư cộng dồn, hay số của
+    KCN mở rộng / nhiều KCN gộp. Không có số tổng -> tìm DANH SÁCH doanh nghiệp trong KCN (trang danh bạ doanh nghiệp,
+    vd idpvn.com) có cột loại hình và ĐẾM dòng vốn trong nước (ít nhất N).
+  land_scale.fdi_enterprise_count: >-
+    Số DOANH NGHIỆP FDI đang hoạt động trong KCN. KHÔNG phải số dự án FDI hay tổng số nhà đầu tư (trong + ngoài nước).
+    Không có số tổng -> tìm DANH SÁCH doanh nghiệp trong KCN (trang danh bạ doanh nghiệp, vd idpvn.com) có cột loại hình
+    và ĐẾM dòng FDI (ít nhất N).
+  technical_infrastructure.fuel_supply: >-
+    Nguồn cung nhiên liệu cho KCN (đường ống khí, kho xăng dầu, trạm cấp gas). KHÔNG phải giá nhiên liệu.
+  workforce.in_province_labour: >-
+    Dạng tên : text — nguồn lao động của CHÍNH tỉnh có KCN; tên = chỉ tiêu (dân số, trong độ tuổi lao động, tỷ lệ qua
+    đào tạo).
+  workforce.neighbouring_province_labour: >-
+    Dạng tên : text — nguồn lao động từ các TỈNH LÂN CẬN KCN; tên = tên tỉnh.
+  land_scale.occupancy_rate: >-
+    Tỷ lệ lấp đầy (%) trên đất công nghiệp của KCN, giữ số gốc; % của 1 giai đoạn / phân khu ghi giai đoạn ở note.
+  social_infrastructure.facilities: >-
+    Dạng tên : text, khóa cố định theo đặc tả KCN: kinter (mầm non), school, inter_school, college, hospital, market, golf,
+    resort, tourist + other (nhà ở công nhân…), general.
+  support_services.services: >-
+    Dạng tên : text, khóa cố định theo đặc tả KCN: bank, logistic, Securities (an ninh), advisor, audit, custom (hải
+    quan), restaurant + other, general.
+
+province:
+  industrial_land_cost.industrial_park_land_rent: >-
+    Giá thuê đất trong KCN của tỉnh (chủ đầu tư chào). Số của 1 KCN cụ thể = đại diện (phạm vi child). KHÔNG phải bảng giá
+    đất nhà nước, giá đất ở hay giá đấu giá quyền sử dụng đất ngoài KCN.
+  industrial_land_cost.industrial_cluster_land_rent: >-
+    Giá thuê đất trong CỤM công nghiệp (CCN). KHÔNG phải giá đất KCN.
+  industrial_land_cost.construction_price_index: >-
+    Bảng 1 "Chỉ số giá xây dựng CÔNG TRÌNH" của Sở Xây dựng (dòng công trình công nghiệp + hạ tầng kỹ thuật, kỳ mới
+    nhất). KHÔNG phải suất vốn đầu tư hay giá vật liệu.
+  industrial_land_cost.construction_cost_index: >-
+    Bảng 2 "Chỉ số giá PHẦN XÂY DỰNG" của Sở Xây dựng (dòng công trình công nghiệp + hạ tầng kỹ thuật). KHÔNG phải bảng 1
+    (cả công trình) hay chỉ số vật liệu.
+  industrial_land_cost.construction_material_price_index: >-
+    Bảng 4 "Chỉ số giá VẬT LIỆU xây dựng" theo loại vật liệu (xi măng, thép, cát…). Nguồn không có bảng này -> cột
+    "giá vật liệu" của bảng theo loại công trình (dòng công trình công nghiệp + hạ tầng kỹ thuật), ghi rõ ở note
+    (người dùng 2026-10-31). KHÔNG phải giá vật liệu bằng VND.
+  industrial_land.available_industrial_land: >-
+    Quỹ đất KCN của TOÀN tỉnh (tổng các KCN, không CCN): total / leased / available (ha), occupancy_rate (%). KHÔNG phải
+    số của 1 KCN.
+  industrial_land.industrial_park_count: >-
+    Số KCN đang hoạt động của tỉnh (không đếm khu kinh tế; KCN trong KKT vẫn đếm). KHÔNG phải số CCN.
+  industrial_land.industrial_cluster_count: >-
+    Số CCN (cụm công nghiệp) đang hoạt động của tỉnh. KHÔNG phải số KCN.
+  human_resources.trained_labor_rate: >-
+    Tỷ lệ lao động QUA ĐÀO TẠO (%) của tỉnh. KHÔNG phải tỷ lệ có bằng cấp, chứng chỉ (trường riêng).
+  human_resources.certified_labor_rate: >-
+    Tỷ lệ lao động qua đào tạo CÓ BẰNG CẤP, CHỨNG CHỈ (%) của tỉnh.
+  labor_cost.average_income_per_capita: >-
+    Thu nhập bình quân ĐẦU NGƯỜI của tỉnh (tháng / năm như nguồn). KHÔNG phải lương của người lao động hay 1 nhóm thu nhập.
+  labor_cost.average_salary_by_industry: >-
+    Lương / thu nhập bình quân của người lao động TOÀN tỉnh theo ngành, hoặc theo loại hình doanh nghiệp (nhà nước, FDI,
+    dân doanh) khi nguồn chỉ chia như vậy (người dùng 2026-10-30; note "theo loại hình doanh nghiệp"). KHÔNG phải lương
+    của 1 công ty hay mức lương trong tin tuyển dụng.
+  business_premises_cost.electricity_price: >-
+    Giá bán lẻ điện (sản xuất / kinh doanh) áp dụng tại tỉnh — biểu giá toàn quốc dùng được (phạm vi parent).
+  business_premises_cost.water_price: >-
+    Giá nước sạch cho sản xuất / kinh doanh tại tỉnh. KHÔNG phải phí nước thải.
+  business_premises_cost.business_premises_cost: >-
+    Giá thuê / mua mặt bằng dùng để KINH DOANH (văn phòng, cửa hàng, ki-ốt, mặt bằng bán lẻ, shophouse) tại tỉnh.
+    KHÔNG phải nhà để ở (-> giá nhà ở), giá thuê đất / nhà xưởng KCN.
+  housing_cost.housing_price: >-
+    Giá bán / giá thuê nhà dùng để Ở (căn hộ, chung cư, nhà riêng, phòng trọ, nhà ở xã hội) tại tỉnh. KHÔNG phải giá
+    đất ở / bảng giá đất, mặt bằng kinh doanh (văn phòng, cửa hàng, shophouse).
+  business_premises_cost.energy_price: >-
+    Giá năng lượng khác ngoài điện (gas, than, xăng dầu) tại tỉnh.
+  local_government_performance.par_index: >-
+    Chỉ số cải cách hành chính PAR Index cấp TỈNH (điểm / hạng trong 63 → 34 tỉnh). KHÔNG phải hạng khu vực hay chỉ số của
+    sở / huyện.
+  local_government_performance.papi_rank: >-
+    Chỉ số PAPI cấp tỉnh: HẠNG hoặc ĐIỂM tổng (một trong hai là đủ, có cả hai thì ghi cả hai). KHÔNG phải chỉ số thành phần.
+  political_intervention_in_business.transparency_rank: >-
+    Nội dung "Công khai, minh bạch" (trong việc ra quyết định) của PAPI cấp tỉnh: HẠNG hoặc ĐIỂM (một trong hai là đủ).
+    KHÔNG phải chỉ số thành phần "Tính minh bạch" của PCI.
+  political_intervention_in_business.corruption_control_rank: >-
+    Nội dung "Kiểm soát tham nhũng trong khu vực công" của PAPI cấp tỉnh: HẠNG hoặc ĐIỂM (một trong hai là đủ). KHÔNG
+    phải "Chi phí không chính thức" của PCI.
+  investment_licensing.public_administration_index: >-
+    Nội dung "Thủ tục hành chính công" của PAPI cấp tỉnh: HẠNG hoặc ĐIỂM. KHÔNG phải PAR Index, SIPAS (có trường riêng)
+    hay "Gia nhập thị trường" của PCI.
+  utility_cost.public_service_index: >-
+    Nội dung "Cung ứng dịch vụ công" của PAPI cấp tỉnh: HẠNG hoặc ĐIỂM. KHÔNG phải "Bộ chỉ số phục vụ người dân và doanh
+    nghiệp" (Văn phòng Chính phủ) hay SIPAS.
+  investment_licensing.e_government_index: >-
+    Nội dung "Quản trị điện tử" của PAPI cấp tỉnh (dùng cổng thông tin điện tử của chính quyền, internet, phúc đáp qua
+    cổng điện tử): HẠNG hoặc ĐIỂM. KHÔNG phải DTI / chỉ số chuyển đổi số (thuộc hạ tầng viễn thông).
+  local_government_performance.pci_rank: >-
+    Chỉ số năng lực cạnh tranh cấp tỉnh PCI (điểm / hạng toàn quốc). KHÔNG phải chỉ số thành phần hay mục tiêu.
+  investment_incentives.preferred_investment_sectors: >-
+    Ngành / lĩnh vực tỉnh ưu tiên thu hút đầu tư (danh mục chính thức). KHÔNG phải ngành hiện có hay ngành của 1 KCN.
+  previous_investor_experience.fdi_investment: >-
+    Vốn FDI của tỉnh, 3 khóa: cumulative_registered (lũy kế vốn đăng ký), registered_in_year (đăng ký trong năm),
+    disbursed_in_year (thực hiện trong năm). KHÔNG phải mục tiêu / kế hoạch thu hút.
+  previous_investor_experience.active_companies: >-
+    Số doanh nghiệp ĐANG HOẠT ĐỘNG trên địa bàn tỉnh. KHÔNG phải số đăng ký thành lập mới trong năm hay số dự án.
+  previous_investor_experience.active_companies_in_industrial_zones: >-
+    Số DOANH NGHIỆP đang hoạt động trong các KCN (khóa industrial_parks) và CCN (industrial_clusters) của tỉnh. KHÔNG
+    phải số dự án.
+  raw_materials_and_intermediate_goods.industrial_production_index: >-
+    Chỉ số sản xuất công nghiệp IIP (% so cùng kỳ) THỰC HIỆN. KHÔNG phải mục tiêu tăng trưởng hay tốc độ GRDP.

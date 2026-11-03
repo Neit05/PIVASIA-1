@@ -1,0 +1,228 @@
+# Nhóm và nhãn tiếng Việt của schema extractor — NGUỒN DUY NHẤT cho giao diện web và planner.
+# Thứ tự nhóm/trường = thứ tự hiển thị. Mỗi trường trong FIELD_PATHS (multipass.py) phải có nhãn ở đây
+# (kiểm tra bởi tests/test_schema_endpoint.py). Phục vụ qua GET /schema/{kind}.
+
+province:
+  - key: geographic_economy
+    label: "1. Địa kinh tế"
+    fields:
+      area: "Diện tích"
+      key_economic_region: "Vùng kinh tế trọng điểm"
+      socio_economic_region: "Vùng kinh tế – xã hội"
+  - key: ecosystem
+    label: "2. Hệ sinh thái"
+    fields:
+      min_temperature: "Nhiệt độ thấp nhất"
+      max_temperature: "Nhiệt độ cao nhất"
+      average_rainfall: "Lượng mưa trung bình"
+      disaster_risks: "Rủi ro thiên tai"
+      mineral_resources: "Tài nguyên khoáng sản"
+  - key: human_resources
+    label: "3. Nguồn nhân lực"
+    fields:
+      population: "Dân số"
+      population_density: "Mật độ dân số"
+      high_school_students: "Học sinh THPT"
+      vocational_students: "Học sinh học nghề"
+      college_students: "Sinh viên cao đẳng"
+      university_students: "Sinh viên đại học"
+      labor_force: "Lực lượng lao động"
+      trained_labor_rate: "Tỷ lệ lao động qua đào tạo"
+      certified_labor_rate: "Tỷ lệ lao động có bằng cấp, chứng chỉ"
+  - key: labor_cost
+    label: "4. Chi phí nhân công"
+    fields:
+      regional_minimum_wage: "Lương tối thiểu vùng"
+      average_salary_by_industry: "Lương bình quân theo ngành hoặc loại hình doanh nghiệp"
+      average_income_per_capita: "Thu nhập bình quân đầu người"
+  - key: transport_infrastructure
+    label: "5. Hạ tầng giao thông"
+    fields:
+      airports: "Sân bay"
+      seaports: "Cảng biển"
+      river_ports: "Cảng sông"
+      road_network: "Mạng lưới đường bộ"
+  - key: telecommunication_infrastructure
+    label: "6. Hạ tầng viễn thông"
+    fields:
+      ict_infrastructure_rank: "Xếp hạng hạ tầng CNTT – truyền thông"
+  - key: industrial_land
+    label: "7. Đất công nghiệp"
+    fields:
+      land_use_scale: "Quy mô sử dụng đất"
+      available_industrial_land: "Quỹ đất KCN của tỉnh"
+      industrial_park_count: "Số KCN đang hoạt động"
+      industrial_cluster_count: "Số CCN đang hoạt động"
+      wastewater_treatment_rate: "Tỷ lệ KCN xử lý nước thải đạt chuẩn"
+  - key: industrial_land_cost
+    label: "8. Chi phí đất công nghiệp"
+    fields:
+      industrial_park_land_rent: "Giá thuê đất KCN"
+      industrial_cluster_land_rent: "Giá thuê đất CCN"
+      construction_price_index: "Chỉ số giá xây dựng (CPI)"
+      construction_cost_index: "Chỉ số chi phí xây dựng của công trình (CCI)"
+      construction_material_price_index: "Chỉ số giá vật liệu xây dựng (CMPI)"
+  - key: business_premises_cost
+    label: "9. Chi phí mặt bằng kinh doanh"
+    fields:
+      business_premises_cost: "Chi phí mặt bằng kinh doanh"
+      electricity_price: "Giá điện"
+      water_price: "Giá nước"
+      energy_price: "Giá năng lượng"
+  - key: utility_cost
+    label: "10. Chi phí tiện ích"
+    fields:
+      cost_of_living_index: "Chỉ số giá sinh hoạt"
+      public_service_index: "Chỉ số cung ứng dịch vụ công (PAPI)"
+  - key: housing_cost
+    label: "11. Chi phí nhà ở"
+    fields:
+      annual_housing_floor_area: "Diện tích nhà ở xây mới trong năm"
+      housing_floor_area_per_capita: "Diện tích nhà ở bình quân đầu người"
+      housing_price: "Giá nhà ở"
+  - key: local_government_performance
+    label: "12. Hiệu quả chính quyền địa phương"
+    fields:
+      papi_rank: "Chỉ số PAPI"
+      par_index: "Chỉ số cải cách hành chính (PAR Index)"
+      pci_rank: "Chỉ số năng lực cạnh tranh cấp tỉnh (PCI)"
+  - key: political_intervention_in_business
+    label: "13. Mức độ can thiệp của chính trị vào kinh doanh"
+    fields:
+      transparency_rank: "Xếp hạng tính minh bạch trong việc ra quyết định của địa phương (PAPI)"
+      corruption_control_rank: "Xếp hạng kiểm soát tham nhũng trong khu vực công (PAPI)"
+  - key: investment_incentives
+    label: "14. Ưu đãi đầu tư"
+    fields:
+      preferred_investment_sectors: "Lĩnh vực ưu tiên thu hút đầu tư"
+  - key: investment_licensing
+    label: "15. Thủ tục cấp phép đầu tư"
+    fields:
+      public_administration_index: "Chỉ số thủ tục hành chính công (PAPI)"
+      e_government_index: "Chỉ số chính phủ điện tử (PAPI – quản trị điện tử)"
+  - key: previous_investor_experience
+    label: "16. Kinh nghiệm của những nhà đầu tư trước đó"
+    fields:
+      sipas_rank: "Chỉ số hài lòng SIPAS"
+      fdi_investment: "Vốn đầu tư FDI"
+      active_companies: "Số doanh nghiệp đang hoạt động"
+      active_companies_in_industrial_zones: "Số lượng công ty đang hoạt động trong các KCN/CCN"
+  - key: raw_materials_and_intermediate_goods
+    label: "17. Nguồn nguyên liệu và hàng hóa trung gian"
+    fields:
+      industrial_production_index: "Chỉ số sản xuất công nghiệp (IIP)"
+      fishery_output: "Sản lượng thủy sản"
+      wood_output: "Sản lượng gỗ"
+      poultry_population: "Đàn gia cầm"
+      food_production: "Sản lượng lương thực"
+industrial:
+  - key: identification
+    label: "1. Định danh"
+    fields:
+      entity_type: "Loại hình"
+      name_en: "Tên tiếng Anh"
+      name_vi: "Tên tiếng Việt"
+      name_jp: "Tên tiếng Nhật"
+      name_kr: "Tên tiếng Hàn"
+      name_cn: "Tên tiếng Trung"
+  - key: location
+    label: "2. Vị trí"
+    fields:
+      province: "Tỉnh / thành phố"
+      district: "Quận / huyện"
+      ward: "Phường / xã"
+      street: "Đường"
+      addr_number: "Số nhà"
+      latitude: "Vĩ độ"
+      longitude: "Kinh độ"
+  - key: maps
+    label: "3. Bản đồ quy hoạch"
+    fields:
+      map_url_500: "Bản đồ tỷ lệ 1/500"
+      map_url_2000: "Bản đồ tỷ lệ 1/2000"
+      map_url_10000: "Bản đồ tỷ lệ 1/10000"
+  - key: land_scale
+    label: "4. Quy mô đất"
+    fields:
+      total_area_ha: "Tổng diện tích (ha)"
+      industrial_area_ha: "Diện tích đất công nghiệp (ha)"
+      leased_industrial_area_ha: "Diện tích đã cho thuê (ha)"
+      occupancy_rate: "Tỷ lệ lấp đầy (%)"
+      domestic_enterprise_count: "Số doanh nghiệp trong nước"
+      fdi_enterprise_count: "Số doanh nghiệp FDI"
+      primary_industries: "Ngành nghề chính"
+      investor: "Chủ đầu tư"
+  - key: location_advantages
+    label: "5. Lợi thế vị trí"
+    fields:
+      description_vi: "Mô tả"
+      description_en: "Mô tả (tiếng Anh)"
+      transport_connections: "Kết nối giao thông"
+      infrastructure_notes: "Ghi chú hạ tầng"
+      other_advantages: "Lợi thế khác"
+  - key: operating_period
+    label: "6. Thời gian hoạt động"
+    fields:
+      founded_year: "Năm thành lập"
+      project_lifetime_years: "Thời hạn dự án (năm)"
+      status: "Tình trạng"
+  - key: technical_infrastructure
+    label: "7. Hạ tầng kỹ thuật"
+    fields:
+      electricity: "Cấp điện"
+      water_supply: "Cấp nước"
+      wastewater_and_waste: "Xử lý nước thải và chất thải"
+      telecommunications: "Viễn thông"
+      fire_prevention: "Phòng cháy chữa cháy"
+      site_infrastructure: "Hạ tầng nội khu"
+      fuel_supply: "Cung cấp nhiên liệu"
+  - key: workforce
+    label: "8. Lao động"
+    fields:
+      in_province_labour: "Lao động trong tỉnh"
+      neighbouring_province_labour: "Lao động các tỉnh lân cận"
+      main_training_fields: "Ngành đào tạo chính"
+  - key: social_infrastructure
+    label: "9. Hạ tầng xã hội"
+    fields:
+      facilities: "Tiện ích xã hội"
+      description: "Mô tả"
+  - key: support_services
+    label: "10. Dịch vụ hỗ trợ"
+    fields:
+      services: "Dịch vụ"
+      description_vi: "Mô tả"
+  - key: investment_sectors
+    label: "11. Ngành thu hút đầu tư"
+    fields:
+      priority_sectors: "Ngành ưu tiên"
+      other_sectors: "Ngành khác"
+  - key: rental_and_infrastructure_fees
+    label: "12. Giá thuê và phí hạ tầng"
+    fields:
+      serviced_land_rent: "Giá thuê lại đất có hạ tầng"
+      state_land_rent: "Tiền thuê đất nộp Nhà nước"
+      factory_rent_usd_m2_year: "Giá thuê nhà xưởng (USD/m²/năm)"
+      high_rise_factory_rent_usd_m2_year: "Giá thuê nhà xưởng cao tầng (USD/m²/năm)"
+      infrastructure_usage_fee: "Phí sử dụng hạ tầng"
+      management_fee_usd_m2_year: "Phí quản lý – bảo dưỡng (USD/m²/năm)"
+      payment_methods: "Phương thức thanh toán"
+  - key: construction_costs
+    label: "13. Chi phí xây dựng"
+    fields:
+      office_usd_m2: "Chi phí xây dựng văn phòng (USD/m²)"
+      standard_factory_usd_m2: "Chi phí xây dựng nhà xưởng tiêu chuẩn (USD/m²)"
+      other_costs: "Chi phí khác"
+  - key: investment_costs
+    label: "14. Chi phí đầu tư – vận hành"
+    fields:
+      electricity: "Điện"
+      water: "Nước"
+      fuel: "Nhiên liệu"
+      foreign_housing: "Tiền thuê nhà cho người nước ngoài"
+      labour: "Lao động"
+      transport: "Vận chuyển"
+      wastewater: "Xử lý nước thải"
+      environmental: "Môi trường"
+      customs: "Hải quan"
+      other: "Khác"

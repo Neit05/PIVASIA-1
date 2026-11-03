@@ -1,0 +1,75 @@
+# Lớp 2 — lọc theo mức liên quan trước khi gửi document cho LLM (app/extraction/relevance.py).
+# Từ khóa so khớp KHÔNG phân biệt hoa/thường, BỎ DẤU (vd "dan so" khớp "Dân số").
+
+# Bỏ cả mục (tiêu đề "## ...") có tên chứa các cụm này — chỉ giữ câu có SỐ KÈM ĐƠN VỊ bên trong.
+drop_sections:
+  - lich su
+  - van hoa
+  - am thuc
+  - di tich
+  - le hoi
+  - danh nhan
+  - nhan vat
+  - thu vien anh
+  - hinh anh
+  - tham khao
+  - chu thich
+  - lien ket ngoai
+  - xem them
+  - history
+  - culture
+  - cuisine
+  - gallery
+  - references
+  - external links
+  - see also
+  - notes
+
+# Từ khóa THEO PASS — NGUỒN DUY NHẤT (2026-10-17: bỏ danh sách `keywords` riêng cho chế độ đủ pass vì 2 danh sách lệch nhau).
+#   - chạy đủ pass: dùng HỢP từ khóa của mọi pass;
+#   - chỉ chạy một phần pass (validator tìm bổ sung 1 topic): từ khóa của các pass đó; dòng có số / hàng bảng chỉ giữ khi có
+#     từ khóa của pass ở chính dòng, dòng ngay trước hoặc tiêu đề mục.
+# Nhãn tiếng Việt của các trường (config/field_labels.yaml) TỰ thêm vào pass chứa trường (relevance._label_keywords).
+# Tránh từ quá ngắn sau khi bỏ dấu (dat=đất/đạt, gia=giá/Gia Long, bao=bão/báo): dùng cụm cụ thể.
+pass_keywords:
+  province:
+    geo: [dien tich, vi tri dia ly, vung kinh te, gay lu, gio mua, gio phon, mua bao, mua lu, ngap, ret hai, khi hau, nhiet do, luong mua, ky luc, thoi tiet,
+          con bao, bao lu, lu lut, lu quet, ngap ung, han han, gio lao, ret dam, suong muoi, xam nhap man,
+          sat lo, thien tai, dong dat, khoang san, area, climate, temperature, rainfall]
+    labor: [dan so, mat do, dan cu, lao dong, viec lam, luong toi thieu, tien luong, muc luong, thu nhap,
+            hoc sinh, sinh vien, dao tao, truong nghe, cao dang, dai hoc, thpt, trung hoc pho thong,
+            giao duc nghe nghiep, gdnn, hoc vien, population, density, labor, labour]
+    infra: [industrial, san bay, cang bien, cang song, ben cang, quoc lo, cao toc, duong sat, duong bo, giao thong,
+            vien thong, ict, chuyen doi so, dti, cong nghe thong tin, khu cong nghiep, kcn, cum cong nghiep, ccn,
+            khu kinh te, dat dai, su dung dat,
+            quy dat, dat cong nghiep, dat nong nghiep, dat lam nghiep, dat o, nuoc thai, airport, seaport, highway]
+    cost_gov: [tang truong, economy, gia thue, gia dat, gia dien, gia nuoc, gia nha, nha o, chi phi, chi so gia, pci, papi,
+               par index, sipas, minh bach, tham nhung, thu tuc hanh chinh, chinh phu dien tu, fdi,
+               chinh quyen so, dich vu cong, cai cach hanh chinh, scoli, gia sinh hoat, vat lieu xay dung,
+               mat bang, gia gas, gia than,
+               von dau tu, von dang ky, thu hut dau tu, uu dai, doanh nghiep, iip, chi so san xuat,
+               san luong, thuy san, khai thac go, gia cam, luong thuc, grdp]
+  industrial:
+    core: [thanh lap, khoi cong, thoi han, van hanh, hoat dong, dia chi, vi tri, xa, huyen, phuong,
+           tinh, thanh pho, toa do, kcn, ccn, khu cong nghiep, cum cong nghiep]
+    land: [area, investor, land, von, uu dai, dien tich, quy mo, chu dau tu, nha dau tu, lap day, cho thue, doanh nghiep, nganh, uu tien,
+           linh vuc, du an, von dau tu]
+    infra: [duong, giao thong, nuoc, dien, tram bien ap, cap nuoc, nuoc sach, xu ly, nuoc thai, chat thai, vien thong, cuu hoa,
+            pccc, giao thong noi bo, duong noi bo, san lap, lao dong, truong, benh vien, ky tuc, nha o,
+            dich vu, hai quan, ngan hang]
+    cost: [factory, rent, gia, usd, vnd, phi, chi phi, thue, cach, ket noi, cang, san bay, cao toc, quoc lo, ban do,
+           loi the, thanh toan]
+
+# Trần ký tự gửi LLM cho 1 document (áp cho cả văn bản đã lọc và toàn văn của lưới an toàn).
+# Vượt trần -> cắt ở ranh giới dòng (giữ phần đầu). Trang thống kê dài có thể > 100.000 ký tự.
+# 2026-10-30: 30000 -> 60000 — PDF chỉ số giá xây dựng (Sơn La Q3/2025) sau lọc 45.185 ký tự; trần 30.000 mất trọn
+# bảng 3, 4 quý III (nằm cuối file).
+max_chars_to_llm: 60000
+
+# Không lọc document ngắn hơn ngưỡng này (lọc không đáng, rủi ro mất dữ liệu). 2026-10-17: 3000 -> 10000 — trang ≤ 10.000
+# ký tự chỉ chiếm +8% (tỉnh) / +5% (KCN) ký tự gửi LLM nếu không lọc, nhưng hay mất số liệu vì thiếu từ khóa.
+min_chars_to_filter: 10000
+# Sau lọc mà còn ít hơn ngưỡng này -> dùng lại toàn văn (lưới an toàn).
+min_chars_after_filter: 400
+# Số dòng ngữ cảnh giữ quanh mỗi dòng liên quan.
+context_lines: 1

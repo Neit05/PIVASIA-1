@@ -1,0 +1,7 @@
+# Tỷ giá CỐ ĐỊNH dùng khi ánh xạ giá VND -> trường USD của schema cũ (app/normalization/mapping.py).
+# Người dùng chốt: tỷ giá BÁN chuyển khoản USD của Vietcombank ngày thu thập tỷ giá.
+# Đổi tỷ giá -> tăng MAPPING_VERSION (app/schema_catalog.py) để kho ánh xạ lại kết quả cũ (không gọi LLM).
+USD:
+  vnd_per_unit: 26070
+  date: "2026-10-09"
+  source: "Vietcombank — cột Bán (bán chuyển khoản), https://www.vietcombank.com.vn/api/exchangerates?date=2026-10-09 (cập nhật 2026-10-09 15:19 +07)"

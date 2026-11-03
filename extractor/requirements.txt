@@ -1,0 +1,27 @@
+# -*- coding: utf-8 -*-  (pip trên Windows đọc file theo bảng mã máy nếu thiếu dòng này)
+# ---------------------------------------------------------------------------
+# Extractor Agent - Python dependencies
+# Target runtime: Python 3.11+
+# ---------------------------------------------------------------------------
+
+# --- Core data modelling ---------------------------------------------------
+pydantic>=2.9,<3
+pydantic-settings>=2.5,<3
+
+# --- Normalization / matching ---------------------------------------------
+rapidfuzz>=3.9.7
+
+# --- LLM providers ---------------------------------------------------------
+openai>=1.40.0
+
+# --- HTTP / API layer ------------------------------------------------------
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+
+# --- Ảnh (bản đồ quy hoạch: lọc ảnh đồ họa, app/extraction/maps.py) ----------
+Pillow>=10.0
+
+# --- Config / utilities ----------------------------------------------------
+PyYAML>=6.0.1
+httpx>=0.27.0
+# (gói test: requirements-dev.txt)

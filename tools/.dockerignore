@@ -1,0 +1,9 @@
+# Không đưa vào build context: môi trường ảo, bí mật, dữ liệu, cache
+.venv/
+.venv-local/
+.env
+data/
+.pytest_tmp/
+__pycache__/
+*.pyc
+.git/

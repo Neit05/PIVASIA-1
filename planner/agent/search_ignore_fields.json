@@ -1,0 +1,38 @@
+{
+  "_ghi_chu": [
+    "Danh sách BỎ QUA (schema v2, docs/agents/schema-v2.md mục 'Danh sách bỏ qua', người dùng chốt 2026-10-27):",
+    "trường ở đây KHÔNG được tìm ở lớp 2 (tìm bổ sung) và lớp 3 (tìm nâng cao), kể cả khi trang Cài đặt chọn. Lớp 1 vẫn",
+    "trích nếu trang có; bản đồ vẫn đọc từ ảnh ở lớp 1. investment_costs.customs: đã điền sẵn (extractor static_values.yaml).",
+    "2026-10-30 (người dùng): thêm trường CHƯA TỪNG có giá trị trong mọi lần chạy đã lưu (output/*/day-du 60 file + kho 18",
+    "bản ghi; KCN 54 lần / 24 khu, tỉnh 24 lần / 6 tỉnh): KCN vĩ độ, kinh độ, giá thuê xưởng cao tầng, chi phí xây dựng văn",
+    "phòng, phí môi trường; tỉnh sinh viên cao đẳng, lương bình quân theo ngành. Trường mới của schema v2 (ít lần chạy) không xét.",
+    "2026-10-30 (người dùng): BỎ labor_cost.average_salary_by_industry khỏi danh sách — trường mở rộng nhận lương theo loại hình doanh nghiệp (trước đó trống vì nguồn hay chia theo loại hình DN, không theo ngành).",
+    "2026-10-31 (người dùng): thêm trường chỉ 1 thực thể từng có giá trị (quét 60 file output + kho): KCN tiền thuê đất nộp Nhà nước; tỉnh tỷ lệ lao động có bằng cấp, thu nhập bình quân đầu người, số CCN, tỷ lệ KCN xử lý nước thải, CCI, CMPI, giá năng lượng, số công ty trong KCN/CCN (giữ lương bình quân theo ngành). Đây là danh sách MẶC ĐỊNH — trang Cài đặt sửa được (thẻ 'Trường bỏ qua')."
+  ],
+  "industrial": [
+    "location.district",
+    "location.street",
+    "location.addr_number",
+    "location.latitude",
+    "location.longitude",
+    "maps.map_url_500",
+    "maps.map_url_2000",
+    "maps.map_url_10000",
+    "rental_and_infrastructure_fees.high_rise_factory_rent_usd_m2_year",
+    "construction_costs.office_usd_m2",
+    "investment_costs.environmental",
+    "investment_costs.customs",
+    "rental_and_infrastructure_fees.state_land_rent"
+  ],
+  "province": [
+    "human_resources.college_students",
+    "human_resources.certified_labor_rate",
+    "labor_cost.average_income_per_capita",
+    "industrial_land.industrial_cluster_count",
+    "industrial_land.wastewater_treatment_rate",
+    "industrial_land_cost.construction_cost_index",
+    "industrial_land_cost.construction_material_price_index",
+    "business_premises_cost.energy_price",
+    "previous_investor_experience.active_companies_in_industrial_zones"
+  ]
+}

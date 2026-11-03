@@ -1,0 +1,52 @@
+# Giá trị ĐIỀN SẴN (schema v2, 📌 — docs/agents/schema-v2.md mục "Điền sẵn"). Phục vụ qua GET /schema/{kind} (khóa
+# "static_values", đã ánh xạ sang đơn vị chuẩn của trường); planner điền sau khi gộp nguồn, CHỈ khi trường trống, mức xác
+# minh `static`, phạm vi `national`. Nguồn nêu mức khác -> giữ số của nguồn. Sửa file này khi văn bản đổi.
+#
+#   value:        tầng trung gian của trường (dict tên mục -> DataPoint như LLM trả) — đi qua cùng luật ánh xạ
+#   source:       văn bản căn cứ (ghi vào note / field_sources)
+#   when_raw:     (tùy chọn) chỉ điền khi raw_values của trường (giá trị không đưa được về kiểu / đơn vị) khớp regex này,
+#                 vd nguồn chỉ ghi "theo biểu giá EVN" mà không có số
+#   checked:      ngày kiểm tra văn bản còn hiệu lực
+
+industrial:
+  investment_costs.customs:
+    value:
+      "phí hải quan (hàng xuất nhập khẩu)": {value: 20000, unit: VND/tờ khai}
+    source: "Thông tư 14/2021/TT-BTC (lệ phí làm thủ tục hải quan 20.000 đồng/tờ khai), hiệu lực từ 05/4/2021"
+    checked: "2026-10-27 (caselaw.vn: còn hiệu lực)"
+  investment_costs.electricity:
+    # Biểu giá bán lẻ điện cho các ngành SẢN XUẤT, chưa gồm VAT (đồng/kWh). Khung giờ cao điểm / thấp điểm theo
+    # Quyết định 963/QĐ-BCT (22/4/2026). Tra 2026-10-30: chưa có quyết định điều chỉnh giá sau 10/5/2025.
+    value:
+      "giờ bình thường, cấp điện áp từ 110 kV trở lên": {value: 1811, unit: VND/kWh}
+      "giờ thấp điểm, cấp điện áp từ 110 kV trở lên": {value: 1146, unit: VND/kWh}
+      "giờ cao điểm, cấp điện áp từ 110 kV trở lên": {value: 3266, unit: VND/kWh}
+      "giờ bình thường, cấp điện áp từ 22 kV đến dưới 110 kV": {value: 1833, unit: VND/kWh}
+      "giờ thấp điểm, cấp điện áp từ 22 kV đến dưới 110 kV": {value: 1190, unit: VND/kWh}
+      "giờ cao điểm, cấp điện áp từ 22 kV đến dưới 110 kV": {value: 3398, unit: VND/kWh}
+      "giờ bình thường, cấp điện áp từ 6 kV đến dưới 22 kV": {value: 1899, unit: VND/kWh}
+      "giờ thấp điểm, cấp điện áp từ 6 kV đến dưới 22 kV": {value: 1234, unit: VND/kWh}
+      "giờ cao điểm, cấp điện áp từ 6 kV đến dưới 22 kV": {value: 3508, unit: VND/kWh}
+      "giờ bình thường, cấp điện áp dưới 6 kV": {value: 1987, unit: VND/kWh}
+      "giờ thấp điểm, cấp điện áp dưới 6 kV": {value: 1300, unit: VND/kWh}
+      "giờ cao điểm, cấp điện áp dưới 6 kV": {value: 3640, unit: VND/kWh}
+    source: "Quyết định 1279/QĐ-BCT ngày 09/5/2025 của Bộ Công Thương (giá bán lẻ điện sản xuất, chưa VAT), áp dụng từ 10/5/2025"
+    when_raw: "EVN|biểu giá|giá điện (của )?nhà nước|Bộ Công Thương|theo quy định"
+    checked: "2026-10-30"
+
+province:
+  # Giá điện sản xuất kinh doanh (người dùng 2026-10-31: như KCN). Trường tỉnh là 1 số -> mức đại diện = giờ bình thường,
+  # cấp điện áp 22 kV đến dưới 110 kV (cấp KCN thường đấu nối); các mức khác ở note. Biểu giá toàn quốc nên trang tỉnh
+  # thường không ghi (cổng tên chặn trang biểu giá) -> điền khi trống, KHÔNG cần when_raw. Giá NƯỚC không điền sẵn: do UBND
+  # từng tỉnh quy định.
+  business_premises_cost.electricity_price:
+    value:
+      value: 1833
+      unit: VND/kWh
+      period: "từ 10/5/2025"
+      note: >-
+        sản xuất, giờ bình thường, cấp điện áp 22 kV đến dưới 110 kV, chưa VAT; các mức khác (bình thường / thấp điểm /
+        cao điểm): từ 110 kV 1.811 / 1.146 / 3.266; 22–110 kV 1.833 / 1.190 / 3.398; 6–22 kV 1.899 / 1.234 / 3.508;
+        dưới 6 kV 1.987 / 1.300 / 3.640
+    source: "Quyết định 1279/QĐ-BCT ngày 09/5/2025 của Bộ Công Thương (giá bán lẻ điện sản xuất, chưa VAT), áp dụng từ 10/5/2025"
+    checked: "2026-10-30"

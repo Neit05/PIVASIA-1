@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pivasia-industrial-agent"
+version = "0.2.0"
+description = "MVP Agentic AI thu thap va cap nhat du lieu khu cong nghiep bang LangGraph"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "PIVASIA KLTN" }]
+dependencies = [
+  "beautifulsoup4>=4.12,<5",
+  "fastapi>=0.115,<1",
+  "httpx>=0.27,<1",
+  "pdfplumber>=0.11.4,<0.12",
+  "pydantic>=2.10,<3",
+  "python-dotenv>=1.0,<2",
+  "uvicorn[standard]>=0.32,<1",
+]
+
+[project.optional-dependencies]
+# Trình duyệt thật cho trang chống bot (browser.py). Sau khi cài: python -m playwright install chromium
+browser = [
+  "playwright>=1.49,<2",
+]
+dev = [
+  "pytest>=8.3,<10",
+  "pytest-cov>=6,<8",
+  "ruff>=0.11,<1",
+]
+
+[project.scripts]
+pivasia-agent = "industrial_data_agent.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+industrial_data_agent = ["banned_domains.txt"]
+
+[tool.pytest.ini_options]
+addopts = "-q --basetemp=.pytest_tmp"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

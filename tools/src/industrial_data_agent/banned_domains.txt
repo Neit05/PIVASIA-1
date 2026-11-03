@@ -1,0 +1,22 @@
+# Domain bị CẤM trong kết quả tìm kiếm (search.py): gửi Tavily `exclude_domains` + lọc lại kết quả.
+# Mỗi dòng 1 domain; khớp cả tên miền con (facebook.com -> web.facebook.com, m.facebook.com). Dòng bắt đầu bằng # = ghi chú.
+# Thêm domain khi nó luôn không đọc được / không bao giờ cho dữ liệu (xem thống kê trong docs/agents/checklist.md).
+
+# 2026-10-17 (người dùng): mạng xã hội / video — cần đăng nhập, không có nội dung đọc được.
+# Thống kê output: facebook 17 lần dùng, youtube 13 lần dùng, 0 bản ghi.
+facebook.com
+fb.com
+fb.watch
+youtube.com
+youtu.be
+
+# 2026-10-17 (người dùng duyệt): Cloudflare chặn mọi cách (tools, trình duyệt thật, Tavily extract) — 2 lần dùng, 0 bản ghi.
+thuvienphapluat.vn
+
+# 2026-10-17 (người dùng duyệt): mạng xã hội cần đăng nhập — cùng loại với Facebook (chặn trước).
+tiktok.com
+instagram.com
+zalo.me
+linkedin.com
+x.com
+twitter.com

@@ -1,0 +1,91 @@
+# Đơn vị chuẩn của từng trường — cấu trúc schema giữ nguyên (nhóm, trường, kiểu), chỉ cố định đơn vị.
+# Dùng bởi: app/normalization/field_units.py (quy đổi sau LLM), prompt từng pass (khối UNITS),
+# GET /schema/{kind} (đơn vị hiển thị / lưu kho).
+#
+#   unit: U            trường số / DataPoint: quy đổi value về U
+#   unit: [A, B]       đại lượng không đổi qua lại được (hạng vs điểm...): unit chuẩn hóa thành 1 trong các giá trị
+#   same_as: [X]       đơn vị nguồn X được coi như U (vd lượng mưa "mm" ≡ "mm/năm")
+#   each: U            dict tên mục -> số/DataPoint: mọi giá trị theo U. Dict số trần: khóa có thể mang đơn vị
+#                      nguồn trong ngoặc, vd "giá cao điểm (USD/kWh)" — quy đổi được thì bỏ ngoặc, không thì giữ
+#   keys: {k: U}       dict có khóa con chuẩn, mỗi khóa con 1 đơn vị. Khóa khác vẫn được giữ nguyên.
+#   accept: [...]      (KCN) đơn vị tầng TRUNG GIAN chấp nhận (LLM chép như nguồn); normalization/mapping.py đưa về `unit`
+#                      của schema cũ theo luật cố định (tháng×12, chu kỳ÷năm còn lại, VND÷tỷ giá...).
+#
+# Đường dẫn = schema cuối (v2). Tầng trung gian dùng tên trường pass riêng (multipass.FIELD_PATHS).
+# Trường LỎNG (schema v2: `tên : text`, xếp hạng, bảng chỉ số, dòng giá T13 / T14) KHÔNG khai đơn vị chuẩn — chép như nguồn.
+#
+# Quy đổi chỉ theo HỆ SỐ LŨY THỪA 10 (nghìn/triệu/tỷ, ha↔km2↔m2, kg↔tấn, kVA↔MVA, lít↔m3...) và đồng nghĩa
+# (đồng/đ/VNĐ = VND, km² = km2...). KHÔNG đổi tiền tệ (VND↔USD), KHÔNG đổi kỳ hạn (tháng↔năm, chu kỳ thuê).
+# Không quy đổi được -> GIỮ NGUYÊN giá trị + đơn vị gốc (không bỏ thông tin).
+
+province:
+  geographic_economy.area: {unit: km2}
+  ecosystem.min_temperature: {unit: "°C", same_as: [C, oC, "độ C"]}
+  ecosystem.max_temperature: {unit: "°C", same_as: [C, oC, "độ C"]}
+  ecosystem.average_rainfall: {unit: mm/năm, same_as: [mm]}
+  human_resources.population: {unit: người}
+  human_resources.population_density: {unit: người/km2}
+  human_resources.high_school_students: {unit: người}
+  human_resources.vocational_students: {unit: người}
+  human_resources.college_students: {unit: người}
+  human_resources.university_students: {unit: người}
+  human_resources.labor_force: {unit: người}
+  human_resources.trained_labor_rate: {unit: "%"}
+  human_resources.certified_labor_rate: {unit: "%"}
+  labor_cost.regional_minimum_wage: {unit: VND/tháng, same_as: [VND]}
+  labor_cost.average_salary_by_industry: {each: VND/tháng, same_as: [VND]}
+  labor_cost.average_income_per_capita: {unit: VND/tháng, same_as: [VND]}
+  transport_infrastructure.river_ports: {keys: {max_ship_capacity_tons: tấn, annual_capacity_thousand_tons: nghìn tấn}}
+  transport_infrastructure.road_network: {keys: {length_km: km, density_km_per_100km2: km/100km2}}
+  industrial_land.land_use_scale: {each: ha}
+  industrial_land.available_industrial_land: {keys: {total: ha, leased: ha, available: ha, occupancy_rate: "%"}}
+  industrial_land.industrial_park_count: {unit: khu}
+  industrial_land.industrial_cluster_count: {unit: cụm}
+  industrial_land.wastewater_treatment_rate: {unit: "%"}
+  industrial_land_cost.industrial_park_land_rent: {unit: [USD/m2/năm, USD/m2/chu kỳ, VND/m2/năm, VND/m2/chu kỳ]}
+  industrial_land_cost.industrial_cluster_land_rent: {unit: [USD/m2/năm, USD/m2/chu kỳ, VND/m2/năm, VND/m2/chu kỳ]}
+  business_premises_cost.electricity_price: {unit: VND/kWh}
+  business_premises_cost.water_price: {unit: VND/m3}
+  business_premises_cost.energy_price: {keys: {gas: VND/kg, coal: VND/tấn}}
+  housing_cost.annual_housing_floor_area: {unit: m2}
+  housing_cost.housing_floor_area_per_capita: {unit: m2/người}
+  previous_investor_experience.fdi_investment: {keys: {cumulative_registered: triệu USD, registered_in_year: triệu USD, disbursed_in_year: triệu USD}}
+  previous_investor_experience.active_companies: {unit: doanh nghiệp}
+  previous_investor_experience.active_companies_in_industrial_zones: {keys: {industrial_parks: doanh nghiệp, industrial_clusters: doanh nghiệp}}
+  raw_materials_and_intermediate_goods.industrial_production_index: {unit: "%"}
+  raw_materials_and_intermediate_goods.fishery_output: {unit: tấn}
+  raw_materials_and_intermediate_goods.wood_output: {unit: m3}
+  raw_materials_and_intermediate_goods.poultry_population: {unit: con}
+  raw_materials_and_intermediate_goods.food_production: {unit: tấn}
+
+industrial:
+  # Trường số của schema cũ: đơn vị nằm trong tên trường; tầng trung gian là DataPoint nhận `accept`.
+  land_scale.total_area_ha: {unit: ha, accept: [ha, km2, m2]}
+  land_scale.industrial_area_ha: {unit: ha, accept: [ha, km2, m2]}
+  land_scale.leased_industrial_area_ha: {unit: ha, accept: [ha, km2, m2]}
+  land_scale.occupancy_rate: {unit: "%"}
+  land_scale.domestic_enterprise_count: {unit: doanh nghiệp}
+  land_scale.fdi_enterprise_count: {unit: doanh nghiệp}
+  operating_period.project_lifetime_years: {unit: năm}
+  # K1 / K2: giá giữ đơn vị gốc (list), chỉ kèm số USD/m2/năm tính ra.
+  rental_and_infrastructure_fees.serviced_land_rent: {accept: [USD/m2/năm, USD/m2/tháng, USD/m2/chu kỳ, VND/m2/năm, VND/m2/tháng, VND/m2/chu kỳ]}
+  rental_and_infrastructure_fees.state_land_rent: {accept: [VND/m2/năm, USD/m2/năm]}
+  rental_and_infrastructure_fees.factory_rent_usd_m2_year: {unit: USD/m2/năm, accept: [USD/m2/năm, USD/m2/tháng, USD/m2/chu kỳ, VND/m2/năm, VND/m2/tháng, VND/m2/chu kỳ]}
+  rental_and_infrastructure_fees.high_rise_factory_rent_usd_m2_year: {unit: USD/m2/năm, accept: [USD/m2/năm, USD/m2/tháng, USD/m2/chu kỳ, VND/m2/năm, VND/m2/tháng, VND/m2/chu kỳ]}
+  rental_and_infrastructure_fees.infrastructure_usage_fee: {accept: [USD/m2/năm, USD/m2/tháng, USD/m2/chu kỳ, VND/m2/năm, VND/m2/tháng, VND/m2/chu kỳ]}
+  rental_and_infrastructure_fees.management_fee_usd_m2_year: {unit: USD/m2/năm, accept: [USD/m2/năm, USD/m2/tháng, USD/m2/chu kỳ, VND/m2/năm, VND/m2/tháng, VND/m2/chu kỳ]}
+  construction_costs.office_usd_m2: {unit: USD/m2, accept: [USD/m2, VND/m2]}
+  construction_costs.standard_factory_usd_m2: {unit: USD/m2, accept: [USD/m2, VND/m2]}
+  construction_costs.other_costs: {each: USD/m2}
+  # Dict hạ tầng: khóa con chuẩn; thông tin khác giữ ở khóa mô tả của LLM.
+  technical_infrastructure.electricity: {keys: {capacity_mva: MVA, voltage_kv: kV, substation_count: trạm}}
+  technical_infrastructure.water_supply: {keys: {capacity_m3_day: m3/ngày}}
+  technical_infrastructure.wastewater_and_waste: {keys: {capacity_m3_day: m3/ngày, solid_waste_tons_day: tấn/ngày}}
+  technical_infrastructure.site_infrastructure: {keys: {main_road_width_m: m, internal_road_width_m: m}}
+  investment_costs.electricity: {each: VND/kWh}
+  investment_costs.water: {each: VND/m3}
+  investment_costs.fuel: {each: VND/lít}
+  investment_costs.foreign_housing: {each: USD/tháng}
+  investment_costs.labour: {each: VND/tháng, same_as: [VND]}
+  investment_costs.wastewater: {each: VND/m3}
+  investment_costs.customs: {each: USD/tờ khai}

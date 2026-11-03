@@ -1,0 +1,50 @@
+# Toàn bộ hệ thống: planner (web :8080) + tools (:8000) + extractor (:8001).
+# Chạy:  docker compose up -d --build      (hoặc .\run-docker.ps1)
+# Dừng:  docker compose down
+#
+# Cấu hình / API key đọc từ 1 file .env chung ở gốc repo lúc CHẠY (env_file), KHÔNG nằm trong image.
+# Các service gọi nhau qua tên service trong mạng compose (tools, extractor) — ghi đè URL localhost trong .env.
+# Không chạy cùng lúc với bản venv (trùng cổng 8000/8001/8080).
+
+services:
+  tools:
+    build: ./tools
+    image: thuctap-tools:latest
+    env_file: ./.env
+    environment:
+      # Tavily key đã hết trong tháng (tools/src/industrial_data_agent/tavily_keys.py) — nhớ qua lần khởi động lại
+      TAVILY_KEY_STATE_PATH: /app/data/tavily_key_state.json
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+
+  extractor:
+    build: ./extractor
+    image: thuctap-extractor:latest
+    env_file: ./.env
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
+
+  web:
+    build: ./planner
+    image: thuctap-planner:latest
+    env_file: ./.env
+    environment:
+      TOOLS_BASE_URL: http://tools:8000
+      EXTRACTOR_BASE_URL: http://extractor:8001
+      OUTPUT_DIR: /app/output
+      STORE_PATH: /app/data/thuctap.db
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./output:/app/output
+      - ./data:/app/data
+    depends_on:
+      tools:
+        condition: service_healthy
+      extractor:
+        condition: service_healthy
+    restart: unless-stopped

@@ -1,0 +1,36 @@
+{
+  "_ghi_chu": [
+    "Trường nhận SUY LUẬN PHẠM VI (agent/record_merge.py; inference_type = scope, mức 'inferred'): số của phạm vi khác thực",
+    "thể vẫn vào bản ghi, nhãn phụ `scope` ghi phạm vi thật. Trường không có ở đây -> giữ lại trong merged_entity.held_values.",
+    "Người dùng chốt 2026-10-23: KCN nhận số toàn tỉnh / toàn quốc / khu vực (parent) cho chi phí đầu tư + chi phí xây dựng;",
+    "tỉnh nhận số của 1 KCN / CCN (child, 'đại diện') hoặc toàn quốc (parent) cho giá đất KCN/CCN, chỉ số giá xây dựng, giá",
+    "điện / nước / năng lượng / mặt bằng. KHÔNG nhận cho giá thuê đất / xưởng / phí hạ tầng của KCN (rental_and_infrastructure_fees):",
+    "mức chung của tỉnh áp cho 1 KCN cụ thể dễ sai nhiều."
+  ],
+  "province": [
+    "industrial_land_cost.industrial_park_land_rent",
+    "industrial_land_cost.industrial_cluster_land_rent",
+    "industrial_land_cost.construction_price_index",
+    "industrial_land_cost.construction_cost_index",
+    "industrial_land_cost.construction_material_price_index",
+    "business_premises_cost.business_premises_cost",
+    "business_premises_cost.electricity_price",
+    "business_premises_cost.water_price",
+    "business_premises_cost.energy_price"
+  ],
+  "industrial": [
+    "investment_costs.electricity",
+    "investment_costs.water",
+    "investment_costs.fuel",
+    "investment_costs.foreign_housing",
+    "investment_costs.labour",
+    "investment_costs.transport",
+    "investment_costs.wastewater",
+    "investment_costs.environmental",
+    "investment_costs.customs",
+    "investment_costs.other",
+    "construction_costs.office_usd_m2",
+    "construction_costs.standard_factory_usd_m2",
+    "construction_costs.other_costs"
+  ]
+}

@@ -1,0 +1,10 @@
+.venv/
+.venv-local/
+tests/
+__pycache__/
+*.pyc
+.env
+output/
+.git/
+README.md
+*.zip

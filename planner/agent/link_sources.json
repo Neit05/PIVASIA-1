@@ -1,0 +1,87 @@
+{
+ "_note": "Nguồn cho process tìm link (python -m agent.link_discovery run). Bắt buộc: name, url. Tùy chọn: entity_type (industrial | province), source_type (investor | directory | government | other), provinces (tỉnh gợi ý — chỉ ưu tiên khi so khớp, không bắt buộc), hints: delay_seconds, pagination (vd '?page={n}' — trang danh sách phân trang bằng JS), listing_urls (trang danh sách biết trước), skip_sitemap, follow_external (mặc định true), max_pages, detail_url_pattern (regex đường dẫn trang chi tiết — thay luật mặc định theo từ chỉ loại khu; bắt buộc cho nguồn TỈNH). ignore_robots: true = BỎ QUA robots.txt cho riêng nguồn đó (người dùng quyết định 2026-10-10 cho iipvietnam, robots cấm ?page=).",
+ "sources": [
+  {
+   "name": "iipvietnam",
+   "url": "https://iipvietnam.com/",
+   "entity_type": "industrial",
+   "source_type": "directory",
+   "hints": {
+    "delay_seconds": 3,
+    "skip_sitemap": true,
+    "follow_external": false,
+    "listing_urls": [
+     "https://iipvietnam.com/danh-ba-khu-cong-nghiep.html"
+    ],
+    "pagination": "?page={n}",
+    "ignore_robots": true
+   }
+  },
+  {
+   "name": "idpvn",
+   "url": "https://idpvn.com/",
+   "entity_type": "industrial",
+   "source_type": "directory",
+   "hints": {
+    "follow_external": false
+   }
+  },
+  {
+   "name": "vsip",
+   "url": "https://www.vsip.com.vn/",
+   "entity_type": "industrial",
+   "source_type": "investor"
+  },
+  {
+   "name": "becamex",
+   "url": "https://becamex.com.vn/",
+   "entity_type": "industrial",
+   "source_type": "investor",
+   "provinces": [
+    "Thành phố Hồ Chí Minh",
+    "Đồng Nai",
+    "Gia Lai",
+    "Lâm Đồng"
+   ]
+  },
+  {
+   "name": "viglacera",
+   "url": "https://viglaceraip.com/",
+   "entity_type": "industrial",
+   "source_type": "investor"
+  },
+  {
+   "name": "sonadezi",
+   "url": "https://sonadezi.com.vn/vi/",
+   "entity_type": "industrial",
+   "source_type": "investor",
+   "provinces": [
+    "Đồng Nai",
+    "Thành phố Hồ Chí Minh"
+   ]
+  },
+  {
+   "name": "tinhthanhvn",
+   "url": "https://tinhthanhvn.com/",
+   "entity_type": "province",
+   "source_type": "directory",
+   "hints": {
+    "detail_url_pattern": "^/province/[^/]+/?$",
+    "follow_external": false
+   }
+  },
+  {
+   "name": "kinhtexaydung",
+   "url": "https://kinhtexaydung.gov.vn/chuyen-muc-thong-tin-cong-bo/gia-cong-bo-cua-dia-phuong/",
+   "entity_type": "province",
+   "source_type": "government",
+   "hints": {
+    "adapter": "kinhtexaydung_csg",
+    "delay_seconds": 2,
+    "follow_external": false,
+    "replace_previous": true,
+    "_note": "Chỉ số giá xây dựng của Sở Xây dựng (Viện Kinh tế xây dựng – Bộ Xây dựng tổng hợp). Chạy lại mỗi quý. Link tỉnh cũ = review (chờ schema v2 chia theo tỉnh cũ). 2026-10-30."
+   }
+  }
+ ]
+}

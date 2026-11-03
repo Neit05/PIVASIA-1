@@ -1,0 +1,11 @@
+# Không đưa vào image: môi trường ảo, bí mật, cache, test
+.venv/
+.venv-local/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+tests/
+requirements-dev.txt
+.git/

@@ -1,0 +1,42 @@
+# Repo chỉ chứa những gì cần để khởi động hệ thống.
+
+# Bí mật / cấu hình máy
+.env
+**/.env
+
+# Môi trường ảo, cache, build
+.venv*/
+**/.venv*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.pytest_tmp/
+.ruff_cache/
+.test-runs/
+*.egg-info/
+build/
+dist/
+
+# Dữ liệu sinh ra khi chạy
+output/
+logs/
+data/
+
+# Tài liệu / thử nghiệm nội bộ (không cần để chạy)
+CLAUDE.md
+experiments/
+.claude/
+/docs/
+/GLOSSARY.md
+/PRODUCT.md
+/DESIGN.md
+.impeccable/
+.archify/
+report/
+
+# Cấu hình editor
+.vscode/
+
+# Test và tài nguyên không dùng khi chạy
+**/tests/
+extractor/requirements-dev.txt

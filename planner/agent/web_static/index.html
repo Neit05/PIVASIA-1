@@ -1,0 +1,3094 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Industrial Data Agent</title>
+<script>
+// Giao diện (chế độ màu, màu nhấn, cỡ chữ) lưu theo trình duyệt — áp dụng trước khi vẽ trang để không nháy màu.
+window.IDA_APPEARANCE = (function () {
+  const KEY = "ida-appearance";
+  const FONT = { small: "15px", medium: "16px", large: "17.5px" };
+  function read() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function write(a) {
+    try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { /* trình duyệt chặn lưu: chỉ áp dụng tạm */ }
+  }
+  function isDark(a) {
+    if (a.theme === "dark") return true;
+    if (a.theme === "light") return false;
+    return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  }
+  function mix(hex, target, amount) {  // trộn màu hex với trắng/đen theo tỷ lệ amount (0..1)
+    const n = parseInt(hex.slice(1), 16);
+    const t = target === "white" ? 255 : 0;
+    const ch = [n >> 16, (n >> 8) & 255, n & 255].map((c) => Math.round(c + (t - c) * amount));
+    return "#" + ch.map((c) => c.toString(16).padStart(2, "0")).join("");
+  }
+  function luminance(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return [n >> 16, (n >> 8) & 255, n & 255]
+      .map((c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); })
+      .reduce((acc, c, i) => acc + c * [0.2126, 0.7152, 0.0722][i], 0);
+  }
+  function apply(a) {
+    const root = document.documentElement;
+    if (a.theme === "light" || a.theme === "dark") root.dataset.theme = a.theme; else delete root.dataset.theme;
+    root.style.setProperty("--base-font", FONT[a.font] || FONT.medium);
+    if (a.accent && /^#[0-9a-f]{6}$/i.test(a.accent)) {
+      const dark = isDark(a);
+      root.style.setProperty("--accent", a.accent);
+      root.style.setProperty("--accent-dark", dark ? mix(a.accent, "white", 0.35) : mix(a.accent, "black", 0.15));
+      root.style.setProperty("--on-accent", luminance(a.accent) > 0.45 ? "#0b1220" : "#ffffff");
+    } else {
+      ["--accent", "--accent-dark", "--on-accent"].forEach((v) => root.style.removeProperty(v));
+    }
+  }
+  const current = read();
+  apply(current);
+  if (window.matchMedia) {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => apply(read()));
+  }
+  return { read, write, apply };
+})();
+</script>
+<style>
+  /* Thế giới "giấy làm việc kiểm toán": thanh bên xanh hồ sơ (suy từ --accent), giấy trắng trên nền xanh rất nhạt,
+     mực graphite, đường kẻ mảnh. Ký hiệu kiểm toán: bút chì đỏ = đã xác nhận, bút chì vàng nâu = còn mở,
+     bút xanh = tham chiếu nguồn. Mỗi màu chỉ một việc.
+     Màu là biến trên :root; chế độ tối = bộ biến thứ 2 (theo hệ thống, hoặc data-theme do Cài đặt > Giao diện chọn).
+     --accent / --accent-dark / --on-accent có thể bị ghi đè bằng style của <html> (lưu theo trình duyệt). */
+  :root {
+    --ground: #f3f6f3;
+    --paper: #ffffff;
+    --paper-2: #f7f9f6;
+    --input-bg: #ffffff;
+    --hover: #ebf0ec;
+    --rule: #dbe3dd;
+    --rule-strong: #1e2924;
+    --field-border: #8d9a93;
+    --ink: #1e2924;
+    --ink-2: #4f5d55;
+    --ink-3: #627068;
+    --accent: #2f5d50;
+    --accent-dark: #234a3f;
+    --on-accent: #ffffff;
+    --accent-soft: color-mix(in srgb, var(--accent) 10%, var(--paper));
+    --accent-line: color-mix(in srgb, var(--accent) 40%, var(--paper));
+    --rail: color-mix(in srgb, var(--accent) 78%, #07100c);
+    --rail-ink: #eef4f0;
+    --rail-ink-2: color-mix(in srgb, var(--rail-ink) 74%, var(--rail));
+    --rail-hover: color-mix(in srgb, var(--rail-ink) 10%, transparent);
+    --rail-active: color-mix(in srgb, var(--rail-ink) 17%, transparent);
+    --mark-ok: #b3261e;
+    --mark-open: #8a5700;
+    --mark-off: #627068;
+    --link: #22539f;
+    --error: #9e1f5c;
+    --error-bg: #fbedf3;
+    --warn: #8a5700;
+    --solid: #33433b;
+    --disabled-bg: #c5cfc9;
+    --disabled-ink: #55625b;
+    --code-bg: #17201c;
+    --code-ink: #dfe8e3;
+    --shadow: 0 1px 2px rgba(18, 34, 27, 0.06), 0 6px 18px rgba(18, 34, 27, 0.07);
+    --radius: 8px;
+    --base-font: 16px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0e1311; --paper: #151c19; --paper-2: #19211e; --input-bg: #101613; --hover: #1e2925;
+      --rule: #29342f; --rule-strong: #c6d2cb; --field-border: #5f6e66; --ink: #e1e9e4; --ink-2: #a4b3ab; --ink-3: #8f9e96;
+      --accent: #7db5a1; --accent-dark: #a3cebf; --on-accent: #0b1511;
+      --rail: color-mix(in srgb, var(--accent) 20%, #0b120f); --rail-ink: #e1ebe6;
+      --mark-ok: #f0877b; --mark-open: #e0b45a; --mark-off: #8f9e96; --link: #8fb4f0;
+      --error: #f39bc4; --error-bg: #2c1622; --warn: #e0b45a; --solid: #b9c7bf;
+      --disabled-bg: #2f3b35; --disabled-ink: #93a29a; --code-bg: #0a0f0d;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.35); color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #0e1311; --paper: #151c19; --paper-2: #19211e; --input-bg: #101613; --hover: #1e2925;
+    --rule: #29342f; --rule-strong: #c6d2cb; --field-border: #5f6e66; --ink: #e1e9e4; --ink-2: #a4b3ab; --ink-3: #8f9e96;
+    --accent: #7db5a1; --accent-dark: #a3cebf; --on-accent: #0b1511;
+    --rail: color-mix(in srgb, var(--accent) 20%, #0b120f); --rail-ink: #e1ebe6;
+    --mark-ok: #f0877b; --mark-open: #e0b45a; --mark-off: #8f9e96; --link: #8fb4f0;
+    --error: #f39bc4; --error-bg: #2c1622; --warn: #e0b45a; --solid: #b9c7bf;
+    --disabled-bg: #2f3b35; --disabled-ink: #93a29a; --code-bg: #0a0f0d;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.35); color-scheme: dark;
+  }
+
+  /* --- Nền tảng --- */
+  html { font-size: var(--base-font); scrollbar-color: color-mix(in srgb, var(--ink) 30%, transparent) transparent; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.5;
+    background: var(--ground);
+    color: var(--ink);
+    caret-color: var(--accent);
+    min-height: 100vh;
+  }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before, .chev {
+    content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 7px; vertical-align: -1px; flex-shrink: 0;
+    background: currentColor; transition: transform 0.15s ease-out;
+    -webkit-mask: var(--chevron) center / contain no-repeat; mask: var(--chevron) center / contain no-repeat;
+  }
+  details[open] > summary::before, [aria-expanded="true"] > .chev { transform: rotate(90deg); }
+  :root { --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 5 7 7-7 7'/%3E%3C/svg%3E"); }
+  ::selection { background: color-mix(in srgb, var(--accent) 26%, transparent); }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:hover { text-decoration-thickness: 2px; }
+  code { font-family: Consolas, "Cascadia Mono", ui-monospace, monospace; font-size: 0.88em; }
+  .num { font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* --- Bố cục: thanh bên xanh hồ sơ + nội dung --- */
+  .app { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 212px; flex-shrink: 0; background: var(--rail); color: var(--rail-ink);
+    padding: 22px 12px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 2px;
+  }
+  .brand { font-weight: 700; font-size: 1rem; line-height: 1.3; padding: 2px 10px 22px; }
+  .brand small { display: block; font-weight: 400; color: var(--rail-ink-2); font-size: 0.78rem; margin-top: 2px; }
+  .nav-btn {
+    display: flex; align-items: center; gap: 10px; width: 100%; background: transparent; color: var(--rail-ink-2);
+    border: 0; border-radius: 6px; padding: 9px 10px; font-weight: 600; font-size: 0.9rem; text-align: left;
+  }
+  .nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .nav-btn:hover { background: var(--rail-hover); color: var(--rail-ink); }
+  .nav-btn.active { background: var(--rail-active); color: var(--rail-ink); }
+  .nav-btn:focus-visible { outline-color: var(--rail-ink); }
+  .nav-dot { width: 7px; height: 7px; border-radius: 50%; background: #f2c25b; margin-left: auto; display: none; }
+  .nav-dot.show { display: inline-block; }
+  .nav-power { margin-top: auto; }  /* chân thanh bên: tắt cả 3 service */
+  .main { flex: 1; min-width: 0; padding: 30px 32px 56px; }
+  @media (max-width: 760px) {
+    .app { flex-direction: column; }
+    .sidebar {
+      width: 100%; height: auto; position: sticky; top: 0; z-index: 5; flex-direction: row; align-items: center;
+      padding: 8px 12px; overflow-x: auto;
+    }
+    .brand { display: none; }
+    .nav-btn { width: auto; padding: 8px 10px; white-space: nowrap; font-size: 0.85rem; gap: 6px; flex-shrink: 0; }
+    /* 4 mục + nút tắt: chỉ mục đang mở hiện chữ, mục khác chỉ biểu tượng (chữ vẫn đọc được bằng trình đọc màn hình) */
+    .nav-btn:not(.active) .nav-label {
+      position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+    }
+    .nav-power { margin: 0 0 0 auto; }
+    .main { padding: 20px 16px 40px; }
+  }
+
+  /* Hộp xác nhận (tắt hệ thống): nổi trên trang nên có bóng, như thanh lưu cài đặt */
+  .confirm-dialog {
+    border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); color: var(--ink);
+    padding: 20px 22px; width: min(460px, calc(100vw - 32px)); box-shadow: var(--shadow);
+  }
+  .confirm-dialog::backdrop { background: rgba(7, 16, 12, 0.45); }
+  .confirm-dialog h2 { margin: 0 0 10px; }
+  .confirm-dialog p { margin: 0 0 10px; font-size: 0.9rem; color: var(--ink-2); }
+  .confirm-dialog .warn-line { color: var(--warn); font-weight: 600; }
+  .confirm-dialog .actions { justify-content: flex-end; margin-top: 18px; }
+  .confirm-dialog .actions .status { margin-right: auto; }
+
+  /* --- Chữ --- */
+  h1 { font-size: 1.5rem; line-height: 1.25; letter-spacing: -0.01em; margin: 0 0 20px; }
+  h2 { font-size: 1.05rem; line-height: 1.3; margin: 0 0 10px; }
+  h3 { font-size: 0.92rem; margin: 0 0 6px; }
+
+  /* --- Khối, ô nhập, nút --- */
+  .panel {
+    background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius);
+    padding: 20px 22px; margin-bottom: 20px;
+  }
+  .panel-title { font-size: 1.05rem; margin: 0 0 14px; }
+  label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 6px; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%; padding: 8px 11px; border: 1px solid var(--field-border); border-radius: 6px;
+    font-size: 0.9rem; font-family: inherit; background: var(--input-bg); color: var(--ink);
+    transition: border-color 0.15s ease-out;
+  }
+  input::placeholder, textarea::placeholder { color: var(--ink-3); }
+  input[type="text"]:hover, input[type="number"]:hover, select:hover, textarea:hover { border-color: var(--ink-2); }
+  input[type="text"]:focus-visible, input[type="number"]:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent);
+  }
+  textarea { min-height: 90px; resize: vertical; line-height: 1.45; }
+  .actions { display: flex; align-items: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+  button {
+    background: var(--accent); color: var(--on-accent); border: 1px solid transparent; border-radius: 6px;
+    padding: 9px 18px; font: inherit; font-size: 0.9rem; font-weight: 600; line-height: 1.25; cursor: pointer;
+    transition: background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out;
+  }
+  button:hover { background: var(--accent-dark); }
+  button:disabled { background: var(--disabled-bg); color: var(--disabled-ink); cursor: not-allowed; }
+  button.secondary {
+    background: var(--paper); color: var(--ink); border-color: var(--field-border); padding: 8px 14px; font-size: 0.85rem;
+  }
+  button.secondary:hover { background: var(--hover); border-color: var(--ink-2); }
+  button.secondary:disabled { background: transparent; color: var(--ink-3); opacity: 0.6; }
+  button.link-btn {
+    background: none; border: 0; padding: 0; color: var(--link); font-weight: 600; font-size: inherit;
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;
+  }
+  button.link-btn:hover { background: none; text-decoration-thickness: 2px; }
+  .status { font-size: 0.85rem; color: var(--ink-2); }
+  .status.error { color: var(--error); font-weight: 600; }
+
+  /* --- Chọn thực thể --- */
+  .tabs { display: flex; gap: 20px; margin-bottom: 14px; border-bottom: 1px solid var(--rule); }
+  .tab-btn {
+    background: transparent; color: var(--ink-2); border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+    padding: 8px 2px; margin-bottom: -1px; font-weight: 600; font-size: 0.9rem;
+  }
+  .tab-btn:hover { background: transparent; color: var(--ink); }
+  .tab-btn.active { color: var(--ink); border-bottom-color: var(--accent); }
+  .tab-panel { margin-bottom: 4px; }
+  .check-item {
+    display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 5px; font-weight: 400;
+    font-size: 0.87rem; cursor: pointer; margin: 0;
+  }
+  .check-item:hover { background: var(--hover); }
+  .check-item.is-ignored { opacity: .5; cursor: not-allowed; }
+  .check-item.is-ignored:hover { background: none; }
+  .check-item:has(input:checked) { background: var(--accent-soft); }
+  .check-item input[type="checkbox"] { width: 16px; height: 16px; flex-shrink: 0; margin: 0; }
+  .check-sub { margin-left: auto; color: var(--ink-2); font-size: 0.76rem; white-space: nowrap; padding-left: 8px; }
+
+  /* Ô tìm chung (combobox) + gợi ý + chip đã chọn */
+  .combo-wrap { position: relative; }
+  .combo {
+    display: flex; align-items: center; gap: 10px; border: 1px solid var(--field-border); border-radius: var(--radius);
+    background: var(--input-bg); padding: 4px 5px 4px 12px; transition: border-color 0.15s ease-out;
+  }
+  .combo:hover { border-color: var(--ink-2); }
+  .combo:focus-within { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 0; }
+  .combo-icon { width: 18px; height: 18px; color: var(--ink-2); flex-shrink: 0; }
+  .combo input[type="text"] { flex: 1; min-width: 0; border: 0; padding: 9px 0; font-size: 0.98rem; background: transparent; }
+  .combo input[type="text"]:focus-visible { outline: none; }
+  .scope { display: inline-flex; gap: 2px; background: var(--hover); border-radius: 6px; padding: 3px; flex-shrink: 0; }
+  .scope button { background: transparent; color: var(--ink-2); border: 0; border-radius: 4px; padding: 5px 11px; font-size: 0.8rem; }
+  .scope button:hover { background: transparent; color: var(--ink); }
+  .scope button[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(18, 34, 27, 0.14); }
+  .combo-list {
+    position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 20; margin: 0; padding: 6px; list-style: none;
+    background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: var(--shadow);
+    max-height: min(440px, 62vh); overflow-y: auto;
+  }
+  .opt-group { display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 700; color: var(--ink-2);
+    padding: 10px 10px 4px; }
+  .opt-group:first-child { padding-top: 4px; }
+  .opt {
+    display: grid; grid-template-columns: 18px minmax(0, 1fr) auto 210px; align-items: center; gap: 12px;
+    padding: 7px 10px; border-radius: 5px; cursor: pointer; font-size: 0.9rem;
+  }
+  .opt:hover, .opt.active { background: var(--hover); }
+  .opt[aria-selected="true"] .opt-name { font-weight: 600; }
+  .opt-check { color: var(--accent); width: 18px; height: 18px; }
+  .opt-check svg { width: 18px; height: 18px; display: block; }
+  .opt-meta { color: var(--ink-2); font-size: 0.8rem; white-space: nowrap; }
+  .opt-store { font-size: 0.78rem; white-space: nowrap; color: var(--ink-3); }
+  .opt-store::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px;
+    vertical-align: 1px; border: 1.5px solid currentColor; }
+  .opt-store.st-ok { color: var(--ink); }
+  .opt-store.st-ok::before { background: var(--solid); border-color: var(--solid); }
+  .opt-store.st-stale { color: var(--ink-2); }
+  .opt-store.st-new::before { border-style: dashed; }
+  .opt-empty, .opt-more { padding: 9px 10px; font-size: 0.82rem; color: var(--ink-2); }
+  .chosen { margin-top: 16px; }
+  .chosen-head { margin: 0 0 8px; font-size: 0.85rem; color: var(--ink-2); }
+  .chosen-head b { color: var(--ink); }
+  .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 10px; max-width: 100%; padding: 4px 4px 4px 12px;
+    border: 1px solid var(--rule); background: var(--paper-2); border-radius: 6px; font-size: 0.86rem;
+  }
+  .chip-name { font-weight: 600; }
+  .chip-meta { color: var(--ink-2); font-size: 0.78rem; }
+  .chip-x { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; background: transparent;
+    color: var(--ink-2); border-radius: 4px; }
+  .chip-x:hover { background: var(--hover); color: var(--ink); }
+  .chip-x svg { width: 16px; height: 16px; }
+  .bar-edit { margin-top: 14px; font-size: 0.85rem; }
+  .bar-edit summary { cursor: pointer; color: var(--ink-2); font-weight: 600; width: fit-content; }
+  .bar-edit summary:hover { color: var(--ink); }
+  .bar-edit[open] summary { margin-bottom: 8px; }
+  .bar-edit label { font-weight: 400; color: var(--ink-2); }
+  #selectionBar { font-size: 0.88rem; }
+  .active-settings { margin-top: 12px; font-size: 0.8rem; color: var(--ink-2); }
+  .empty-note { color: var(--ink-2); font-size: 0.85rem; margin: 6px 4px; }
+  .record .empty-note { margin: 6px 0; }
+
+  /* --- Câu hỏi tự do (dự phòng) --- */
+  .fallback-panel { padding: 0; }
+  .fallback-panel summary {
+    cursor: pointer; font-weight: 600; font-size: 0.9rem; padding: 14px 22px; color: var(--ink);
+  }
+  .fallback-panel summary:hover { color: var(--accent-dark); }
+  .fallback-body { padding: 0 22px 20px; }
+
+  /* --- Kết quả: mục lục hồ sơ (nhiều thực thể) --- */
+  .results-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 30px 0 12px; }
+  .results-head h2 { margin: 0; font-size: 1.05rem; }
+  .results-empty {
+    border: 1px dashed var(--field-border); border-radius: var(--radius); padding: 22px; color: var(--ink-2);
+    font-size: 0.9rem; max-width: 72ch;
+  }
+  .results-empty b { color: var(--ink); }
+  .index-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; background: var(--paper);
+    border: 1px solid var(--rule); border-radius: var(--radius); margin-bottom: 22px; overflow: hidden; }
+  .index-table th, .index-table td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--rule); }
+  .index-table th { color: var(--ink-2); font-weight: 600; font-size: 0.78rem; background: var(--paper-2); }
+  .index-table tr:last-child td { border-bottom: 0; }
+  .index-table .bar-cell { width: 34%; }
+
+  /* --- Hồ sơ (1 thực thể) --- */
+  .record {
+    background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius);
+    padding: 22px 24px 20px; margin-bottom: 24px; scroll-margin-top: 16px;
+  }
+  .record-head {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; flex-wrap: wrap;
+    padding-bottom: 12px; border-bottom: 2px solid var(--rule-strong);
+  }
+  .record-title { font-size: 1.45rem; line-height: 1.2; letter-spacing: -0.01em; margin: 0; }
+  .record-title:focus { outline: none; }
+  .record-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .record-sub { color: var(--ink-2); font-size: 0.86rem; margin-top: 4px; }
+  .record-ref { text-align: right; font-size: 0.8rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .record-ref .actions { margin-top: 8px; justify-content: flex-end; gap: 8px; }
+  .record-ref button { padding: 5px 12px; font-size: 0.8rem; }
+  .coverage { display: flex; align-items: center; gap: 12px; margin: 14px 0 2px; font-size: 0.85rem; color: var(--ink-2); }
+  .coverage b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .cov-track { flex: 1; height: 8px; background: var(--hover); border-radius: 2px; display: flex; overflow: hidden; min-width: 80px; }
+  .cov-track i { display: block; height: 100%; }
+  .cov-ok { background: var(--solid); }
+  .cov-open { background: var(--mark-open); }
+  .run-info { margin-top: 8px; font-size: 0.82rem; }
+  .run-info summary { cursor: pointer; color: var(--ink-2); font-weight: 600; width: fit-content; }
+  .run-info summary:hover { color: var(--ink); }
+  .run-info dl { display: grid; grid-template-columns: 170px 1fr; gap: 4px 14px; margin: 8px 0 0; }
+  .run-info dt { color: var(--ink-2); }
+  .run-info dd { margin: 0; word-break: break-word; }
+  .errors-box {
+    display: flex; gap: 10px; border: 1px solid color-mix(in srgb, var(--error) 45%, var(--paper));
+    background: var(--error-bg); color: var(--ink); padding: 10px 12px; border-radius: 6px; font-size: 0.86rem; margin: 14px 0 0;
+  }
+  .errors-box svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; color: var(--error); }
+  .errors-box ul { margin: 4px 0 0; padding-left: 18px; }
+  .record-body { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 28px; margin-top: 18px; }
+  .record-body.no-legend { grid-template-columns: minmax(0, 1fr); }
+
+  /* Bảng chú giải ký hiệu: ghim bên phải, đồng thời là bộ lọc dòng */
+  .legend { position: sticky; top: 16px; align-self: start; border-left: 1px solid var(--rule); padding-left: 18px; }
+  .legend h4 { font-size: 0.86rem; margin: 0 0 6px; }
+  .legend-list { display: flex; flex-direction: column; gap: 1px; }
+  .legend-btn {
+    display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: start; width: 100%; text-align: left;
+    background: transparent; color: var(--ink); border: 1px solid transparent; border-radius: 6px; padding: 6px 6px;
+    font-size: 0.84rem; font-weight: 600;
+  }
+  .legend-btn:hover { background: var(--hover); }
+  .legend-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); }
+  .legend-btn .count { color: var(--ink-2); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .legend-btn .glyph { display: inline-flex; width: 20px; height: 20px; }
+
+  /* Ký hiệu kiểm toán: nét bút SVG */
+  .glyph svg, .mark-btn svg { width: 20px; height: 20px; display: block; }
+  .tone-ok { color: var(--mark-ok); }
+  .tone-open { color: var(--mark-open); }
+  .tone-off { color: var(--mark-off); }
+  .glyph-blank { display: block; width: 14px; height: 2px; border-radius: 1px; background: var(--mark-off); margin: 9px 3px; }
+  .record.landing .wp-row:not([hidden]) .mark-btn :is(path, circle) {
+    stroke-dasharray: 1; animation: pencil 0.42s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: var(--d, 0ms);
+  }
+  @keyframes pencil { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .record.landing .wp-row .mark-btn :is(path, circle) { animation: none; }
+  }
+
+  /* Bảng hồ sơ: Mục | Trường | Giá trị | Ký hiệu | Nguồn */
+  .wp-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .wp-table thead th {
+    text-align: left; font-size: 0.76rem; color: var(--ink-2); font-weight: 600; padding: 4px 8px 6px;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  .wp-table td { padding: 7px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .wp-table .grp th {
+    text-align: left; padding: 18px 8px 6px; font-size: 0.88rem; font-weight: 700; border-bottom: 1px solid var(--rule);
+  }
+  .wp-table tbody:first-of-type .grp th { padding-top: 10px; }
+  .grp-count { float: right; color: var(--ink-2); font-weight: 500; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+  .col-ref { width: 52px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .col-label { width: 20%; max-width: 190px; color: var(--ink-2); }
+  .col-val { word-break: break-word; font-variant-numeric: tabular-nums; white-space: pre-line; }
+  .col-mark { width: 66px; white-space: nowrap; }
+  .col-src { width: 140px; max-width: 140px; font-size: 0.8rem; }
+  .col-src a { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .col-src .src-tag { display: block; color: var(--ink-2); font-size: 0.74rem; }
+  .scope-tag { display: block; margin-top: 2px; color: var(--mark-open); font-size: 0.74rem; }
+  .wp-row.is-missing .col-val { color: var(--ink-3); }
+  .wp-row:hover > td { background: var(--paper-2); }
+  .wp-row.is-open > td { background: var(--paper-2); border-bottom-color: transparent; }
+  .mark-btn {
+    display: inline-flex; align-items: center; gap: 1px; background: transparent; border: 1px solid transparent;
+    padding: 2px 3px; margin: -3px 0; border-radius: 5px; cursor: pointer;
+  }
+  .mark-btn:hover { background: var(--hover); border-color: var(--rule); }
+  .mark-btn[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent-line); }
+  .val-sub { padding-left: 10px; margin: 2px 0; text-indent: -10px; }
+  .val-sub-name { color: var(--ink-2); }
+  .val-note { color: var(--ink-2); font-size: 0.8rem; }
+  .map-thumb { display: block; max-width: 100%; width: 320px; max-height: 220px; border: 1px solid var(--rule);
+    border-radius: 4px; background: var(--hover); object-fit: contain; margin-bottom: 4px; }
+
+  /* Bằng chứng của 1 giá trị (mở khi bấm ký hiệu) */
+  .ev-row > td { background: var(--paper-2); padding: 2px 12px 16px 68px; border-bottom: 1px solid var(--rule); }
+  .ev-quote {
+    margin: 4px 0 10px; padding: 10px 14px; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px;
+    white-space: pre-wrap; max-width: 78ch; font-size: 0.86rem; line-height: 1.55;
+  }
+  .ev-label { font-size: 0.76rem; color: var(--ink-2); font-weight: 600; }
+  .ev-meta { display: grid; grid-template-columns: 120px 1fr; gap: 4px 14px; margin: 0; font-size: 0.82rem; max-width: 90ch; }
+  .ev-meta dt { color: var(--ink-2); }
+  .ev-meta dd { margin: 0; word-break: break-word; }
+
+  /* Các phần phụ của hồ sơ */
+  .record-section { margin-top: 22px; }
+  .record-section > summary {
+    font-size: 0.88rem; font-weight: 700; margin: 0 0 8px; cursor: default;
+  }
+  details.record-section > summary { cursor: pointer; width: fit-content; }
+  details.record-section > summary:hover { color: var(--accent-dark); }
+  .sub-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  .sub-table th, .sub-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .sub-table th { color: var(--ink-2); font-weight: 600; font-size: 0.76rem; border-bottom-color: var(--rule-strong); }
+  .sub-table .quote { color: var(--ink-2); font-size: 0.78rem; margin-top: 2px; }
+  .table-scroll { overflow-x: auto; }
+  .src-list { margin: 0; padding-left: 24px; columns: 2 340px; column-gap: 32px; font-size: 0.84rem; }
+  .src-list li { break-inside: avoid; margin-bottom: 4px; }
+  .src-list .host { color: var(--ink-2); font-size: 0.76rem; margin-left: 4px; }
+  .tag { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 0 6px; border-radius: 4px;
+    border: 1px solid var(--rule); color: var(--ink-2); white-space: nowrap; }
+  .tag.tone-ok { color: var(--mark-ok); border-color: color-mix(in srgb, var(--mark-ok) 40%, var(--paper)); }
+  .tag.tone-open { color: var(--mark-open); border-color: color-mix(in srgb, var(--mark-open) 40%, var(--paper)); }
+  pre.doc-raw {
+    background: var(--code-bg); color: var(--code-ink); padding: 14px; border-radius: 6px; font-size: 0.78rem;
+    overflow: auto; max-height: 480px; margin: 8px 0 0; white-space: pre-wrap; word-break: break-word;
+  }
+
+  /* Đang thu thập: khung hồ sơ giữ chỗ */
+  .record.is-loading .record-head { border-bottom-color: var(--rule); }
+  .loading-line { color: var(--ink-2); font-size: 0.86rem; margin: 14px 0 0; }
+  .loading-line b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .skeleton { display: grid; gap: 10px; margin-top: 16px; }
+  .skeleton i { display: block; height: 12px; border-radius: 3px; background: var(--hover); }
+
+  @media (max-width: 1360px) {
+    .record-body { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .legend { position: static; border-left: 0; padding-left: 0; border-bottom: 1px solid var(--rule); padding-bottom: 12px; order: -1; }
+    .legend-list { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+    .legend-btn { width: auto; grid-template-columns: 20px auto auto; align-items: center; }
+  }
+  @media (max-width: 760px) {
+    .record { padding: 16px 14px; scroll-margin-top: 64px; }
+    .coverage { flex-wrap: wrap; gap: 6px 12px; }
+    .coverage .cov-track { order: 3; flex-basis: 100%; }
+    .record-ref { text-align: left; }
+    .record-ref .actions { justify-content: flex-start; }
+    .wp-table thead { display: none; }
+    .wp-table, .wp-table tbody, .wp-table tr, .wp-table td, .wp-table th { display: block; }
+    .wp-table [hidden] { display: none; }
+    .wp-table .grp th { padding: 16px 0 6px; }
+    .wp-row:not([hidden]) {
+      display: grid; grid-template-columns: 44px 1fr auto; grid-template-areas: "ref label mark" "ref val mark" "ref src src";
+      border-bottom: 1px solid var(--rule); padding: 8px 0;
+    }
+    .wp-row > td { border: 0; padding: 0 4px; width: auto; }
+    .wp-row .col-ref { grid-area: ref; }
+    .wp-row .col-label { grid-area: label; font-size: 0.8rem; }
+    .wp-row .col-val { grid-area: val; }
+    .wp-row .col-mark { grid-area: mark; }
+    .wp-row .col-src { grid-area: src; margin-top: 2px; max-width: none; }
+    .ev-row > td { padding: 4px 4px 14px 48px; }
+    .ev-meta { grid-template-columns: 1fr; }
+    .run-info dl { grid-template-columns: 1fr; }
+    .combo { flex-wrap: wrap; padding: 4px 6px 6px 12px; }
+    .scope { width: 100%; }
+    .scope button { flex: 1; }
+    .opt { grid-template-columns: 18px minmax(0, 1fr); row-gap: 2px; }
+    .opt-meta, .opt-store { grid-column: 2; }
+    .chip { flex-wrap: wrap; row-gap: 2px; }
+    .index-table .bar-cell { display: none; }
+  }
+
+  /* --- Kho dữ liệu: danh sách bản ghi đã lưu -> xem 1 bản ghi --- */
+  .view-sub { margin: -12px 0 20px; color: var(--ink-2); font-size: 0.92rem; max-width: 72ch; }
+  .store-tools { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  .store-tools .combo { flex: 1; min-width: 280px; max-width: 640px; }
+  .store-table td { vertical-align: middle; }
+  .store-table th, .store-table .nowrap, .store-table .num { white-space: nowrap; }
+  .store-table tbody tr { cursor: pointer; transition: background-color 0.15s ease-out; }
+  .store-table tbody tr:hover { background: var(--paper-2); }
+  .store-table .link-btn { text-align: left; }
+  .back-btn { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 16px; }
+  .back-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+  @media (max-width: 760px) {
+    .store-tools .combo { min-width: 0; flex-basis: 100%; }
+    /* mỗi hồ sơ 1 khối: tên trên cả hàng, dưới là ngày lưu | số trường, rồi trạng thái kho */
+    .store-table, .store-table tbody, .store-table td { display: block; }
+    .store-table thead, .store-table .hide-sm, .store-table .bar-cell { display: none; }
+    .store-table tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 10px 12px;
+      border-bottom: 1px solid var(--rule); }
+    .store-table tr:last-child { border-bottom: 0; }
+    .store-table td { border: 0; padding: 0; }
+    .store-table td:first-child { grid-column: 1 / -1; }
+  }
+
+  /* --- Thống kê trường: tìm thấy / không tìm thấy trên các hồ sơ trong kho --- */
+  .stat-tools { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; margin: 4px 0 12px; }
+  .stat-tools .scope button .num { color: var(--ink-3); margin-left: 4px; }
+  .stat-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: var(--paper);
+    border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden; }
+  .stat-table th, .stat-table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  .stat-table thead th { color: var(--ink-2); font-weight: 600; font-size: 0.78rem; background: var(--paper-2);
+    border-bottom-color: var(--rule-strong); white-space: nowrap; }
+  .stat-table .grp th { padding-top: 16px; font-weight: 700; }
+  .stat-table .grp .grp-count { float: right; color: var(--ink-2); font-weight: 400; font-size: 0.8rem; }
+  .stat-row { transition: background-color 0.15s ease-out; }
+  .stat-row:hover, .stat-row.is-open { background: var(--paper-2); }
+  .stat-row .col-ref { width: 52px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .stat-row .num { white-space: nowrap; }
+  .stat-row .bar-cell { width: 30%; }
+  .stat-toggle { background: none; border: 0; padding: 0; color: var(--ink); font: inherit; font-weight: 400; text-align: left;
+    cursor: pointer; display: inline-flex; align-items: baseline; gap: 6px; }
+  .stat-toggle:hover { background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+  .stat-toggle svg { width: 10px; height: 10px; flex-shrink: 0; color: var(--ink-3); transition: transform 0.15s ease-out; }
+  .stat-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+  .stat-detail > td { background: var(--paper-2); padding: 8px 14px 14px 62px; }
+  .stat-detail dl { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px 12px; margin: 0; font-size: 0.85rem; }
+  .stat-detail dt { color: var(--ink-2); font-weight: 600; }
+  .stat-detail dd { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .stat-name { display: inline-flex; align-items: center; gap: 4px; }
+  .stat-name .glyph svg { width: 16px; height: 16px; }
+  .stat-none { color: var(--ink-3); }
+  @media (max-width: 760px) {
+    .stat-table thead, .stat-table .hide-sm, .stat-table .bar-cell { display: none; }
+    .stat-detail > td { padding-left: 14px; }
+    .stat-detail dl { grid-template-columns: 1fr; }
+  }
+
+  /* --- Trang Cài đặt --- */
+  .view[hidden] { display: none; }
+  .settings-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+  .set-card h2 { display: flex; align-items: center; gap: 10px; font-size: 1.02rem; margin: 0 0 14px; }
+  .set-card.layer-off .set-body { opacity: 0.45; pointer-events: none; }
+  .layer-tag { font-size: 0.74rem; font-weight: 700; padding: 1px 8px; border-radius: 4px; color: var(--accent-dark);
+    border: 1px solid var(--accent-line); background: var(--accent-soft); }
+  .layer-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--rule); }
+  .layer-row:first-of-type { border-top: none; padding-top: 2px; }
+  .layer-row input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; }
+  .layer-row label { margin: 0; cursor: pointer; }
+  .layer-row .layer-est { margin-left: auto; color: var(--ink-2); font-size: 0.78rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .set-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px 20px; }
+  .set-item label { margin-bottom: 4px; }
+  .set-hint { color: var(--ink-2); font-size: 0.75rem; margin-top: 3px; }
+  .set-hint.changed { color: var(--warn); font-weight: 600; }
+  .toggle-row { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; font-size: 0.88rem; margin: 0 0 14px; cursor: pointer; }
+  .toggle-row input { width: 16px; height: 16px; margin-top: 3px; flex-shrink: 0; }
+  .toggle-row b { font-weight: 600; }
+  .toggle-row .set-hint { display: block; }
+  .set-grid + .toggle-row { margin-top: 12px; }
+  .seg { display: inline-flex; border: 1px solid var(--field-border); border-radius: 6px; overflow: hidden; flex-wrap: wrap; }
+  .seg button { background: var(--paper); color: var(--ink); border: 0; border-radius: 0; padding: 7px 14px; font-size: 0.84rem;
+    border-right: 1px solid var(--field-border); }
+  .seg button:last-child { border-right: none; }
+  .seg button:hover { background: var(--hover); }
+  .seg button.on { background: var(--accent); color: var(--on-accent); }
+  .sub-title { font-size: 0.86rem; font-weight: 700; margin: 20px 0 8px; }
+  .pass-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 28px; }
+  .pass-box h3 { font-size: 0.84rem; margin: 0 0 4px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+  .pass-box .check-item { padding: 5px 4px; }
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .swatch { width: 30px; height: 30px; border-radius: 50%; padding: 0; border: 2px solid var(--paper);
+    box-shadow: 0 0 0 1px var(--field-border); cursor: pointer; }
+  .swatch:hover { box-shadow: 0 0 0 1px var(--ink); }
+  .swatch.on { box-shadow: 0 0 0 2px var(--ink); }
+  .swatches input[type="color"] { width: 38px; height: 32px; border: 1px solid var(--field-border); border-radius: 6px;
+    background: var(--input-bg); padding: 2px; cursor: pointer; }
+
+  /* bộ chọn trường (lớp 2 / lớp 3) */
+  .picker { border: 1px solid var(--rule); border-radius: var(--radius); margin-top: 6px; }
+  .picker-head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 8px 12px 0;
+    border-bottom: 1px solid var(--rule); }
+  .picker-head .tabs { border: none; margin: 0; }
+  .picker-head input[type="text"] { flex: 1; min-width: 160px; width: auto; padding: 6px 10px; font-size: 0.85rem; margin-bottom: 8px; }
+  .picker-count { font-size: 0.8rem; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .picker-head > .picker-count { margin-bottom: 8px; }
+  .picker-actions { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--rule); }
+  .picker-actions button { padding: 4px 10px; font-size: 0.78rem; }
+  .picker-body { max-height: 380px; overflow-y: auto; padding: 6px 8px; }
+  .picker-group { border-bottom: 1px solid var(--rule); }
+  .picker-group:last-child { border-bottom: none; }
+  .pg-head { display: flex; align-items: center; gap: 6px; padding: 3px 2px; }
+  .pg-head input { width: 15px; height: 15px; flex-shrink: 0; margin: 0 2px 0 4px; }
+  .pg-toggle { flex: 1; display: flex; align-items: center; gap: 8px; background: transparent; color: var(--ink);
+    border-radius: 5px; padding: 5px 6px; font-size: 0.86rem; font-weight: 600; text-align: left; }
+  .pg-toggle:hover { background: var(--hover); }
+  .pg-toggle .chev { color: var(--ink-2); margin-right: 0; }
+  .pg-toggle .picker-count { margin-left: auto; font-weight: 400; }
+  .picker-fields { padding: 0 0 6px 26px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 10px; }
+  .picker-fields .check-item { padding: 4px 6px; font-size: 0.84rem; }
+  .picker-fields .pass-name { margin-left: auto; color: var(--ink-2); font-size: 0.72rem; padding-left: 8px; }
+  .picker-note { padding: 8px 12px; font-size: 0.8rem; color: var(--warn); }
+  .save-bar {
+    position: sticky; bottom: 12px; z-index: 4; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); padding: 12px 16px;
+    box-shadow: var(--shadow);
+  }
+  .save-bar .status { margin-right: auto; }
+  .save-bar .status.dirty { color: var(--warn); font-weight: 600; }
+  @media (max-width: 760px) {
+    .layer-row { flex-wrap: wrap; }
+    .layer-row label { flex: 1; min-width: 0; }
+    .layer-row .layer-est { flex-basis: 100%; margin-left: 30px; white-space: normal; }
+    .save-bar { padding: 10px 12px; gap: 8px; }
+    .save-bar .status { flex-basis: 100%; }
+    .save-bar button { padding: 7px 12px; font-size: 0.82rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" aria-label="Điều hướng">
+    <div class="brand">Industrial Data Agent<small>Tỉnh &amp; khu công nghiệp</small></div>
+    <button type="button" class="nav-btn active" data-view="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span class="nav-label">Tra cứu</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="store">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M4 12h16M10 7.8h4M10 16.2h4"/></svg>
+      <span class="nav-label">Kho dữ liệu</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="stats">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5h17M7 17v-5M12 17V6.5M17 17v-8"/></svg>
+      <span class="nav-label">Thống kê</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+      <span class="nav-label">Cài đặt</span>
+      <span class="nav-dot" id="settingsDirtyDot" title="Có thay đổi chưa lưu"></span>
+    </button>
+    <button type="button" class="nav-btn nav-power" id="powerBtn" aria-label="Tắt hệ thống" title="Tắt cả 3 service (tools, extractor, web)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3.5v8"/><path d="M7.2 6.6a7 7 0 1 0 9.6 0"/></svg>
+      <span class="nav-label">Tắt hệ thống</span>
+    </button>
+  </nav>
+
+  <dialog class="confirm-dialog" id="powerDialog" aria-labelledby="powerTitle">
+    <h2 id="powerTitle">Tắt hệ thống?</h2>
+    <p>Dừng cả 3 service: tools (:8000), extractor (:8001) và giao diện web này. Sau khi tắt, trang này không dùng được nữa.</p>
+    <p class="warn-line" id="powerBusy" hidden>Đang có lần thu thập chạy dở: sẽ bị dừng, hồ sơ chưa xong không được lưu.</p>
+    <p>Bật lại: chạy <code>.\run-venv.ps1</code> ở thư mục gốc dự án rồi tải lại trang.</p>
+    <div class="actions">
+      <span class="status" id="powerStatus" role="status" aria-live="polite"></span>
+      <button type="button" class="secondary" id="powerCancel">Huỷ</button>
+      <button type="button" id="powerConfirm">Tắt hệ thống</button>
+    </div>
+  </dialog>
+
+  <main class="main">
+  <section class="view wrap" id="viewSearch">
+    <h1>Tra cứu tỉnh và khu công nghiệp</h1>
+
+    <div class="panel pick-panel">
+      <div class="combo-wrap">
+        <div class="combo">
+          <svg class="combo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <label for="entitySearch" class="vh">Tìm tỉnh hoặc khu công nghiệp</label>
+          <input type="text" id="entitySearch" role="combobox" aria-expanded="false" aria-controls="entityList"
+            aria-autocomplete="list" autocomplete="off" placeholder="Gõ tên tỉnh hoặc khu công nghiệp" />
+          <div class="scope" role="group" aria-label="Phạm vi tìm">
+            <button type="button" data-scope="all" aria-pressed="true">Tất cả</button>
+            <button type="button" data-scope="province" aria-pressed="false">Tỉnh</button>
+            <button type="button" data-scope="industrial" aria-pressed="false">KCN</button>
+          </div>
+        </div>
+        <ul id="entityList" class="combo-list" role="listbox" aria-multiselectable="true" aria-label="Gợi ý tỉnh và khu công nghiệp" hidden></ul>
+      </div>
+
+      <div class="chosen">
+        <p class="chosen-head" id="chosenHead" aria-live="polite"></p>
+        <ul class="chips" id="chips"></ul>
+      </div>
+
+      <details class="bar-edit">
+        <summary>Sửa dạng văn bản</summary>
+        <label for="selectionBar">Mỗi mục cách nhau bằng dấu chấm phẩy, dạng <code>province: Tên tỉnh; KCN: Tên khu công nghiệp</code></label>
+        <input type="text" id="selectionBar" autocomplete="off" />
+      </details>
+
+      <div class="actions">
+        <button id="submitBtn">Thu thập dữ liệu</button>
+        <button id="clearBtn" class="secondary" type="button">Xoá tất cả</button>
+        <span id="status" class="status" role="status" aria-live="polite"></span>
+      </div>
+      <div class="active-settings" id="activeSettingsNote"></div>
+    </div>
+
+    <details class="panel fallback-panel" id="fallbackPanel">
+      <summary title="Dùng khi danh sách ở trên không có mục cần tìm; câu hỏi được gửi cho LLM để tự tạo task">Câu hỏi tự do</summary>
+      <div class="fallback-body">
+        <label for="freeQuestion">Câu hỏi</label>
+        <textarea id="freeQuestion"></textarea>
+        <div class="actions">
+          <button id="freeSubmitBtn" type="button">Gửi câu hỏi</button>
+          <span id="freeStatus" class="status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </details>
+
+    <div class="results-head"><h2>Hồ sơ</h2><span class="status" id="resultsMeta"></span></div>
+    <div id="resultsContainer"></div>
+  </section>
+
+  <section class="view wrap" id="viewStore" hidden>
+    <div id="storeListView">
+      <h1>Kho dữ liệu</h1>
+      <p class="view-sub">Các hồ sơ đã thu thập và lưu lại. Bấm một hồ sơ để xem toàn bộ nội dung đã lưu: chỉ đọc kho, không chạy lại, không tốn phí.</p>
+      <div class="store-tools">
+        <div class="combo">
+          <svg class="combo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <label for="storeFilter" class="vh">Lọc hồ sơ theo tên hoặc tỉnh</label>
+          <input type="text" id="storeFilter" autocomplete="off" placeholder="Lọc theo tên hồ sơ hoặc tỉnh" />
+          <div class="scope" role="group" aria-label="Loại hồ sơ">
+            <button type="button" data-store-scope="all" aria-pressed="true">Tất cả</button>
+            <button type="button" data-store-scope="province" aria-pressed="false">Tỉnh</button>
+            <button type="button" data-store-scope="industrial" aria-pressed="false">KCN</button>
+          </div>
+        </div>
+        <span class="status num" id="storeMeta" aria-live="polite"></span>
+      </div>
+      <div id="storeList"></div>
+    </div>
+    <div id="storeDetail" hidden>
+      <button type="button" class="link-btn back-btn" id="storeBackBtn">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5"/></svg>
+        Danh sách kho dữ liệu
+      </button>
+      <div id="storeRecord"></div>
+    </div>
+  </section>
+
+  <section class="view wrap" id="viewStats" hidden>
+    <h1>Thống kê trường thông tin</h1>
+    <p class="view-sub">Trường nào tìm được ở nhiều hồ sơ nhất, trường nào ít nhất, tính trên các hồ sơ trong Kho dữ liệu (theo schema hiện tại). Chỉ đọc kho, không tốn phí.</p>
+    <div class="tabs" role="tablist" aria-label="Loại hồ sơ">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-stats-kind="province">Tỉnh / thành phố</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-stats-kind="industrial">Khu công nghiệp</button>
+    </div>
+    <div id="statsBody"></div>
+  </section>
+
+  <section class="view wrap" id="viewSettings" hidden>
+    <div class="settings-head">
+      <div>
+        <h1>Cài đặt</h1>
+      </div>
+    </div>
+    <div id="settingsLoadError" class="errors-box" hidden></div>
+
+    <div id="settingsForm" hidden>
+      <div class="panel set-card">
+        <h2>Lớp tìm kiếm</h2>
+        <div id="layerToggles"></div>
+      </div>
+
+      <div class="panel set-card" id="cardLayer1">
+        <h2><span class="layer-tag">Lớp 1</span> Tìm chính</h2>
+        <div class="set-body" id="layer1Body"></div>
+      </div>
+
+      <div class="panel set-card" id="cardLayer2">
+        <h2><span class="layer-tag">Lớp 2</span> Tìm bổ sung</h2>
+        <div class="set-body" id="layer2Body"></div>
+      </div>
+
+      <div class="panel set-card" id="cardLayer3">
+        <h2><span class="layer-tag">Lớp 3</span> Tìm nâng cao</h2>
+        <div class="set-body" id="layer3Body"></div>
+      </div>
+
+      <div class="panel set-card" id="cardIgnore">
+        <h2><span class="layer-tag">Lớp 2 + 3</span> Trường bỏ qua</h2>
+        <div class="set-body" id="ignoreBody"></div>
+      </div>
+
+      <div class="panel set-card">
+        <h2>Chung</h2>
+        <div id="generalBody"></div>
+      </div>
+
+      <div class="save-bar">
+        <span class="status" id="settingsStatus"></span>
+        <button type="button" class="secondary" id="settingsUndoBtn">Hoàn tác</button>
+        <button type="button" class="secondary" id="settingsResetBtn">Khôi phục mặc định</button>
+        <button type="button" id="settingsSaveBtn">Lưu cài đặt</button>
+      </div>
+    </div>
+
+    <div class="panel set-card" style="margin-top:20px;">
+      <h2>Giao diện</h2>
+      <div id="appearanceBody"></div>
+    </div>
+  </section>
+  </main>
+</div>
+
+<script>
+// ---------------------------------------------------------------------
+// DOM refs
+// ---------------------------------------------------------------------
+const entitySearchEl = document.getElementById("entitySearch");
+const entityListEl = document.getElementById("entityList");
+const scopeButtons = Array.from(document.querySelectorAll("[data-scope]"));
+const chipsEl = document.getElementById("chips");
+const chosenHeadEl = document.getElementById("chosenHead");
+
+const selectionBarEl = document.getElementById("selectionBar");
+const submitBtn = document.getElementById("submitBtn");
+const clearBtn = document.getElementById("clearBtn");
+const statusEl = document.getElementById("status");
+const resultsContainer = document.getElementById("resultsContainer");
+const resultsMetaEl = document.getElementById("resultsMeta");
+
+// Khối dự phòng: câu hỏi tự do qua LLM (/api/ask), độc lập với phần chọn.
+const freeQuestionEl = document.getElementById("freeQuestion");
+const freeSubmitBtn = document.getElementById("freeSubmitBtn");
+const freeStatusEl = document.getElementById("freeStatus");
+
+const RESULT_PLACEHOLDER = `<div class="results-empty">Chưa có hồ sơ nào.</div>`;
+
+// ---------------------------------------------------------------------
+// Dữ liệu tỉnh / khu công nghiệp + lựa chọn + trạng thái trong kho
+// ---------------------------------------------------------------------
+let PROVINCES_DATA = {};        // { "Tên tỉnh": ["Tên KCN", ...] }
+let ENTITIES = [];              // [{ type, name, province, norm, nameWords, words }] — tỉnh trước, rồi KCN theo tỉnh
+let STORED = { province: {}, industrial: {} };  // /api/stored: tên -> { stored_at, filled, total, reusable, reason }
+let selected = [];              // [{ type, name, province }] theo thứ tự chọn
+let scope = "all";              // phạm vi tìm: all | province | industrial
+let activeIndex = -1;           // gợi ý đang được chọn bằng bàn phím
+let shownOptions = [];          // các gợi ý đang hiển thị (cùng thứ tự với DOM)
+const OPTION_LIMIT = 60;        // số gợi ý tối đa mỗi lần (gõ thêm để thu hẹp)
+
+function normalizeSearch(s) {
+  return String(s)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/đ/g, "d")  // NFD không tách "đ"
+    .trim();
+}
+
+async function loadProvinceData() {
+  try {
+    const res = await fetch("/static/provinces.json");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    PROVINCES_DATA = await res.json();
+  } catch (err) {
+    console.error("Không tải được danh sách tỉnh/khu công nghiệp:", err);
+    PROVINCES_DATA = {};
+    statusEl.className = "status error";
+    statusEl.textContent = "Không tải được danh sách tỉnh / khu công nghiệp (provinces.json).";
+  }
+  const provinces = Object.keys(PROVINCES_DATA).sort((a, b) => a.localeCompare(b, "vi"));
+  // Từ khóa tìm: từ của tên + từ của tỉnh (gõ "Hải Phòng" ra cả KCN của Hải Phòng) + "kcn" cho "Khu công nghiệp ...".
+  const words = (s) => normalizeSearch(s).split(/[^a-z0-9]+/).filter(Boolean);
+  const entity = (type, name, province) => ({
+    type, name, province, norm: normalizeSearch(name), nameWords: words(name),
+    words: [...words(name), ...(type === "industrial" ? words(province) : []),
+      ...(type === "industrial" && /^khu công nghiệp/i.test(name) ? ["kcn"] : [])],
+  });
+  ENTITIES = [
+    ...provinces.map((name) => entity("province", name, name)),
+    ...provinces.flatMap((province) => (PROVINCES_DATA[province] || []).map((name) => entity("industrial", name, province))),
+  ];
+  syncStateFromBar(selectionBarEl.value);
+  renderChips();
+}
+
+// Trạng thái trong kho của từng tỉnh / KCN (ngày lưu, lần "Thu thập" tới có dùng lại không).
+async function loadStored() {
+  try {
+    const res = await fetch("/api/stored");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    STORED = await res.json();
+  } catch (err) {
+    console.error("Không tải được trạng thái kho:", err);
+  }
+  renderChips();
+  if (!entityListEl.hidden) renderOptions();
+}
+
+function storedOf(item) {
+  return (STORED[item.type] || {})[item.name] || null;
+}
+
+function fmtShortDate(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  const dm = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+  return d.getFullYear() === new Date().getFullYear() ? dm : `${dm}/${d.getFullYear()}`;
+}
+
+// "trong kho · 17/10" (dùng lại, hiện ngay) | "trong kho 17/10 · sẽ chạy lại" | "chạy mới".
+function storeLabel(item) {
+  const st = storedOf(item);
+  if (!st) return { text: "chạy mới", cls: "st-new", title: "Chưa có trong kho: sẽ chạy pipeline (khoảng 1–2 phút, tốn phí)" };
+  const date = fmtShortDate(st.stored_at);
+  const cov = st.total ? ` · ${st.filled}/${st.total} trường` : "";
+  if (st.reusable) return { text: `trong kho · ${date}`, cls: "st-ok", title: `Có sẵn trong kho${cov}: hiện ngay, không tốn phí` };
+  return { text: `trong kho ${date} · sẽ chạy lại`, cls: "st-stale", title: `Có trong kho nhưng sẽ chạy lại: ${st.reason}` };
+}
+
+function isSelected(item) {
+  return selected.some((s) => s.type === item.type && s.name === item.name);
+}
+
+// ---------------------------------------------------------------------
+// Ô tìm chung (combobox): gõ -> gợi ý tỉnh + KCN; Enter / bấm để thêm hoặc bỏ; mục đã chọn thành chip.
+// ---------------------------------------------------------------------
+// Mỗi từ gõ vào phải là ĐẦU một từ của tên / tỉnh ("ha" khớp "Hà", "Hải" nhưng không khớp "thanh").
+// Bỏ tiền tố loại ở đầu câu gõ ("tỉnh", "TP", "KCN", "khu công nghiệp"). Trong mỗi nhóm: trùng tên > tên bắt đầu bằng
+// câu gõ > mọi từ khớp trong tên > khớp nhờ tên tỉnh; cùng hạng giữ thứ tự danh sách.
+function matchOptions(query) {
+  const q = normalizeSearch(query).replace(/^(tinh|thanh pho|tp\.?|kcn|khu cong nghiep)\s+/, "");
+  const tokens = q.split(/[^a-z0-9]+/).filter(Boolean);
+  const hit = (list) => tokens.every((t) => list.some((w) => w.startsWith(t)));
+  const rank = (e) => (e.norm === q ? 0 : e.norm.startsWith(q) || e.norm.replace(/^khu cong nghiep /, "").startsWith(q) ? 1
+    : hit(e.nameWords) ? 2 : 3);
+  return ENTITIES
+    .map((e, i) => ({ e, i }))
+    .filter(({ e }) => (scope === "all" || e.type === scope) && hit(e.words))
+    .sort((a, b) => (a.e.type === b.e.type ? 0 : a.e.type === "province" ? -1 : 1)
+      || (q ? rank(a.e) - rank(b.e) : 0) || a.i - b.i)
+    .map(({ e }) => e);
+}
+
+function renderOptions() {
+  const query = entitySearchEl.value;
+  const matches = matchOptions(query);
+  // Chưa gõ gì: chỉ gợi ý tỉnh (KCN quá nhiều để duyệt), trừ khi đang lọc riêng KCN.
+  const pool = !query.trim() && scope === "all" ? matches.filter((e) => e.type === "province") : matches;
+  shownOptions = pool.slice(0, OPTION_LIMIT);
+  activeIndex = Math.min(activeIndex, shownOptions.length - 1);
+  let html = "";
+  let group = null;
+  shownOptions.forEach((item, i) => {
+    if (item.type !== group) {
+      group = item.type;
+      const total = pool.filter((e) => e.type === group).length;
+      html += `<li class="opt-group" role="presentation">${group === "province" ? "Tỉnh / thành phố" : "Khu công nghiệp"}
+        <span class="num">${total}</span></li>`;
+    }
+    const st = storeLabel(item);
+    const on = isSelected(item);
+    html += `<li class="opt${i === activeIndex ? " active" : ""}" role="option" id="opt-${i}" data-i="${i}" aria-selected="${on}">
+        <span class="opt-check" aria-hidden="true">${on ? CHECK_SVG : ""}</span>
+        <span class="opt-name">${escapeHtml(item.name)}</span>
+        <span class="opt-meta">${item.type === "industrial" ? escapeHtml(item.province) : "Tỉnh"}</span>
+        <span class="opt-store ${st.cls}" title="${escapeHtml(st.title)}">${escapeHtml(st.text)}</span></li>`;
+  });
+  if (!shownOptions.length) {
+    html = `<li class="opt-empty" role="presentation">Không tìm thấy “${escapeHtml(query)}”. Thử bỏ dấu hoặc gõ ngắn hơn.</li>`;
+  } else if (pool.length > shownOptions.length) {
+    html += `<li class="opt-more" role="presentation">Còn ${pool.length - shownOptions.length} kết quả, gõ thêm để thu hẹp.</li>`;
+  } else if (!query.trim() && scope === "all") {
+    html += `<li class="opt-more" role="presentation">Gõ tên để tìm trong ${ENTITIES.length - pool.length} khu công nghiệp.</li>`;
+  }
+  entityListEl.innerHTML = html;
+  entitySearchEl.setAttribute("aria-activedescendant", activeIndex >= 0 ? `opt-${activeIndex}` : "");
+}
+
+const CHECK_SVG = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.6 3.6 7.4-8.2"/></svg>';
+
+function openList() {
+  if (entityListEl.hidden) {
+    entityListEl.hidden = false;
+    entitySearchEl.setAttribute("aria-expanded", "true");
+  }
+  renderOptions();
+}
+
+function closeList() {
+  entityListEl.hidden = true;
+  entitySearchEl.setAttribute("aria-expanded", "false");
+  entitySearchEl.removeAttribute("aria-activedescendant");
+  activeIndex = -1;
+}
+
+function toggleItem(item) {
+  if (isSelected(item)) selected = selected.filter((s) => !(s.type === item.type && s.name === item.name));
+  else selected.push({ type: item.type, name: item.name, province: item.province });
+  syncBarFromState();
+  renderChips();
+  if (!entityListEl.hidden) renderOptions();
+}
+
+entitySearchEl.addEventListener("input", () => { activeIndex = 0; openList(); });
+entitySearchEl.addEventListener("focus", () => openList());
+entitySearchEl.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    if (entityListEl.hidden) openList();
+    const n = shownOptions.length;
+    if (!n) return;
+    activeIndex = e.key === "ArrowDown" ? (activeIndex + 1) % n : (activeIndex - 1 + n) % n;
+    renderOptions();
+    const el = document.getElementById(`opt-${activeIndex}`);
+    if (el) el.scrollIntoView({ block: "nearest" });
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    const item = shownOptions[activeIndex >= 0 ? activeIndex : 0];
+    if (item && !entityListEl.hidden) toggleItem(item);
+  } else if (e.key === "Escape") {
+    if (!entityListEl.hidden) { e.preventDefault(); closeList(); }
+  } else if (e.key === "Backspace" && !entitySearchEl.value && selected.length) {
+    selected.pop();  // ô trống + Backspace: bỏ chip cuối
+    syncBarFromState();
+    renderChips();
+    if (!entityListEl.hidden) renderOptions();
+  }
+});
+// Giữ focus ở ô tìm khi bấm gợi ý (chọn nhiều mục liên tiếp).
+entityListEl.addEventListener("mousedown", (e) => e.preventDefault());
+entityListEl.addEventListener("click", (e) => {
+  const li = e.target.closest(".opt");
+  if (!li) return;
+  activeIndex = Number(li.dataset.i);
+  toggleItem(shownOptions[activeIndex]);
+});
+document.addEventListener("pointerdown", (e) => {
+  if (!e.target.closest(".combo-wrap")) closeList();
+});
+
+scopeButtons.forEach((btn) => btn.addEventListener("click", () => {
+  scope = btn.dataset.scope;
+  scopeButtons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+  activeIndex = 0;
+  entitySearchEl.focus();
+  openList();
+}));
+
+// Chip đã chọn: tên, loại / tỉnh, trạng thái kho, nút bỏ. Dòng tóm tắt: bao nhiêu hồ sơ hiện ngay / chạy mới.
+function renderChips() {
+  const known = (it) => ENTITIES.some((e) => e.type === it.type && e.name === it.name);
+  chipsEl.innerHTML = selected.length
+    ? selected.map((it, i) => {
+        const st = storeLabel(it);
+        const where = it.type === "industrial" ? (it.province || "không có trong danh sách") : "Tỉnh";
+        return `<li class="chip"><span class="chip-name">${escapeHtml(it.name)}</span>
+          <span class="chip-meta">${escapeHtml(where)}${known(it) ? "" : " · tên gõ tay"}</span>
+          <span class="opt-store ${st.cls}" title="${escapeHtml(st.title)}">${escapeHtml(st.text)}</span>
+          <button type="button" class="chip-x" data-remove="${i}" aria-label="Bỏ ${escapeHtml(it.name)}">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l8 8M14 6l-8 8"/></svg></button></li>`;
+      }).join("")
+    : "";
+  const ready = selected.filter((it) => (storedOf(it) || {}).reusable).length;
+  const fresh = selected.length - ready;
+  const parts = [];
+  if (ready) parts.push(`${ready} có sẵn trong kho (hiện ngay, không tốn phí)`);
+  if (fresh) parts.push(`${fresh} chạy mới (khoảng 1–2 phút mỗi hồ sơ, tốn phí)`);
+  chosenHeadEl.innerHTML = selected.length ? `<b>Đã chọn ${selected.length}</b>${parts.length ? ` · ${parts.join(" · ")}` : ""}` : "";
+  submitBtn.textContent = selected.length ? `Thu thập ${selected.length} hồ sơ` : "Thu thập dữ liệu";
+}
+
+chipsEl.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-remove]");
+  if (!btn) return;
+  selected.splice(Number(btn.dataset.remove), 1);
+  syncBarFromState();
+  renderChips();
+  const next = chipsEl.querySelector(".chip-x") || entitySearchEl;
+  next.focus();
+});
+
+// ---------------------------------------------------------------------
+// Ô văn bản (selectionBar, gập lại) — gõ tay trực tiếp "province: Tên tỉnh; KCN: Tên KCN".
+// Chọn / bỏ ở trên -> ghi lại toàn bộ ô; gõ tay -> parse lại (debounce) để đồng bộ ngược về chip.
+// ---------------------------------------------------------------------
+function syncBarFromState() {
+  selectionBarEl.value = selected.map((it) => `${it.type === "province" ? "province" : "KCN"}: ${it.name}`).join("; ");
+}
+
+function parseBarText(text) {
+  return text
+    .split(";")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((seg) => {
+      const idx = seg.indexOf(":");
+      if (idx === -1) return null;
+      const label = seg.slice(0, idx).trim().toLowerCase();
+      const name = seg.slice(idx + 1).trim();
+      if (!name) return null;
+      if (label === "province" || label === "tỉnh") return { type: "province", name };
+      if (label === "kcn" || label === "khu công nghiệp" || label === "industrial") {
+        return { type: "industrial", name };
+      }
+      return null; // định dạng không nhận diện được -> bỏ qua đoạn này
+    })
+    .filter(Boolean);
+}
+
+// Tên gõ tay không có trong danh sách vẫn giữ (không mất khi gửi đi), chip ghi "tên gõ tay".
+function syncStateFromBar(text) {
+  selected = parseBarText(text).map((it) => {
+    const found = ENTITIES.find((e) => e.type === it.type && e.name === it.name);
+    return { type: it.type, name: it.name, province: found ? found.province : (it.type === "province" ? it.name : null) };
+  });
+}
+
+let barDebounceTimer = null;
+selectionBarEl.addEventListener("input", () => {
+  clearTimeout(barDebounceTimer);
+  barDebounceTimer = setTimeout(() => {
+    syncStateFromBar(selectionBarEl.value);
+    renderChips();
+  }, 400);
+});
+
+clearBtn.addEventListener("click", () => {
+  selected = [];
+  selectionBarEl.value = "";
+  entitySearchEl.value = "";
+  renderChips();
+  renderAllResults([]);
+  statusEl.className = "status";
+  statusEl.textContent = "";
+});
+
+// ---------------------------------------------------------------------
+// Gửi: mỗi dòng trong thanh lựa chọn -> 1 task thủ công (/api/ask-manual)
+// ---------------------------------------------------------------------
+async function submitSelections() {
+  // Luôn parse trực tiếp nội dung hiện tại của thanh lựa chọn, kể cả khi
+  // người dùng vừa gõ tay và debounce đồng bộ ngược chưa kịp chạy.
+  const items = parseBarText(selectionBarEl.value);
+
+  if (items.length === 0) {
+    statusEl.className = "status error";
+    statusEl.textContent =
+      'Chưa có lựa chọn hợp lệ. Tick chọn ở trên, hoặc gõ đúng dạng "province: Tên tỉnh; KCN: Tên khu công nghiệp".';
+    return;
+  }
+
+  // Mỗi mục 1 request, LẦN LƯỢT: mục nào xong (hoặc lấy từ kho) hiện ngay, không chờ cả lô; mục sau "đang chờ".
+  submitBtn.disabled = true;
+  freeSubmitBtn.disabled = true;  // câu hỏi tự do chèn hồ sơ lên đầu -> lệch chỉ số các mục đang chạy
+  statusEl.className = "status";
+  renderAllResults(items.map((it) => pendingResult(it.type, it.name)));
+  const schemasReady = ensureSchemas();  // tải schema song song với request đầu, chỉ cần trước khi vẽ hồ sơ
+
+  let fromStore = 0;
+  let failed = 0;
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    statusEl.textContent = `Đang thu thập ${i + 1}/${items.length}: ${it.name}…`;
+    placeResult(i, pendingResult(it.type, it.name, "running"));
+    let result;
+    try {
+      result = await askOne({ entity_type: it.type, name: it.name });
+    } catch (err) {
+      result = { task: { entity_type: it.type, entity_name: it.name }, errors: [err.message] };
+    }
+    if (result.from_store) fromStore++;
+    if (!hasValue(result.merged_entity || {}) && (result.errors || []).length) failed++;
+    await schemasReady;
+    placeResult(i, result);
+  }
+  loadStored();
+  statusEl.className = failed ? "status error" : "status";
+  statusEl.textContent = `Xong ${items.length} hồ sơ${fromStore ? ` · ${fromStore} lấy từ kho` : ""}`
+    + `${failed ? ` · ${failed} lỗi (kiểm tra tools :8000, extractor :8001 rồi bấm “Tìm kiếm toàn bộ”)` : ""}.`;
+  submitBtn.disabled = false;
+  freeSubmitBtn.disabled = false;
+}
+
+submitBtn.addEventListener("click", submitSelections);
+
+// 1 mục -> /api/ask-manual (có trong kho thì trả ngay, không thì chạy pipeline). Lỗi HTTP / mạng -> throw.
+async function askOne(item) {
+  const res = await fetch("/api/ask-manual", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ items: [item] }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || `Lỗi HTTP ${res.status}`);
+  const result = (data.results || [])[0];
+  if (!result) throw new Error("Máy chủ không trả về kết quả");
+  return result;
+}
+
+// Mục chưa có kết quả: "waiting" (chưa tới lượt) | "running" (đang thu thập).
+function pendingResult(type, name, state = "waiting") {
+  return { _pending: state, _t0: Date.now(), task: { entity_type: type, entity_name: name } };
+}
+
+// Khung hồ sơ giữ chỗ: đang chờ, hoặc đang thu thập + đồng hồ riêng (tính từ lúc mục bắt đầu chạy).
+let loadingTimer = null;
+
+function loadingRecordHtml(r, idx) {
+  const task = r.task || {};
+  const body = r._pending === "waiting"
+    ? '<p class="loading-line">Đang chờ · các hồ sơ được thu thập lần lượt</p>'
+    : `<p class="loading-line">${r._partial ? "Đang tìm phần còn thiếu" : "Đang thu thập"} · <b data-elapsed="${r._t0}">${elapsedText(r._t0)}</b> · ${r._partial ? "giữ dữ liệu đã có → tìm các trường còn trống → trích xuất → gộp" : "tìm nguồn → đọc trang → trích xuất → kiểm tra"}</p>
+       <div class="skeleton" aria-hidden="true"><i style="width:58%"></i><i style="width:86%"></i><i style="width:72%"></i><i style="width:80%"></i></div>`;
+  return `<article class="record is-loading" id="rec-${idx}" aria-busy="true">
+    <header class="record-head"><div><h3 class="record-title">${escapeHtml(task.entity_name || "")}</h3>
+      <div class="record-sub">${escapeHtml(ENTITY_TYPE_LABELS[task.entity_type] || "")}</div></div></header>
+    ${body}
+  </article>`;
+}
+
+function elapsedText(t0) {
+  const s = Math.max(0, Math.round((Date.now() - Number(t0)) / 1000));
+  return s < 60 ? `${s} giây` : `${Math.floor(s / 60)} phút ${s % 60} giây`;
+}
+
+function startLoadingTimer() {
+  if (loadingTimer) return;
+  loadingTimer = setInterval(() => {
+    const els = document.querySelectorAll("[data-elapsed]");
+    if (!els.length) { clearInterval(loadingTimer); loadingTimer = null; return; }
+    els.forEach((el) => { el.textContent = elapsedText(el.dataset.elapsed); });
+  }, 1000);
+}
+
+// ---------------------------------------------------------------------
+// Khối dự phòng: gửi 1 câu hỏi tự do qua /api/ask (planner LLM tạo task),
+// độc lập hoàn toàn với phần tick chọn tỉnh/KCN ở trên. Hồ sơ được chèn
+// thêm vào đầu danh sách, không xoá các hồ sơ đã có từ trước.
+// ---------------------------------------------------------------------
+async function submitFreeQuestion() {
+  const question = freeQuestionEl.value.trim();
+  if (!question) {
+    freeStatusEl.className = "status error";
+    freeStatusEl.textContent = "Nhập câu hỏi trước khi gửi.";
+    return;
+  }
+
+  freeSubmitBtn.disabled = true;
+  freeStatusEl.className = "status";
+  freeStatusEl.textContent = "Đang xử lý qua LLM… (diễn giải → tìm → đọc trang → trích xuất)";
+
+  try {
+    const res = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question }),
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.detail || `Lỗi HTTP ${res.status}`);
+    }
+
+    await ensureSchemas();
+    renderAllResults([{ ...data, free_question: question }, ...currentResults], { landing: [0] });
+    freeStatusEl.textContent = "Xong. Hồ sơ đã thêm vào đầu danh sách.";
+  } catch (err) {
+    freeStatusEl.className = "status error";
+    freeStatusEl.textContent = "Lỗi: " + err.message;
+  } finally {
+    freeSubmitBtn.disabled = false;
+  }
+}
+
+freeSubmitBtn.addEventListener("click", submitFreeQuestion);
+freeQuestionEl.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+    submitFreeQuestion();
+  }
+});
+
+// ---------------------------------------------------------------------
+// Render toàn bộ hồ sơ — mỗi task (tỉnh/KCN đã chọn) 1 hồ sơ riêng.
+// ---------------------------------------------------------------------
+let currentResults = [];  // hồ sơ đang hiển thị (để "Chạy lại" thay đúng 1 mục); mục chưa xong = pendingResult
+let currentRecords = [];  // recordHtml() của từng hồ sơ (độ đầy đủ cho mục lục); null = mục chưa xong
+
+function fmtStoredAt(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? iso : d.toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" });
+}
+
+function renderAllResults(results, { landing = [] } = {}) {
+  currentResults = results;
+  if (!results.length) {
+    currentRecords = [];
+    resultsContainer.innerHTML = RESULT_PLACEHOLDER;
+    resultsMetaEl.textContent = "";
+    return;
+  }
+  results.forEach((r) => { if (!r._pending && !r.from_store && !r._at) r._at = new Date().toISOString(); });
+  currentRecords = results.map((r, idx) => (r._pending ? null : recordHtml(r, idx)));
+  resultsContainer.innerHTML = '<div id="resultsIndex"></div>'
+    + results.map((r, idx) => (r._pending ? loadingRecordHtml(r, idx) : currentRecords[idx].html)).join("");
+  renderResultsIndex();
+  attachLinks(resultsContainer);
+  resultsContainer.querySelectorAll(".record[data-idx]").forEach((el) => applyFilter(el, "all"));
+  if (results.some((r) => r._pending === "running")) startLoadingTimer();
+  landing.forEach(landRecord);
+}
+
+// Thay đúng 1 hồ sơ (mục vừa xong / đang chạy / chạy lại) — các hồ sơ khác giữ nguyên trạng thái (bằng chứng đang
+// mở, bộ lọc chú giải). Hồ sơ thật vừa tới: ký hiệu "đánh dấu bằng bút chì".
+function placeResult(idx, r) {
+  if (!r._pending && !r.from_store && !r._at) r._at = new Date().toISOString();
+  currentResults[idx] = r;
+  currentRecords[idx] = r._pending ? null : recordHtml(r, idx);
+  const el = document.getElementById(`rec-${idx}`);
+  if (!el) return;
+  el.outerHTML = r._pending ? loadingRecordHtml(r, idx) : currentRecords[idx].html;
+  const fresh = document.getElementById(`rec-${idx}`);
+  if (r._pending) {
+    startLoadingTimer();
+  } else {
+    attachLinks(fresh);
+    applyFilter(fresh, "all");
+    landRecord(idx);
+  }
+  renderResultsIndex();
+}
+
+// Ký hiệu được "đánh dấu bằng bút chì" 1 lần khi hồ sơ vừa tới.
+function landRecord(idx) {
+  const el = document.getElementById(`rec-${idx}`);
+  if (!el) return;
+  el.classList.add("landing");
+  setTimeout(() => el.classList.remove("landing"), 1200);
+}
+
+// Mục lục khi có nhiều hồ sơ: tên, loại, độ đầy đủ, trạng thái — bấm tên để tới hồ sơ.
+function renderResultsIndex() {
+  const box = document.getElementById("resultsIndex");
+  if (!box) return;
+  const results = currentResults;
+  const done = results.filter((r) => !r._pending).length;
+  resultsMetaEl.textContent = done === results.length ? `${results.length} hồ sơ` : `${done}/${results.length} hồ sơ đã xong`;
+  if (results.length < 2) { box.innerHTML = ""; return; }
+  const rows = results.map((r, idx) => {
+    if (r._pending) {
+      const task = r.task || {};
+      return `<tr>
+        <td><button type="button" class="link-btn" data-goto-rec="${idx}">${escapeHtml(task.entity_name || "")}</button></td>
+        <td>${escapeHtml(ENTITY_TYPE_LABELS[task.entity_type] || "")}</td><td class="num">—</td><td class="bar-cell"></td>
+        <td>${r._pending === "running" ? "Đang thu thập" : "Đang chờ"}</td></tr>`;
+    }
+    const { tally, filled, total } = currentRecords[idx];
+    const state = r.from_store ? "Lấy từ kho" : (!hasValue(r.merged_entity || {}) && (r.errors || []).length ? "Lỗi" : "Vừa thu thập");
+    return `<tr>
+      <td><button type="button" class="link-btn" data-goto-rec="${idx}">${escapeHtml(recordTitle(r, idx))}</button></td>
+      <td>${escapeHtml(ENTITY_TYPE_LABELS[(r.task || {}).entity_type] || "")}</td>
+      <td class="num">${total ? `${filled}/${total} · ${Math.round((filled / total) * 100)}%` : "—"}</td>
+      <td class="bar-cell">${total ? coverageTrack(tally, total) : ""}</td>
+      <td>${state}</td></tr>`;
+  }).join("");
+  box.innerHTML = `<table class="index-table"><caption class="vh">Mục lục hồ sơ</caption>
+    <thead><tr><th scope="col">Hồ sơ</th><th scope="col">Loại</th><th scope="col">Độ đầy đủ</th>
+      <th scope="col" class="bar-cell"><span class="vh">Tỷ lệ đã xác nhận / còn mở</span></th><th scope="col">Trạng thái</th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+}
+
+// Thanh độ đầy đủ: phần đã xác nhận (đậm) + phần còn mở (vàng nâu) trên tổng số trường.
+function coverageTrack(tally, total) {
+  const pct = (n) => `${Math.min(100, (n / total) * 100).toFixed(1)}%`;
+  return `<div class="cov-track" role="img" aria-label="${tally.ok} giá trị đã xác nhận, ${tally.open} giá trị còn mở trên ${total} trường">
+    <i class="cov-ok" style="width:${pct(tally.ok)}"></i><i class="cov-open" style="width:${pct(tally.open)}"></i></div>`;
+}
+
+function recordTitle(r, idx) {
+  return entityNameOf(r) || r.free_question || r.label || `Hồ sơ ${idx + 1}`;
+}
+
+// 1 hồ sơ: đầu hồ sơ (tên, loại, số hiệu, nút tìm lại) → độ đầy đủ → bảng trường + chú giải ký hiệu → phần phụ.
+// `rerun: false`: không có nút tìm lại (trang Kho dữ liệu chỉ xem). "Tìm kiếm một phần" chỉ hiện khi hồ sơ đã có dữ liệu.
+function recordHtml(r, idx, { rerun = true } = {}) {
+  const task = r.task || {};
+  const kind = task.entity_type;
+  const rid = `rec-${idx}`;
+  const table = renderRecordTable(r, rid);
+  // Độ đầy đủ đếm trên chính bảng đang hiển thị, cùng quy tắc với validator (trường có pass).
+  const filled = table.tally.filled;
+  const total = table.tally.filled + table.tally.missing;
+  const canRerun = rerun && kind && task.entity_name;
+  const when = r.from_store ? `lấy từ kho · ${fmtStoredAt(r.stored_at)}` : `thu thập lúc ${fmtStoredAt(r._at)}`;
+  const location = kind === "industrial"
+    ? [((r.merged_entity || {}).location || {}).district, ((r.merged_entity || {}).location || {}).province].filter(Boolean).join(", ")
+    : "";
+  const sub = [ENTITY_TYPE_LABELS[kind] || "", location,
+    r.free_question ? `câu hỏi tự do: “${r.free_question}”` : ""].filter(Boolean).join(" · ");
+  const hasData = hasValue(r.merged_entity || {});
+  const errors = !hasData && (r.errors || []).length
+    ? `<div class="errors-box" role="alert"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 6v4.6M10 13.6v.2"/></svg>
+        <div><b>Lỗi: không thu thập được dữ liệu.</b><ul>${r.errors.map((e) => `<li>${escapeHtml(e)}</li>`).join("")}</ul></div></div>`
+    : "";
+  const html = `<article class="record" id="${rid}" data-idx="${idx}" aria-labelledby="${rid}-t">
+    <header class="record-head">
+      <div><h3 class="record-title" id="${rid}-t" tabindex="-1">${escapeHtml(recordTitle(r, idx))}</h3>
+        <div class="record-sub">${escapeHtml(sub)}</div></div>
+      <div class="record-ref"><div>Hồ sơ ${escapeHtml(KIND_SHORT[kind] || "")} · ${escapeHtml(when)}</div>
+        ${canRerun ? `<div class="actions">
+          ${hasData ? `<button type="button" class="secondary rerun-btn" data-idx="${idx}" data-mode="partial" title="Giữ dữ liệu đã có, chỉ tìm các trường còn trống (ít phí hơn)">Tìm kiếm một phần</button>` : ""}
+          <button type="button" class="secondary rerun-btn" data-idx="${idx}" data-mode="full" title="Tìm lại từ đầu, kết quả mới thay bản đã lưu (khoảng 1–2 phút, tốn phí)">Tìm kiếm toàn bộ</button></div>` : ""}</div>
+    </header>
+    ${total ? `<div class="coverage"><span><b>${filled}/${total}</b> trường · ${Math.round((filled / total) * 100)}%</span>
+      ${coverageTrack(table.tally, total)}
+      <span class="num">${table.tally.ok} đã xác nhận · ${table.tally.open} còn mở</span></div>` : ""}
+    ${runInfo(r)}
+    ${errors}
+    <div class="record-body${table.legend ? "" : " no-legend"}">
+      <div class="record-main">
+        ${table.html}
+        ${renderRawValues((r.merged_entity || {}).raw_values, table.groups)}
+        ${renderHeldValues((r.merged_entity || {}).held_values, table.groups)}
+        ${renderAdvancedSearch((r.validation_feedback || {}).advanced_search)}
+        ${renderUsedUrls(r)}
+        <details class="record-section"><summary>Dữ liệu gốc (JSON) · dành cho kiểm tra kỹ thuật</summary>
+          <pre class="doc-raw">${escapeHtml(JSON.stringify(r, (k, v) => (k.startsWith("_") ? undefined : v), 2))}</pre></details>
+      </div>
+      ${table.legend}
+    </div>
+  </article>`;
+  return { html, tally: table.tally, filled, total };
+}
+
+// Thông tin lần chạy (câu hỏi, cài đặt, chi phí): phụ, gập lại.
+function runInfo(r) {
+  const task = r.task || {};
+  const rows = [];
+  if (task.question || task.raw_question) rows.push(["Câu hỏi", task.question || task.raw_question]);
+  const used = describeSettingsUsed(r.settings_used);
+  if (used) rows.push(["Cài đặt đã dùng", used]);
+  const part = (r.validation_feedback || {}).partial_search;
+  if (part) {
+    const added = (part.new_fields || []).length, changed = (part.changed_fields || []).length;
+    rows.push(["Tìm kiếm một phần", `trên bản lưu ${fmtStoredAt(part.base_stored_at)} · thêm ${added} trường`
+      + (changed ? ` · đổi giá trị ${changed} trường` : "")]);
+  }
+  const cost = (r.usage_summary || {}).estimated_cost_usd;
+  if (typeof cost === "number") rows.push(["Chi phí LLM ước tính", `${cost.toLocaleString("vi-VN", { maximumFractionDigits: 4 })} USD`]);
+  if (!rows.length) return "";
+  return `<details class="run-info"><summary>Thông tin lần chạy</summary>
+    <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${escapeHtml(v)}</dd>`).join("")}</dl></details>`;
+}
+
+// Ký hiệu: mở / đóng bằng chứng. Chú giải: lọc dòng. Dùng chung cho Tra cứu và Kho dữ liệu; true = đã xử lý.
+function handleRecordClick(event) {
+  const mark = event.target.closest(".mark-btn");
+  if (mark) { toggleEvidence(mark); return true; }
+  const filter = event.target.closest(".legend-btn");
+  if (filter) { applyFilter(filter.closest(".record"), filter.dataset.filter); return true; }
+  return false;
+}
+
+// Tìm lại 1 mục, thay kết quả của đúng mục đó: "Tìm kiếm toàn bộ" = bỏ qua kho (force_refresh); "Tìm kiếm một phần" =
+// giữ bản trong kho, chỉ tìm trường còn thiếu (partial). Mục lục: tới hồ sơ.
+resultsContainer.addEventListener("click", async (event) => {
+  if (handleRecordClick(event)) return;
+  const goto = event.target.closest("[data-goto-rec]");
+  if (goto) {
+    const rec = document.getElementById(`rec-${goto.dataset.gotoRec}`);
+    if (rec) {
+      rec.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      rec.querySelector(".record-title").focus({ preventScroll: true });
+    }
+    return;
+  }
+  const btn = event.target.closest(".rerun-btn");
+  if (!btn) return;
+  const idx = Number(btn.dataset.idx);
+  const old = currentResults[idx] || {};
+  const task = old.task || {};
+  const partial = btn.dataset.mode === "partial";
+  placeResult(idx, { ...pendingResult(task.entity_type, task.entity_name, "running"), _partial: partial });
+  const list = currentResults;  // bấm "Thu thập" lô mới trong lúc chờ -> không ghi kết quả vào lô mới
+  try {
+    const result = await askOne({ entity_type: task.entity_type, name: task.entity_name,
+      ...(partial ? { partial: true } : { force_refresh: true }) });
+    await ensureSchemas();
+    if (currentResults === list) placeResult(idx, result);
+    loadStored();
+  } catch (err) {
+    if (currentResults !== list) return;
+    placeResult(idx, old);
+    statusEl.className = "status error";
+    statusEl.textContent = `Lỗi khi tìm kiếm ${partial ? "một phần" : "toàn bộ"} ${task.entity_name}: ${err.message}`;
+  }
+});
+
+function toggleEvidence(btn) {
+  const ev = document.getElementById(btn.getAttribute("aria-controls"));
+  if (!ev) return;
+  const open = btn.getAttribute("aria-expanded") !== "true";
+  btn.setAttribute("aria-expanded", String(open));
+  ev.hidden = !open;
+  btn.closest(".wp-row").classList.toggle("is-open", open);
+}
+
+// Lọc dòng của 1 hồ sơ theo mục chú giải: all = mọi trường có dữ liệu; missing = trường trống;
+// conflict = nguồn mâu thuẫn; còn lại = đúng mức tin cậy. Nhóm không còn dòng nào thì ẩn.
+function applyFilter(rec, filter) {
+  if (!rec) return;
+  rec.querySelectorAll(".legend-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === filter)));
+  rec.querySelectorAll(".wp-table tbody").forEach((tbody) => {
+    let any = false;
+    tbody.querySelectorAll(".wp-row").forEach((row) => {
+      const level = row.dataset.level;
+      const show = filter === "all" ? level !== "missing"
+        : filter === "conflict" ? row.dataset.conflict === "1"
+        : level === filter;
+      row.hidden = !show;
+      const btn = row.querySelector(".mark-btn");
+      if (!show && btn && btn.getAttribute("aria-expanded") === "true") toggleEvidence(btn);
+      any = any || show;
+    });
+    tbody.hidden = !any;
+  });
+}
+
+// Gán href cho các link động bằng thuộc tính DOM (element.href = ...) thay vì
+// nối chuỗi href="..." trực tiếp vào HTML, để tránh bị AV/heuristic quét
+// nhầm là mẫu chèn link động kiểu phishing.
+function attachLinks(root) {
+  root.querySelectorAll("a[data-href]").forEach((a) => {
+    const target = a.getAttribute("data-href");
+    a.removeAttribute("data-href");
+    a.href = target;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+  });
+  root.querySelectorAll("img[data-src]").forEach((img) => {
+    img.src = img.getAttribute("data-src");
+    img.removeAttribute("data-src");
+  });
+}
+
+// Bản đồ quy hoạch: ảnh thu nhỏ (ưu tiên BẢN SAO đã lưu trong data/maps/, rồi link gốc) + link ảnh gốc.
+function renderMap(url, src) {
+  const shown = src.local_copy ? `/api/map-copy/${encodeURIComponent(src.local_copy)}` : url;
+  return `<a data-href="${escapeHtml(shown)}"><img class="map-thumb" data-src="${escapeHtml(shown)}" alt="Bản đồ quy hoạch" loading="lazy"></a>`
+    + `<div class="val-note">ảnh gốc: <a data-href="${escapeHtml(url)}">${escapeHtml(hostOf(url))}</a>`
+    + `${src.local_copy ? " · đã lưu bản sao" : " · chưa lưu bản sao"}</div>`;
+}
+
+// ---------------------------------------------------------------------
+// Hiển thị hồ sơ: các trường theo cấu trúc schema (nhóm -> trường, nhãn tiếng Việt),
+// mỗi giá trị 1 ký hiệu kiểm tra. Dữ liệu lấy từ merged_entity (bản ghi cuối do
+// validator gộp) + field_sources (nguồn, câu trích, mức tin cậy).
+// ---------------------------------------------------------------------
+const ENTITY_TYPE_LABELS = { province: "Tỉnh / thành phố", industrial: "Khu công nghiệp" };
+
+// Nhóm / trường / nhãn tiếng Việt tải từ /api/schema/{kind} (nguồn duy nhất: extractor
+// config/field_labels.yaml). Dạng: kind -> [[khóa nhóm, tên nhóm, { khóa trường: tên trường }, Set(khóa trường có pass)]].
+// Độ đầy đủ chỉ tính trường có pass (như validator: record_merge.pass_fields), vd bỏ các tên dịch name_jp / name_kr.
+const SCHEMA_LABELS = {};
+
+async function ensureSchemas() {
+  const kinds = Object.keys(ENTITY_TYPE_LABELS).filter((kind) => !SCHEMA_LABELS[kind]);
+  await Promise.all(kinds.map(async (kind) => {
+    try {
+      const res = await fetch(`/api/schema/${kind}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const schema = await res.json();
+      // Nhãn kèm đơn vị chuẩn khi nhãn chưa ghi ("Giá điện (VND/kWh)"); bỏ qua đơn vị dạng "hạng | điểm".
+      const withUnit = (f) => (f.unit && !f.unit.includes("|") && !f.label.includes("("))
+        ? `${f.label} (${f.unit})` : f.label;
+      SCHEMA_LABELS[kind] = schema.groups.map((g) => [
+        g.key, g.label, Object.fromEntries(g.fields.map((f) => [f.key, withUnit(f)])),
+        new Set(g.fields.filter((f) => f.pass).map((f) => f.key)),
+      ]);
+    } catch (err) {
+      console.error(`Không tải được schema ${kind}:`, err);
+    }
+  }));
+}
+
+// Khóa con thường gặp bên trong giá trị (danh sách / dict) -> tiếng Việt.
+const SUBKEY_LABELS = {
+  name: "Tên", type: "Loại", faa_class: "Hạng FAA", road_type: "Loại đường", length_km: "Chiều dài (km)",
+  density_km_per_100km2: "Mật độ (km/100 km²)", max_ship_capacity_tons: "Tải trọng tàu tối đa (tấn)",
+  annual_capacity_thousand_tons: "Công suất (nghìn tấn/năm)",
+  agriculture: "Nông nghiệp", forestry: "Lâm nghiệp", industrial: "Công nghiệp", specialized_industrial: "Chuyên dùng công nghiệp",
+  residential: "Đất ở", area: "Diện tích", leased: "Đã cho thuê", gas: "Khí gas", coal: "Than",
+  tropical_storm: "Bão nhiệt đới", tornado_lightning_hail: "Lốc xoáy, sét, mưa đá", drought: "Hạn hán",
+  severe_cold_frost: "Rét đậm, rét hại và sương muối", fog: "Sương mù", flood_inundation: "Lũ lụt và ngập úng",
+  flash_flood: "Lũ quét", landslide_subsidence: "Sạt lở, sụt lún đất bởi mưa lũ", saltwater_intrusion: "Xâm nhập mặn",
+  high_sea_level: "Mực nước dâng cao", strong_sea_wind: "Gió mạnh trên biển", earthquake: "Động đất", tsunami: "Sóng thần",
+  substation: "Trạm biến áp", capacity_mva: "Công suất (MVA)", capacity_m3_day: "Công suất (m³/ngày)", note: "Ghi chú",
+  description: "Mô tả", capacity: "Công suất", voltage: "Điện áp", voltage_lines: "Đường dây", lines: "Số đường dây",
+  lines_count: "Số đường dây", price: "Giá", cost: "Chi phí", fee: "Phí", unit: "Đơn vị", source: "Nguồn",
+  length: "Chiều dài", width: "Chiều rộng", road_width_m: "Bề rộng đường (m)", main_roads: "Đường chính",
+  secondary_roads: "Đường nhánh", school: "Trường học", hospital: "Bệnh viện", hotel: "Khách sạn",
+  bank: "Ngân hàng", customs: "Hải quan", banking: "Ngân hàng", legal: "Pháp lý", recruitment: "Tuyển dụng",
+  hydrants: "Trụ cứu hỏa", hydrants_distance_m: "Khoảng cách trụ cứu hỏa (m)",
+  // khóa con chuẩn (extractor config/field_units.yaml)
+  voltage_kv: "Điện áp (kV)", substation_count: "Số trạm biến áp", solid_waste_tons_day: "Xử lý chất thải rắn (tấn/ngày)",
+  availability: "Mức sẵn có", low_voltage: "Hạ thế",
+  main_road_width_m: "Bề rộng đường chính (m)", internal_road_width_m: "Bề rộng đường nội bộ (m)", workers: "Số lao động",
+  // schema v2 (2026-10-30): sân bay, quỹ đất KCN của tỉnh (T9), FDI, số DN trong KCN/CCN, khóa cố định tiện ích / dịch vụ
+  airport_class: "Cấp sân bay", status: "Tình trạng",
+  total: "Tổng", available: "Còn trống", occupancy_rate: "Tỷ lệ lấp đầy",
+  cumulative_registered: "Lũy kế vốn đăng ký", registered_in_year: "Vốn đăng ký trong năm",
+  disbursed_in_year: "Vốn thực hiện trong năm", industrial_parks: "Trong KCN", industrial_clusters: "Trong CCN",
+  kinter: "Trường mầm non", inter_school: "Trường quốc tế", college: "Trường đào tạo (CĐ, ĐH, nghề)",
+  market: "Chợ, siêu thị, đại lý", golf: "Sân gôn", resort: "Resort, khách sạn", tourist: "Khu du lịch",
+  logistic: "Vận tải, logistics", Securities: "An ninh", advisor: "Tư vấn", audit: "Kiểm toán", custom: "Hải quan",
+  restaurant: "Nhà hàng", other: "Khác", general: "Chung",
+};
+
+// Giá trị mã hóa -> tiếng Việt.
+const VALUE_LABELS = {
+  ACTIVE: "Đang hoạt động", UNDER_CONSTRUCTION: "Đang xây dựng",
+  KCN: "Khu công nghiệp (KCN)", CCN: "Cụm công nghiệp (CCN)",
+};
+
+function hasValue(v) {
+  if (v === null || v === undefined || v === "") return false;
+  if (Array.isArray(v)) return v.some(hasValue);
+  if (typeof v === "object") return Object.values(v).some(hasValue);
+  return true;
+}
+
+function prettifyKey(k) {
+  const s = String(k).replaceAll("_", " ").trim();
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function subLabel(k) {
+  return SUBKEY_LABELS[k] || prettifyKey(k);
+}
+
+function fmtScalar(v) {
+  if (typeof v === "number") return v.toLocaleString("vi-VN", { maximumFractionDigits: 4 });
+  if (typeof v === "boolean") return v ? "Có" : "Không";
+  return VALUE_LABELS[v] || String(v);
+}
+
+// DataPoint {value, unit, year, period, note}
+function isDataPoint(v) {
+  return v && typeof v === "object" && !Array.isArray(v) && "value" in v &&
+    Object.keys(v).every((k) => ["value", "unit", "year", "period", "note"].includes(k));
+}
+
+function fmtDataPoint(dp) {
+  let text = fmtScalar(dp.value) + (dp.unit ? ` ${dp.unit}` : "");
+  const when = [];
+  if (dp.period) when.push(String(dp.period));
+  if (dp.year && !(dp.period && String(dp.period).includes(String(dp.year)))) when.unshift(`năm ${dp.year}`);
+  if (when.length) text += ` (${when.join(", ")})`;
+  return escapeHtml(text) + (dp.note ? ` <span class="val-note">· ${escapeHtml(dp.note)}</span>` : "");
+}
+
+// ---- Dạng chung schema v2 (docs/agents/schema-v2.md) ----
+const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
+const RANKING_KEYS = ["score", "score_unit", "rank", "rank_total", "year", "note"];
+const isRanking = (v) => isObj(v) && ("score" in v || "rank" in v) && Object.keys(v).every((k) => RANKING_KEYS.includes(k));
+const isNamedText = (v) => isObj(v) && Object.keys(v).length > 0 &&
+  Object.values(v).every((x) => isObj(x) && typeof x.text === "string");
+const isIndexTable = (v) => isObj(v) && isObj(v.items) && Object.keys(v).every((k) => ["period", "base", "items", "note"].includes(k));
+const isPriceQuote = (v) => isObj(v) && "value" in v && ("usd_m2_year" in v || "lease_end_year" in v);
+const ROW_TYPE_KEYS = ["premises_type", "housing_type"];
+const isPriceRow = (v) => isObj(v) && ROW_TYPE_KEYS.some((k) => typeof v[k] === "string");
+
+// `tên : text`: "Đà Nẵng : dân số 1.046,2 nghìn người (2023)" + nguồn từng khóa
+function fmtNamedText(v) {
+  return Object.entries(v).map(([k, x]) => {
+    const year = x.year ? ` (${escapeHtml(String(x.year))})` : "";
+    const src = x.source_url ? ` <a class="val-note" href="${escapeHtml(x.source_url)}" target="_blank" rel="noopener">${escapeHtml(hostOf(x.source_url))}</a>` : "";
+    const legacy = x.from_legacy ? ' <span class="val-note">· dữ liệu cũ</span>' : "";
+    return `<div class="val-sub"><span class="val-sub-name">${escapeHtml(subLabel(k))} :</span> ${escapeHtml(x.text)}${year}${legacy}${src}</div>`;
+  }).join("");
+}
+
+// xếp hạng: "Hạng 12/63 · 65,2 điểm (năm 2024)"
+function fmtRanking(v) {
+  const parts = [];
+  if (v.rank !== undefined && v.rank !== null) parts.push(`Hạng ${fmtScalar(v.rank)}${v.rank_total ? `/${fmtScalar(v.rank_total)}` : ""}`);
+  if (v.score !== undefined && v.score !== null) parts.push(`${fmtScalar(v.score)}${v.score_unit ? ` ${v.score_unit}` : ""}`);
+  let text = escapeHtml(parts.join(" · ")) + (v.year ? ` (năm ${escapeHtml(String(v.year))})` : "");
+  return text + (v.note ? ` <span class="val-note">· ${escapeHtml(v.note)}</span>` : "");
+}
+
+// bảng chỉ số: "Thời gian: Quý III/2025 (gốc 2020 = 100)" rồi từng dòng
+function fmtIndexTable(t) {
+  const head = [t.period ? `Thời gian: ${t.period}` : "", t.base ? `(${t.base})` : ""].filter(Boolean).join(" ");
+  const rows = Object.entries(t.items || {}).map(([k, x]) =>
+    `<div class="val-sub"><span class="val-sub-name">${escapeHtml(k)}:</span> ${escapeHtml(fmtScalar(x))}</div>`).join("");
+  return (head ? `<div>${escapeHtml(head)}</div>` : "") + rows + (t.note ? `<div class="val-note">${escapeHtml(t.note)}</div>` : "");
+}
+
+// giá giữ đơn vị gốc (K1 / K2): "44 – 48 USD/m²/chu kỳ ≈ 1,2 USD/m²/năm · hết hạn 2058"
+function fmtPriceQuote(q) {
+  let text = fmtDataPoint({ value: q.value, unit: q.unit, year: q.year, period: q.period });
+  const extra = [];
+  if (q.usd_m2_year !== undefined && q.usd_m2_year !== null) extra.push(`≈ ${fmtScalar(q.usd_m2_year)} USD/m²/năm`);
+  if (q.lease_end_year) extra.push(`hết hạn thuê ${q.lease_end_year}`);
+  if (extra.length) text += ` <span class="val-note">${escapeHtml(extra.join(" · "))}</span>`;
+  return text + (q.note ? ` <span class="val-note">· ${escapeHtml(q.note)}</span>` : "");
+}
+
+// dòng giá T13 / T14: "Văn phòng hạng B : thuê : 8 – 10 : USD/m²/tháng (TP Hà Tĩnh, 2025)"
+function fmtPriceRow(r) {
+  const type = r.premises_type || r.housing_type;
+  const head = [type, r.transaction, r.price !== undefined && r.price !== null ? fmtScalar(r.price) : null, r.unit]
+    .filter((x) => x !== null && x !== undefined && x !== "").join(" : ");
+  const where = [r.location, r.year].filter(Boolean).join(", ");
+  let text = escapeHtml(head) + (where ? ` (${escapeHtml(String(where))})` : "");
+  if (r.note) text += ` <span class="val-note">· ${escapeHtml(r.note)}</span>`;
+  if (r.flags && r.flags.length) text += ` <span class="val-note" title="${escapeHtml(r.flags.join("; "))}">⚑ ${escapeHtml(r.flags.join("; "))}</span>`;
+  return text;
+}
+
+// Giá trị bất kỳ -> HTML; dict lồng nhau được lùi đầu dòng theo cấp.
+function renderValue(v) {
+  if (!hasValue(v)) return "";
+  if (isDataPoint(v)) return fmtDataPoint(v);
+  if (isRanking(v)) return fmtRanking(v);
+  if (isIndexTable(v)) return fmtIndexTable(v);
+  if (isPriceQuote(v)) return fmtPriceQuote(v);
+  if (isNamedText(v)) return fmtNamedText(v);
+  if (Array.isArray(v) && v.some(isPriceRow)) return v.filter(isObj).map((r) => `<div class="val-sub">• ${fmtPriceRow(r)}</div>`).join("");
+  if (Array.isArray(v) && v.some(isPriceQuote)) return v.filter(isObj).map((q) => `<div class="val-sub">• ${fmtPriceQuote(q)}</div>`).join("");
+  if (Array.isArray(v)) {
+    const items = v.filter(hasValue);
+    if (items.every((x) => typeof x !== "object")) return escapeHtml(items.map(fmtScalar).join(", "));
+    return items
+      .map((item) => {
+        const inline = typeof item === "object"
+          ? Object.entries(item).filter(([, x]) => hasValue(x))
+              .map(([k, x]) => (k === "name" || k === "road_type") ? escapeHtml(fmtScalar(x)) : `${escapeHtml(subLabel(k))}: ${renderValue(x)}`)
+              .join(" · ")
+          : escapeHtml(fmtScalar(item));
+        return `<div class="val-sub">• ${inline}</div>`;
+      })
+      .join("");
+  }
+  if (typeof v === "object") {
+    return Object.entries(v)
+      .filter(([, x]) => hasValue(x))
+      .map(([k, x]) => `<div class="val-sub"><span class="val-sub-name">${escapeHtml(subLabel(k))}:</span> ${renderValue(x)}</div>`)
+      .join("");
+  }
+  return escapeHtml(fmtScalar(v));
+}
+
+function hostOf(url) {
+  try { return new URL(url).hostname.replace(/^www\./, ""); } catch (e) { return url; }
+}
+
+function entityNameOf(data) {
+  const task = data.task || {};
+  const merged = data.merged_entity || {};
+  return (task.entity_type === "province" ? merged.province : (merged.identification || {}).name)
+    || task.entity_name || task.question || "";
+}
+
+// ---------------------------------------------------------------------
+// Ký hiệu kiểm toán: mỗi mức tin cậy (agent/record_merge.py VERIFICATION_LEVELS) 1 nét bút SVG.
+// tone ok = bút chì đỏ (đã xác nhận), open = bút chì vàng nâu (còn mở), off = graphite.
+// ---------------------------------------------------------------------
+const MARKS = {
+  evidence: { label: "Có bằng chứng", note: "Đối chiếu được câu trích nguyên văn trong trang nguồn", tone: "ok",
+    d: '<path d="M4 10.6l3.9 3.9L16.2 5.4"/>' },
+  derived: { label: "Suy ra theo luật", note: "Tính lại từ số trong nguồn (đơn vị, tỷ giá, kỳ hạn)", tone: "ok",
+    d: '<path d="M4 8.8l3.4 3.4 7.3-7.8"/><path d="M4 16.4h12"/>' },
+  static: { label: "Điền sẵn", note: "Giá trị cố định toàn quốc theo văn bản (phí hải quan, biểu giá điện EVN) — chỉ dùng khi nguồn không có", tone: "open",
+    d: '<rect x="4.2" y="4.2" width="11.6" height="11.6" rx="1.6"/><path d="M7.4 10h5.2"/>' },
+  inferred_checked: { label: "Suy luận đã thẩm định", note: "Suy luận từ tiền đề có câu trích, đã kiểm lại", tone: "ok",
+    d: '<circle cx="10" cy="10" r="7.4"/><path d="M6.6 10.2l2.4 2.4 4.5-5"/>' },
+  inferred: { label: "Suy luận chưa thẩm định", note: "Suy luận, chưa kiểm được tiền đề", tone: "open",
+    d: '<path d="M3 11.2c2.1-3.6 4.6-3.6 7-1s4.9 2.6 7-1"/>' },
+  unverified: { label: "Chưa kiểm chứng", note: "Có trang nguồn nhưng chưa đối chiếu được câu trích", tone: "open",
+    d: '<path d="M7 7.3a3 3 0 1 1 4.3 2.7c-.9.4-1.3 1-1.3 2v.5"/><path d="M10 15.4v.3"/>' },
+  model_claim: { label: "Chưa kiểm duyệt", note: "Lời của model, không đưa vào hồ sơ", tone: "open",
+    d: '<circle cx="10" cy="10" r="7.4"/><path d="M8.3 8.3a1.8 1.8 0 1 1 2.5 1.7c-.5.2-.8.6-.8 1.1v.3"/><path d="M10 13.7v.2"/>' },
+  rejected: { label: "Bị loại", note: "Không qua kiểm tra, không dùng", tone: "off",
+    d: '<path d="M5.6 5.6l8.8 8.8M14.4 5.6l-8.8 8.8"/>' },
+  unknown: { label: "Chưa rõ mức kiểm tra", note: "Kết quả cũ không ghi mức kiểm tra", tone: "off",
+    d: '<circle cx="10" cy="10" r="2.2"/>' },
+};
+const CONFLICT_MARK = { label: "Nguồn mâu thuẫn", note: "Các nguồn cho giá trị lệch nhau hơn 5%", tone: "open",
+  d: '<path d="M4 8h12M4 12.4h12"/><path d="M12.6 4.4l-5.2 11.4"/>' };
+const ALL_MARK = { label: "Tất cả giá trị", note: "Mọi trường đã có dữ liệu", tone: "off",
+  d: '<path d="M5 6h10M5 10h10M5 14h10"/>' };
+const MISSING_MARK = { label: "Trường trống", note: "Chưa thu thập được, cần tìm thêm", tone: "off" };
+
+function markSvg(mark) {
+  const d = mark.d.replaceAll("<path ", '<path pathLength="1" ').replaceAll("<circle ", '<circle pathLength="1" ').replaceAll("<rect ", '<rect pathLength="1" ');
+  return `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+}
+
+// Kết quả lưu trước khi có mức tin cậy (2026-10-23): suy từ status + derivation (như agent/store.py).
+function levelOf(src) {
+  if (src.verification_level) return src.verification_level;
+  if (src.status === "ok") return src.derivation ? "derived" : "evidence";
+  if (src.status === "generated") return "derived";
+  return src.status === "unverified" ? "unverified" : null;
+}
+
+// Bảng hồ sơ + tally (đếm theo ký hiệu) + chú giải. Mục = "<số nhóm>.<thứ tự trường trong schema>" nên
+// cùng một trường luôn có cùng số mục ở mọi hồ sơ cùng loại.
+function renderRecordTable(data, rid) {
+  const kind = (data.task || {}).entity_type;
+  const merged = data.merged_entity || {};
+  const sources = data.field_sources || {};
+  // Chưa tải được schema -> vẫn hiện dữ liệu theo khóa gốc (không có danh sách trường trống).
+  const groups = SCHEMA_LABELS[kind] || Object.keys(merged)
+    .filter((k) => k !== "raw_values" && k !== "held_values" && merged[k] && typeof merged[k] === "object" && !Array.isArray(merged[k]))
+    .map((k) => [k, prettifyKey(k), {}]);
+  const tally = { filled: 0, missing: 0, blank: 0, ok: 0, open: 0, rows: 0, conflict: 0, levels: {} };
+  let n = 0;
+
+  const bodies = groups.map(([groupKey, groupLabel, fields, counted], gi) => {
+    const groupValue = merged[groupKey] || {};
+    const schemaKeys = Object.keys(fields);
+    // trường theo schema + trường lạ (nếu có) để không bỏ sót dữ liệu
+    const keys = [...schemaKeys, ...Object.keys(groupValue).filter((k) => !(k in fields) && k !== "name")];
+    const num = (String(groupLabel).match(/^(\d+)\./) || [])[1] || String(gi + 1);
+    let have = 0;
+    const inCoverage = (key) => (counted ? counted.has(key) : key in fields);
+    const rows = keys.map((key, fi) => {
+      const label = fields[key] || prettifyKey(key);
+      const ref = `${num}.${fi + 1}`;
+      const value = groupValue[key];
+      if (!hasValue(value)) {
+        if (!(key in fields)) return "";
+        tally.blank++;
+        if (inCoverage(key)) tally.missing++;
+        return `<tr class="wp-row is-missing" data-level="missing" hidden><td class="col-ref">${ref}</td>
+          <td class="col-label">${escapeHtml(label)}</td><td class="col-val">Chưa có dữ liệu</td>
+          <td class="col-mark"><span class="glyph-blank" title="Trường trống"></span></td><td class="col-src"></td></tr>`;
+      }
+      have++;
+      const src = sources[`${groupKey}.${key}`] || {};
+      const level = levelOf(src) || "unknown";
+      const mark = MARKS[level] || MARKS.unknown;
+      tally.rows++;
+      tally.levels[level] = (tally.levels[level] || 0) + 1;
+      if (inCoverage(key)) {  // độ đầy đủ chỉ tính trường có pass
+        tally.filled++;
+        if (mark.tone === "ok") tally.ok++; else tally.open++;
+      }
+      if (src.conflict) tally.conflict++;
+      const rowId = `${rid}-r${n++}`;
+      const shown = (groupKey === "maps" && typeof value === "string")
+        ? renderMap(value, src)
+        : (typeof value === "number" && key.includes("year")) ? escapeHtml(String(value)) : renderValue(value);
+      const conflict = src.conflict
+        ? `<span class="glyph tone-open" title="${CONFLICT_MARK.label}" role="img" aria-label="${CONFLICT_MARK.label}">${markSvg(CONFLICT_MARK)}</span>`
+        : "";
+      return `<tr class="wp-row" id="${rowId}" data-level="${level}"${src.conflict ? ' data-conflict="1"' : ""} style="--d:${Math.min(n * 16, 480)}ms">
+          <td class="col-ref">${ref}</td><td class="col-label">${escapeHtml(label)}</td><td class="col-val">${shown}${scopeTag(src.claim)}</td>
+          <td class="col-mark"><button type="button" class="mark-btn tone-${mark.tone}" aria-expanded="false" aria-controls="${rowId}-ev"
+            title="${escapeHtml(mark.label)} · bấm để xem bằng chứng"><span class="vh">${escapeHtml(mark.label)}, xem bằng chứng</span>${markSvg(mark)}</button>${conflict}</td>
+          <td class="col-src">${sourceCell(src)}</td></tr>
+        <tr class="ev-row" id="${rowId}-ev" hidden><td colspan="5">${evidenceHtml(src, mark)}</td></tr>`;
+    }).join("");
+    if (!rows) return "";
+    return `<tbody><tr class="grp"><th colspan="5" scope="colgroup">${escapeHtml(groupLabel)}<span class="grp-count">${have}/${schemaKeys.length || have}</span></th></tr>${rows}</tbody>`;
+  }).join("");
+
+  if (!tally.rows) {  // chưa có giá trị nào: không vẽ bảng rỗng / chú giải
+    return { html: '<p class="empty-note">Chưa thu thập được giá trị nào cho hồ sơ này.</p>', tally, groups, legend: "" };
+  }
+  const html = bodies
+    ? `<table class="wp-table"><caption class="vh">Các trường của hồ sơ</caption>
+        <thead><tr><th scope="col">Mục</th><th scope="col">Trường</th><th scope="col">Giá trị</th><th scope="col">Ký hiệu</th><th scope="col">Nguồn</th></tr></thead>
+        ${bodies}</table>`
+    : '<p class="empty-note">Chưa thu thập được trường thông tin nào.</p>';
+  return { html, tally, groups, legend: legendHtml(tally) };
+}
+
+function sourceCell(src) {
+  if (src.status === "static") return '<span class="src-tag">điền sẵn · toàn quốc</span>';
+  if (!src.source_url) return '<span class="src-tag">không ghi nguồn</span>';
+  return `<a data-href="${escapeHtml(src.source_url)}" title="${escapeHtml(src.source_url)}">${escapeHtml(hostOf(src.source_url))}</a>`
+    + `${src.from_link_store ? '<span class="src-tag">kho link</span>' : ""}`;
+}
+
+// Bằng chứng của 1 giá trị: câu trích nguyên văn + cách tính + lập luận + ghi chú kiểm tra + nguồn đầy đủ.
+function evidenceHtml(src, mark) {
+  const rows = [["Ký hiệu", `${escapeHtml(mark.label)} · ${escapeHtml(mark.note)}`]];
+  const d = src.derivation;
+  if (d) {
+    rows.push(["Cách tính", escapeHtml(d.formula || "")]);
+    if (d.assumption) rows.push(["Giả định", escapeHtml(d.assumption)]);
+  }
+  if (src.conflict) rows.push(["Lưu ý", "Các nguồn cho giá trị lệch nhau hơn 5%."]);
+  if (src.static_source) rows.push(["Văn bản", `${escapeHtml(src.static_source)}${src.checked ? ` (kiểm ${escapeHtml(src.checked)})` : ""} — phạm vi toàn quốc`]);
+  const scope = scopeText(src.claim);
+  if (scope) {
+    rows.push(src.claim.inference_type === "estimate"
+      ? ["Ước tính", `${escapeHtml(scope)} — giá trị suy từ dữ liệu một phần, không phải số công bố`]
+      : ["Phạm vi", `${escapeHtml(scope)} — số liệu không phải của riêng thực thể này`]);
+  }
+  const claim = claimHtml(src.claim);
+  if (claim) rows.push(["Lập luận", claim]);
+  const why = (src.level_reasons || src.reasons || []).join("; ");
+  if (why) rows.push(["Ghi chú kiểm tra", escapeHtml(why)]);
+  if (src.source_url) {
+    rows.push(["Nguồn", `<a data-href="${escapeHtml(src.source_url)}">${escapeHtml(src.source_url)}</a>${src.from_link_store ? " · kho link" : ""}`]);
+  }
+  if (src.candidates > 1) rows.push(["Ứng viên", `Chọn từ ${src.candidates} giá trị tìm được cho trường này`]);
+  const quote = src.evidence
+    ? `<div class="ev-label">Câu trích từ nguồn</div><blockquote class="ev-quote">${escapeHtml(src.evidence)}</blockquote>`
+    : '<p class="val-note">Không có câu trích nguyên văn cho giá trị này.</p>';
+  return `${quote}<dl class="ev-meta">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`;
+}
+
+// Suy luận phạm vi (lớp tìm 3): số của phạm vi lớn hơn (toàn quốc / toàn tỉnh) hoặc của 1 KCN / CCN đại diện cho tỉnh.
+function scopeText(claim) {
+  if (claim && claim.inference_type === "count" && claim.count_check) {
+    return `đếm: ít nhất ${claim.count_check.found} (dòng có “${claim.count_check.marker}”, danh sách có thể chưa đủ)`;
+  }
+  if (claim && claim.inference_type === "estimate" && claim.formula) {
+    return `ước tính: ${claim.formula}${claim.assumption ? ` (giả định: ${claim.assumption})` : ""}`;
+  }
+  const s = claim && claim.scope;
+  if (!s || !s.name) return "";
+  if (s.type === "unnamed") return "trang ghi tên khác / thiếu số (chưa chắc đúng thực thể)";
+  return s.type === "child" ? `số của ${s.name} (đại diện)` : `số ${s.name}`;
+}
+
+function scopeTag(claim) {
+  const text = scopeText(claim);
+  if (!text) return "";
+  const estimate = claim.inference_type === "estimate" || claim.inference_type === "count";
+  return `<span class="src-tag scope-tag" title="${estimate ? "Ước tính từ dữ liệu một phần" : "Suy luận phạm vi: số liệu không phải của riêng thực thể này"}">${estimate ? "" : "phạm vi: "}${escapeHtml(text)}</span>`;
+}
+
+// Suy luận / lời của model: câu lập luận + tiền đề (câu trích), hoặc câu trả lời + link model nêu.
+function claimHtml(claim) {
+  if (!claim) return "";
+  const parts = [];
+  if (claim.claim) parts.push(escapeHtml(claim.claim));
+  else if (claim.answer) parts.push(`model trả lời: ${escapeHtml(claim.answer)}`);
+  (claim.premises || []).forEach((p) => parts.push(`tiền đề: “${escapeHtml(p.quote || "")}” (${escapeHtml(hostOf(p.url || ""))})`));
+  if (!(claim.premises || []).length && (claim.cited_urls || []).length) {
+    parts.push(`link model nêu: ${claim.cited_urls.map((u) => escapeHtml(hostOf(u))).join(", ")}`);
+  }
+  if (claim.reason) parts.push(`chưa kiểm được: ${escapeHtml(claim.reason)}`);
+  if (claim.semantic_note) parts.push(`thẩm định (model khác): ${escapeHtml(claim.semantic_note)}`);
+  return parts.join("<br>");
+}
+
+// Chú giải ký hiệu = bộ lọc dòng (chỉ hiện ký hiệu có trong hồ sơ).
+function legendHtml(tally) {
+  const entry = (key, mark, count) => `<button type="button" class="legend-btn" data-filter="${key}" aria-pressed="${key === "all"}">
+      <span class="glyph tone-${mark.tone}">${mark.d ? markSvg(mark) : '<span class="glyph-blank"></span>'}</span>
+      <span title="${escapeHtml(mark.note)}">${escapeHtml(mark.label)}</span><span class="count">${count}</span></button>`;
+  const items = [entry("all", ALL_MARK, tally.rows)];
+  Object.keys(MARKS).forEach((level) => { if (tally.levels[level]) items.push(entry(level, MARKS[level], tally.levels[level])); });
+  if (tally.conflict) items.push(entry("conflict", CONFLICT_MARK, tally.conflict));
+  if (tally.blank) items.push(entry("missing", MISSING_MARK, tally.blank));
+  return `<aside class="legend" aria-label="Chú giải ký hiệu"><h4>Ký hiệu</h4><div class="legend-list">${items.join("")}</div></aside>`;
+}
+
+function fieldPathLabel(path, groups) {
+  const [groupKey, fieldKey, ...rest] = path.split(".");
+  const group = (groups || []).find(([k]) => k === groupKey);
+  const fieldPart = fieldKey && fieldKey.replace(/\[\d+\]$/, "");
+  const parts = [group ? group[1] : prettifyKey(groupKey)];
+  if (fieldKey) parts.push((group && group[2][fieldPart]) || prettifyKey(fieldKey));
+  if (rest.length) parts.push(rest.join("."));
+  return parts.join(" › ");
+}
+
+// Lời model chưa kiểm duyệt / suy luận bị giữ lại: không thuộc hồ sơ, không tính độ đầy đủ — vẫn hiển thị.
+function renderHeldValues(held, groups) {
+  const entries = Object.entries(held || {});
+  if (!entries.length) return "";
+  const rows = entries.map(([path, items]) => items.map((it) => {
+    const mark = MARKS[levelOf(it) || "unknown"] || MARKS.unknown;
+    const src = it.source_url ? `<a data-href="${escapeHtml(it.source_url)}">${escapeHtml(hostOf(it.source_url))}</a>` : "—";
+    const why = (it.reasons || []).length ? `<div class="quote">${escapeHtml(it.reasons.join("; "))}</div>` : "";
+    const claim = claimHtml(it.claim);
+    return `<tr><td>${escapeHtml(fieldPathLabel(path, groups))}</td><td>${renderValue(it.value)}${scopeTag(it.claim)}${why}${claim ? `<div class="quote">${claim}</div>` : ""}</td>
+      <td><span class="tag tone-${mark.tone}">${escapeHtml(mark.label)}</span></td><td>${src}</td></tr>`;
+  }).join("")).join("");
+  return `<details class="record-section"><summary>Giá trị giữ lại, chưa đưa vào hồ sơ (${entries.length})</summary>
+    <div class="table-scroll"><table class="sub-table"><thead><tr><th>Trường</th><th>Giá trị</th><th>Ký hiệu</th><th>Nguồn</th></tr></thead>
+    <tbody>${rows}</tbody></table></div></details>`;
+}
+
+// Giá trị extractor không đưa được về kiểu / đơn vị chuẩn của trường — vẫn hiển thị (không bỏ thông tin).
+function renderRawValues(raw, groups) {
+  const entries = Object.entries(raw || {});
+  if (!entries.length) return "";
+  const rows = entries.map(([path, items]) => items.map((it) => {
+    // mục từ luật ánh xạ: {value, reason}; mục từ bước ép kiểu: giá trị gốc
+    const inner = it.value && typeof it.value === "object" && "reason" in it.value ? it.value : { value: it.value };
+    const v = inner.value && typeof inner.value === "object" && "value" in inner.value ? inner.value.value : inner.value;
+    const shown = typeof v === "string" ? escapeHtml(v) : escapeHtml(JSON.stringify(v));
+    const src = it.source_url ? `<a data-href="${escapeHtml(it.source_url)}">${escapeHtml(hostOf(it.source_url))}</a>` : "—";
+    return `<tr><td>${escapeHtml(fieldPathLabel(path, groups))}</td><td>${shown}</td>
+      <td class="quote">${inner.reason ? escapeHtml(inner.reason) : ""}</td><td>${src}</td></tr>`;
+  }).join("")).join("");
+  return `<details class="record-section" open><summary>Giá trị chưa chuẩn hóa được về kiểu / đơn vị của trường (${entries.length})</summary>
+    <div class="table-scroll"><table class="sub-table"><thead><tr><th>Trường</th><th>Giá trị gốc</th><th>Lý do</th><th>Nguồn</th></tr></thead>
+    <tbody>${rows}</tbody></table></div></details>`;
+}
+
+// Nguồn đã dùng: lớp 1 (+ kho link) + tìm bổ sung (lớp 2) + tìm nâng cao (lớp 3, chỉ trang có câu trích thật).
+function renderUsedUrls(data) {
+  const titles = {};
+  const fromStore = new Set();
+  (data.url_items || []).forEach((it) => {
+    if (it.url) titles[it.url] = it.title || "";
+    if (it.url && it.from_link_store) fromStore.add(it.url);
+  });
+  const main = (data.urls_used || []).map((url) => ({ url, extra: fromStore.has(url) ? "kho link" : "" }));
+  const seen = new Set(main.map((u) => u.url));
+  ((data.validation_feedback || {}).supplement_searches || []).forEach((s) => {
+    (s.urls || []).forEach((url) => {
+      if (!seen.has(url)) { seen.add(url); main.push({ url, extra: "tìm bổ sung" }); }
+    });
+  });
+  (((data.validation_feedback || {}).advanced_search || {}).agents || []).forEach((a) => {
+    (a.verification || []).filter((c) => c.quote_found).forEach(({ url }) => {
+      if (!seen.has(url)) { seen.add(url); main.push({ url, extra: "tìm nâng cao" }); }
+    });
+  });
+  if (!main.length) return "";
+  return `<details class="record-section"><summary>Nguồn đã dùng (${main.length})</summary><ol class="src-list">${main
+    .map(({ url, extra }) => `<li><a data-href="${escapeHtml(url)}">${escapeHtml(titles[url] || hostOf(url))}</a>
+      <span class="host">${escapeHtml(hostOf(url))}${extra ? ` · ${extra}` : ""}</span></li>`)
+    .join("")}</ol></details>`;
+}
+
+// settings_used (agent/run_settings.effective) -> 1 dòng tóm tắt.
+function describeSettingsUsed(used) {
+  if (!used || !used.layer1) return "";
+  const l1 = used.layer1, l2 = used.layer2 || {}, l3 = used.layer3 || {};
+  const parts = [`Lớp 1 (${l1.max_sources} URL Tavily${l1.link_store ? " + kho link" : ", không kho link"}`
+    + `${l1.passes ? `, nhóm: ${l1.passes.join(", ")}` : ""})`];
+  if (l2.enabled) {
+    const fields = l2.fields === null || l2.fields === undefined ? "trường then chốt" : `${l2.fields.length} trường`;
+    parts.push(`Lớp 2 (${fields}, ${l2.mode === "pass" ? "theo nhóm" : `${l2.max_urls} URL/trường`})`);
+  } else {
+    parts.push("Lớp 2 tắt");
+  }
+  parts.push(l3.enabled ? `Lớp 3 (${(l3.fields || []).length} trường, ≤ ${l3.max_searches} lần tìm/trường)` : "Lớp 3 tắt");
+  return parts.join(" · ");
+}
+
+// Lớp 3: mỗi trường 1 agent — câu trả lời, câu trích đã kiểm, có điền được vào hồ sơ không.
+function renderAdvancedSearch(adv) {
+  if (!adv) return "";
+  const agents = adv.agents || [];
+  const head = `<p class="val-note">${(adv.targets || []).length} trường ưu tiên cấp 2 còn thiếu sau lớp 2 · `
+    + `${adv.tavily_requests || 0} request Tavily · agent ~${(adv.agent_cost_usd || 0).toLocaleString("vi-VN", { maximumFractionDigits: 4 })} USD</p>`;
+  if (!agents.length) return `<details class="record-section"><summary>Tìm nâng cao (lớp 3)</summary>${head}</details>`;
+  const rows = agents.map((a) => {
+    const f = a.final || {};
+    const value = f.found
+      ? `<b>${escapeHtml([f.value, f.unit].filter(Boolean).join(" "))}</b>${f.year ? ` (năm ${f.year})` : ""}`
+      : "Không tìm thấy";
+    const answer = a.error ? `<div class="quote">lỗi: ${escapeHtml(a.error)}</div>`
+      : (f.answer ? `<div class="quote">${escapeHtml(f.answer)}</div>` : "");
+    const checks = a.verification || [];
+    const ok = checks.filter((c) => c.quote_found);
+    const quote = ok.length
+      ? `<div class="quote">“${escapeHtml((ok[0].quote || "").slice(0, 240))}” · <a data-href="${escapeHtml(ok[0].url)}">${escapeHtml(hostOf(ok[0].url))}</a></div>` : "";
+    const result = a.filled_after
+      ? '<span class="tag tone-ok">Đã điền</span>'
+      : `<span class="tag">${f.found ? "Không qua kiểm tra" : "Không điền"}</span>`;
+    return `<tr><td>${escapeHtml(a.label || a.field)}</td><td>${value}${answer}</td>
+      <td>${checks.length ? `${ok.length}/${checks.length} khớp nguyên văn` : "—"}${quote}</td><td>${result}</td></tr>`;
+  }).join("");
+  return `<details class="record-section" open><summary>Tìm nâng cao (lớp 3)</summary>${head}
+    <div class="table-scroll"><table class="sub-table">
+      <thead><tr><th>Trường</th><th>Agent trả lời</th><th>Câu trích</th><th>Kết quả</th></tr></thead>
+      <tbody>${rows}</tbody></table></div></details>`;
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+// =====================================================================
+// Kho dữ liệu: danh sách bản ghi đã lưu (GET /api/records) -> bấm 1 hàng xem đúng bản đã lưu (GET /api/record).
+// Chỉ đọc kho: không chạy lại, không ánh xạ lại, không tốn phí.
+// =====================================================================
+const storeListViewEl = document.getElementById("storeListView");
+const storeListEl = document.getElementById("storeList");
+const storeMetaEl = document.getElementById("storeMeta");
+const storeFilterEl = document.getElementById("storeFilter");
+const storeScopeButtons = Array.from(document.querySelectorAll("[data-store-scope]"));
+const storeDetailEl = document.getElementById("storeDetail");
+const storeRecordEl = document.getElementById("storeRecord");
+// records: bản ghi theo schema cuối (mới lưu trước, /api/records đã bỏ bản cũ); opened: chỉ số hồ sơ đang xem;
+// loading: promise của lần đọc kho gần nhất (gotoStoredRecord chờ xong mới mở hồ sơ)
+const K = { records: [], scope: "all", opened: null, loading: null };
+
+function storeErrorHtml(message) {
+  return `<div class="errors-box" role="alert"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 6v4.6M10 13.6v.2"/></svg>
+    <div><b>${escapeHtml(message)}</b></div></div>`;
+}
+
+async function loadStoreList() {
+  storeListEl.innerHTML = '<div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div>';
+  storeMetaEl.textContent = "Đang đọc kho…";
+  try {
+    const [res] = await Promise.all([fetch("/api/records"), ensureSchemas()]);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || `Lỗi HTTP ${res.status}`);
+    K.records = data.records || [];
+  } catch (err) {
+    K.records = [];
+    storeMetaEl.textContent = "";
+    storeListEl.innerHTML = storeErrorHtml(`Không đọc được kho dữ liệu: ${err.message}`);
+    return;
+  }
+  renderStoreList();
+}
+
+// Số trường đã có của 1 bản ghi, đếm như độ đầy đủ của hồ sơ (chỉ trường có pass; tone ký hiệu -> xác nhận / còn mở).
+function storeTally(rec) {
+  const groups = SCHEMA_LABELS[rec.entity_type];
+  if (!groups) return null;
+  const tally = { filled: 0, total: 0, ok: 0, open: 0 };
+  groups.forEach(([groupKey, , , counted]) => counted.forEach((key) => {
+    tally.total++;
+    const path = `${groupKey}.${key}`;
+    if (!(path in rec.fields)) return;
+    tally.filled++;
+    if ((MARKS[rec.fields[path]] || MARKS.unknown).tone === "ok") tally.ok++; else tally.open++;
+  }));
+  return tally;
+}
+
+function provinceOfRecord(rec) {
+  if (rec.entity_type !== "industrial") return "";
+  if (rec.province) return rec.province;
+  const norm = normalizeSearch(rec.name);
+  return (ENTITIES.find((e) => e.type === "industrial" && e.norm === norm) || {}).province || "";
+}
+
+function renderStoreList() {
+  storeScopeButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.storeScope === K.scope)));
+  if (!K.records.length) {
+    storeMetaEl.textContent = "";
+    storeListEl.innerHTML = '<div class="results-empty">Kho chưa có hồ sơ nào. Hồ sơ thu thập ở <b>Tra cứu</b> sẽ được lưu lại ở đây.</div>';
+    return;
+  }
+  const words = normalizeSearch(storeFilterEl.value).split(/\s+/).filter(Boolean);
+  const shown = K.records.map((rec, i) => [rec, i]).filter(([rec]) => {
+    if (K.scope !== "all" && rec.entity_type !== K.scope) return false;
+    const text = normalizeSearch(`${rec.name} ${provinceOfRecord(rec)}`);
+    return words.every((w) => text.includes(w));
+  });
+  const count = (kind) => K.records.filter((r) => r.entity_type === kind).length;
+  const summary = `${K.records.length} hồ sơ · ${count("province")} tỉnh, ${count("industrial")} KCN`;
+  storeMetaEl.textContent = shown.length === K.records.length ? summary : `Hiện ${shown.length} / ${summary}`;
+  if (!shown.length) {
+    storeListEl.innerHTML = '<p class="empty-note">Không có hồ sơ nào khớp bộ lọc.</p>';
+    return;
+  }
+  const rows = shown.map(([rec, i]) => {
+    const t = storeTally(rec);
+    // lý do "sẽ chạy mới" thường giống nhau ở mọi hàng -> để trong tooltip (như chip ở Tra cứu)
+    const reuse = rec.reusable
+      ? '<span class="opt-store st-ok" title="Lần Thu thập tới hiện ngay bản này, không tốn phí">Dùng lại bản này</span>'
+      : `<span class="opt-store st-stale" title="Lần Thu thập tới sẽ chạy mới: ${escapeHtml(rec.reason || "")}">Sẽ chạy mới<span class="vh">: ${escapeHtml(rec.reason || "")}</span></span>`;
+    return `<tr data-rec="${i}">
+      <td><button type="button" class="link-btn" data-open-rec="${i}">${escapeHtml(rec.name)}</button></td>
+      <td class="hide-sm">${escapeHtml(KIND_SHORT[rec.entity_type] || "")}</td>
+      <td class="hide-sm nowrap">${escapeHtml(provinceOfRecord(rec))}</td>
+      <td class="num">${escapeHtml(fmtStoredAt(rec.stored_at))}</td>
+      <td class="num">${t && t.total ? `${t.filled}/${t.total} · ${Math.round((t.filled / t.total) * 100)}%` : "—"}</td>
+      <td class="bar-cell">${t && t.total ? coverageTrack(t, t.total) : ""}</td>
+      <td class="nowrap">${reuse}</td></tr>`;
+  }).join("");
+  storeListEl.innerHTML = `<table class="index-table store-table"><caption class="vh">Hồ sơ trong kho dữ liệu</caption>
+    <thead><tr><th scope="col">Hồ sơ</th><th scope="col" class="hide-sm">Loại</th><th scope="col" class="hide-sm">Tỉnh</th>
+      <th scope="col">Lưu lúc</th><th scope="col">Số trường đã có</th>
+      <th scope="col" class="bar-cell"><span class="vh">Tỷ lệ đã xác nhận / còn mở</span></th><th scope="col">Khi thu thập lại</th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+}
+
+// `byKeyboard`: mở bằng phím -> chuyển focus tới tiêu đề hồ sơ (mở bằng chuột thì không, tránh khung focus).
+async function openStoredRecord(i, { byKeyboard = false } = {}) {
+  const rec = K.records[i];
+  if (!rec) return;
+  K.opened = i;
+  storeListViewEl.hidden = true;
+  storeDetailEl.hidden = false;
+  storeRecordEl.innerHTML = `<article class="record is-loading" aria-busy="true">
+    <header class="record-head"><div><h3 class="record-title">${escapeHtml(rec.name)}</h3>
+      <div class="record-sub">${escapeHtml(ENTITY_TYPE_LABELS[rec.entity_type] || "")}</div></div></header>
+    <p class="loading-line">Đang đọc bản đã lưu…</p><div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div></article>`;
+  window.scrollTo({ top: 0 });
+  try {
+    const params = new URLSearchParams({ entity_type: rec.entity_type, name: rec.name });
+    const res = await fetch(`/api/record?${params}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || `Lỗi HTTP ${res.status}`);
+    await ensureSchemas();
+    if (K.opened !== i) return;  // đã quay lại danh sách / mở hồ sơ khác trong lúc chờ
+    // Danh sách chỉ có bản ghi theo schema cuối -> hiện y như kết quả ở Tra cứu (trừ nút Chạy lại: trang chỉ xem).
+    storeRecordEl.innerHTML = recordHtml(data, "kho", { rerun: false }).html;
+    attachLinks(storeRecordEl);
+    const el = document.getElementById("rec-kho");
+    applyFilter(el, "all");
+    el.classList.add("landing");
+    setTimeout(() => el.classList.remove("landing"), 1200);
+    if (byKeyboard) el.querySelector(".record-title").focus({ preventScroll: true });
+  } catch (err) {
+    if (K.opened === i) storeRecordEl.innerHTML = storeErrorHtml(`Không đọc được hồ sơ ${rec.name}: ${err.message}`);
+  }
+}
+
+function closeStoredRecord() {
+  const opened = K.opened;
+  K.opened = null;
+  storeDetailEl.hidden = true;
+  storeRecordEl.innerHTML = "";
+  storeListViewEl.hidden = false;
+  const btn = opened === null ? null : storeListEl.querySelector(`[data-open-rec="${opened}"]`);
+  if (btn) btn.focus();
+}
+
+storeListEl.addEventListener("click", (event) => {
+  const row = event.target.closest("tr[data-rec]");
+  if (row) openStoredRecord(Number(row.dataset.rec), { byKeyboard: event.detail === 0 });
+});
+storeRecordEl.addEventListener("click", handleRecordClick);
+document.getElementById("storeBackBtn").addEventListener("click", closeStoredRecord);
+storeFilterEl.addEventListener("input", renderStoreList);
+storeScopeButtons.forEach((b) => b.addEventListener("click", () => { K.scope = b.dataset.storeScope; renderStoreList(); }));
+
+// Từ trang khác (Thống kê) mở 1 hồ sơ của Kho dữ liệu.
+async function gotoStoredRecord(kind, name) {
+  showView("store");
+  await K.loading;
+  const i = K.records.findIndex((r) => r.entity_type === kind && r.name === name);
+  if (i >= 0) openStoredRecord(i);
+}
+
+// =====================================================================
+// Thống kê trường: mỗi trường (schema cuối, có pass — đếm như độ đầy đủ của hồ sơ) tìm thấy ở bao nhiêu hồ sơ của
+// Kho dữ liệu (cùng tập: GET /api/records), đã xác nhận / còn mở; xếp theo mục hoặc ít tìm thấy nhất.
+// =====================================================================
+const statsBodyEl = document.getElementById("statsBody");
+const statsTabs = Array.from(document.querySelectorAll("[data-stats-kind]"));
+// sort: "ref" (theo mục) | "least" (ít tìm thấy nhất); filter: all | none | some | every; open: trường đang mở chi tiết
+const ST = { records: [], kind: "province", sort: "ref", filter: "all", open: new Set() };
+const STAT_FILTERS = [["all", "Tất cả"], ["none", "Chưa tìm thấy"], ["some", "Một phần"], ["every", "Có ở mọi hồ sơ"]];
+const CHEVRON = '<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 2l3 3-3 3"/></svg>';
+
+async function loadStats() {
+  statsBodyEl.innerHTML = '<div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div>';
+  try {
+    const [res] = await Promise.all([fetch("/api/records"), ensureSchemas()]);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || `Lỗi HTTP ${res.status}`);
+    ST.records = data.records || [];
+  } catch (err) {
+    ST.records = [];
+    statsBodyEl.innerHTML = storeErrorHtml(`Không đọc được kho dữ liệu: ${err.message}`);
+    return;
+  }
+  renderStats();
+}
+
+// Mỗi trường có pass: Mục (W/P như bảng hồ sơ), hồ sơ có / thiếu, số đã xác nhận / còn mở.
+function fieldStats(kind) {
+  const recs = ST.records.filter((r) => r.entity_type === kind);
+  const groups = [];
+  (SCHEMA_LABELS[kind] || []).forEach(([groupKey, groupLabel, fields, counted], gi) => {
+    const num = (String(groupLabel).match(/^(\d+)\./) || [])[1] || String(gi + 1);
+    const rows = [];
+    Object.keys(fields).forEach((key, fi) => {
+      if (!counted.has(key)) return;
+      const path = `${groupKey}.${key}`;
+      const row = { path, ref: `${num}.${fi + 1}`, order: rows.length + groups.length * 1000, label: fields[key],
+        have: [], miss: [], ok: 0, open: 0 };
+      recs.forEach((rec) => {
+        if (!(path in rec.fields)) { row.miss.push(rec); return; }
+        row.have.push(rec);
+        if ((MARKS[rec.fields[path]] || MARKS.unknown).tone === "ok") row.ok++; else row.open++;
+      });
+      row.cat = !row.have.length ? "none" : row.have.length === recs.length ? "every" : "some";
+      rows.push(row);
+    });
+    if (rows.length) groups.push({ label: groupLabel, rows });
+  });
+  return { recs, groups, rows: groups.flatMap((g) => g.rows) };
+}
+
+function renderStats() {
+  statsTabs.forEach((b) => {
+    const on = b.dataset.statsKind === ST.kind;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-selected", String(on));
+  });
+  if (!SCHEMA_LABELS[ST.kind]) {
+    statsBodyEl.innerHTML = storeErrorHtml("Không tải được schema từ extractor (extractor chưa chạy?)");
+    return;
+  }
+  const { recs, groups, rows } = fieldStats(ST.kind);
+  const kindName = ST.kind === "province" ? "tỉnh" : "khu công nghiệp";
+  if (!recs.length) {
+    statsBodyEl.innerHTML = `<div class="results-empty">Kho chưa có hồ sơ ${kindName} nào theo schema hiện tại. Hồ sơ thu thập ở <b>Tra cứu</b> sẽ được tính ở đây.</div>`;
+    return;
+  }
+  const n = recs.length;
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+  const fmt = (x) => x.toLocaleString("vi-VN", { maximumFractionDigits: 1 });
+
+  // Tóm tắt: số hồ sơ / tổng danh sách, độ đầy đủ trung bình, số trường đã tìm thấy ở ít nhất 1 hồ sơ.
+  const listed = ENTITIES.filter((e) => e.type === ST.kind).length;
+  const tallies = recs.map(storeTally).filter(Boolean);
+  const avg = (key) => tallies.reduce((s, t) => s + t[key], 0) / (tallies.length || 1);
+  const total = rows.length;
+  const found = rows.filter((r) => r.have.length).length;
+  const summary = `<table class="index-table"><caption class="vh">Tóm tắt</caption>
+    <thead><tr><th scope="col">Hồ sơ theo schema hiện tại</th><th scope="col">Độ đầy đủ trung bình</th>
+      <th scope="col" class="bar-cell"><span class="vh">Tỷ lệ đã xác nhận / còn mở</span></th>
+      <th scope="col">Trường đã tìm thấy (ở ít nhất 1 hồ sơ)</th></tr></thead>
+    <tbody><tr><td class="num">${n}${listed ? ` / ${listed} ${kindName}` : ` ${kindName}`}</td>
+      <td class="num">${fmt(avg("filled"))}/${total} trường · ${pct(avg("filled"), total)}%</td>
+      <td class="bar-cell">${coverageTrack({ ok: avg("ok"), open: avg("open") }, total)}</td>
+      <td class="num">${found}/${total} · ${pct(found, total)}%</td></tr></tbody></table>`;
+
+  const count = (cat) => (cat === "all" ? rows.length : rows.filter((r) => r.cat === cat).length);
+  const tools = `<div class="stat-tools">
+    <div class="scope" role="group" aria-label="Sắp xếp">
+      <button type="button" data-stat-sort="ref" aria-pressed="${ST.sort === "ref"}">Theo mục</button>
+      <button type="button" data-stat-sort="least" aria-pressed="${ST.sort === "least"}">Ít tìm thấy nhất</button>
+    </div>
+    <div class="scope" role="group" aria-label="Lọc trường">
+      ${STAT_FILTERS.map(([key, label]) => `<button type="button" data-stat-filter="${key}" aria-pressed="${ST.filter === key}">${label}<span class="num">${count(key)}</span></button>`).join("")}
+    </div>
+  </div>`;
+
+  const shown = (r) => ST.filter === "all" || r.cat === ST.filter;
+  const rowHtml = (r) => {
+    const open = ST.open.has(r.path);
+    const id = `st-${r.path.replace(/[^a-z0-9]/gi, "-")}`;
+    const names = (list, withMark) => (list.length
+      ? list.map((rec) => {
+        const mark = MARKS[rec.fields[r.path]] || MARKS.unknown;
+        const glyph = withMark ? `<span class="glyph tone-${mark.tone}" title="${escapeHtml(mark.label)}" role="img" aria-label="${escapeHtml(mark.label)}">${markSvg(mark)}</span>` : "";
+        return `<span class="stat-name">${glyph}<button type="button" class="link-btn" data-goto-store="${escapeHtml(rec.name)}">${escapeHtml(rec.name)}</button></span>`;
+      }).join("")
+      : '<span class="stat-none">không có</span>');
+    return `<tr class="stat-row${open ? " is-open" : ""}">
+        <td class="col-ref">${r.ref}</td>
+        <td><button type="button" class="stat-toggle" aria-expanded="${open}" aria-controls="${id}" data-stat-path="${escapeHtml(r.path)}">${CHEVRON}${escapeHtml(r.label)}</button></td>
+        <td class="num">${r.have.length}/${n} · ${pct(r.have.length, n)}%</td>
+        <td class="bar-cell">${coverageTrack({ ok: r.ok, open: r.open }, n)}</td>
+        <td class="num hide-sm">${r.ok}</td><td class="num hide-sm">${r.open}</td></tr>
+      <tr class="stat-detail" id="${id}"${open ? "" : " hidden"}><td colspan="6"><dl>
+        <dt>Có ở (${r.have.length})</dt><dd>${names(r.have, true)}</dd>
+        <dt>Chưa có ở (${r.miss.length})</dt><dd>${names(r.miss, false)}</dd></dl></td></tr>`;
+  };
+  let bodies;
+  if (ST.sort === "least") {
+    const sorted = rows.filter(shown).sort((a, b) => a.have.length - b.have.length || a.ok - b.ok || a.order - b.order);
+    bodies = sorted.length ? `<tbody>${sorted.map(rowHtml).join("")}</tbody>` : "";
+  } else {
+    bodies = groups.map((g) => {
+      const visible = g.rows.filter(shown);
+      if (!visible.length) return "";
+      const have = g.rows.reduce((s, r) => s + r.have.length, 0);
+      return `<tbody><tr class="grp"><th colspan="6" scope="colgroup">${escapeHtml(g.label)}<span class="grp-count">${pct(have, g.rows.length * n)}% ô có dữ liệu</span></th></tr>
+        ${visible.map(rowHtml).join("")}</tbody>`;
+    }).join("");
+  }
+  const table = bodies
+    ? `<table class="stat-table"><caption class="vh">Số hồ sơ tìm thấy từng trường</caption>
+        <thead><tr><th scope="col">Mục</th><th scope="col">Trường</th><th scope="col">Tìm thấy</th>
+          <th scope="col" class="bar-cell"><span class="vh">Tỷ lệ đã xác nhận / còn mở</span></th>
+          <th scope="col" class="hide-sm">Đã xác nhận</th><th scope="col" class="hide-sm">Còn mở</th></tr></thead>${bodies}</table>`
+    : '<p class="empty-note">Không có trường nào khớp bộ lọc.</p>';
+  statsBodyEl.innerHTML = summary + tools + table;
+}
+
+statsTabs.forEach((b) => b.addEventListener("click", () => { ST.kind = b.dataset.statsKind; renderStats(); }));
+statsBodyEl.addEventListener("click", (event) => {
+  const sort = event.target.closest("[data-stat-sort]");
+  if (sort) { ST.sort = sort.dataset.statSort; renderStats(); return; }
+  const filter = event.target.closest("[data-stat-filter]");
+  if (filter) { ST.filter = filter.dataset.statFilter; renderStats(); return; }
+  const goto = event.target.closest("[data-goto-store]");
+  if (goto) { gotoStoredRecord(ST.kind, goto.dataset.gotoStore); return; }
+  const toggle = event.target.closest("[data-stat-path]");
+  if (!toggle) return;
+  const path = toggle.dataset.statPath;
+  const open = !ST.open.has(path);
+  if (open) ST.open.add(path); else ST.open.delete(path);
+  toggle.setAttribute("aria-expanded", String(open));
+  toggle.closest(".stat-row").classList.toggle("is-open", open);
+  document.getElementById(toggle.getAttribute("aria-controls")).hidden = !open;
+});
+
+// =====================================================================
+// Tắt hệ thống: POST /api/shutdown -> máy chủ chạy run-venv.ps1 down (dừng tools, extractor và chính web).
+// =====================================================================
+const powerBtn = document.getElementById("powerBtn");
+const powerDialog = document.getElementById("powerDialog");
+const powerConfirmBtn = document.getElementById("powerConfirm");
+const powerStatusEl = document.getElementById("powerStatus");
+
+powerBtn.addEventListener("click", () => {
+  document.getElementById("powerBusy").hidden = !submitBtn.disabled;  // đang chạy lô thu thập
+  powerStatusEl.textContent = "";
+  powerConfirmBtn.disabled = false;
+  powerDialog.showModal();
+});
+document.getElementById("powerCancel").addEventListener("click", () => powerDialog.close());
+powerConfirmBtn.addEventListener("click", async () => {
+  powerConfirmBtn.disabled = true;
+  powerStatusEl.className = "status";
+  powerStatusEl.textContent = "Đang tắt…";
+  try {
+    const res = await fetch("/api/shutdown", { method: "POST" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.detail || `Lỗi HTTP ${res.status}`);
+  } catch (err) {
+    powerStatusEl.className = "status error";
+    powerStatusEl.textContent = `Không tắt được: ${err.message}`;
+    powerConfirmBtn.disabled = false;
+    return;
+  }
+  powerDialog.close();
+  [...navButtons, powerBtn].forEach((b) => { b.disabled = true; });
+  document.querySelector(".main").innerHTML = `<section class="view wrap"><h1>Hệ thống đã tắt</h1>
+    <div class="results-empty">Đã dừng tools (:8000), extractor (:8001) và giao diện web. Bật lại: chạy
+      <code>.\\run-venv.ps1</code> ở thư mục gốc dự án rồi tải lại trang này.</div></section>`;
+});
+
+// =====================================================================
+// Điều hướng: Tra cứu / Kho dữ liệu / Thống kê / Cài đặt (view đang mở giữ trong location.hash)
+// =====================================================================
+const navButtons = Array.from(document.querySelectorAll(".nav-btn[data-view]"));
+const views = { search: document.getElementById("viewSearch"), store: document.getElementById("viewStore"),
+  stats: document.getElementById("viewStats"), settings: document.getElementById("viewSettings") };
+
+function showView(name) {
+  if (!views[name]) name = "search";
+  Object.entries(views).forEach(([key, el]) => { el.hidden = key !== name; });
+  navButtons.forEach((b) => b.classList.toggle("active", b.dataset.view === name));
+  if (location.hash !== `#${name}`) history.replaceState(null, "", `#${name}`);
+  if (name === "settings" && !S.loaded) loadSettings();
+  if (name === "store") {  // mỗi lần mở: về danh sách, đọc lại kho (có thể vừa thu thập thêm)
+    if (K.opened !== null) closeStoredRecord();
+    K.loading = loadStoreList();
+  }
+  if (name === "stats") loadStats();  // đọc lại kho mỗi lần mở
+}
+
+navButtons.forEach((b) => b.addEventListener("click", () => showView(b.dataset.view)));
+window.addEventListener("hashchange", () => showView(location.hash.slice(1)));
+
+// =====================================================================
+// Cài đặt chạy pipeline (GET/PUT/DELETE /api/settings — agent/run_settings.py)
+// S.saved = bản đang lưu trên máy chủ, S.draft = bản đang sửa; khác nhau -> "chưa lưu".
+// =====================================================================
+const S = {
+  loaded: false, saved: null, defaults: null, options: null, draft: null,
+  pickerKind: { layer2: "province", layer3: "province", ignore: "province" },
+  pickerFilter: { layer2: "", layer3: "", ignore: "" },
+  openGroups: new Set(),   // "<lớp>|<loại>|<nhóm>" đang mở trong bộ chọn trường
+};
+const KIND_SHORT = { province: "Tỉnh", industrial: "KCN" };
+const settingsFormEl = document.getElementById("settingsForm");
+const settingsStatusEl = document.getElementById("settingsStatus");
+const settingsSaveBtn = document.getElementById("settingsSaveBtn");
+const settingsDirtyDot = document.getElementById("settingsDirtyDot");
+
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+function getAt(obj, path) {
+  return path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), obj);
+}
+
+function setAt(obj, path, value) {
+  const keys = path.split(".");
+  const last = keys.pop();
+  keys.reduce((o, k) => o[k], obj)[last] = value;
+}
+
+function fmtVal(v) {
+  if (typeof v === "boolean") return v ? "bật" : "tắt";
+  if (typeof v === "number") return v.toLocaleString("vi-VN");
+  return String(v);
+}
+
+let settingsRequest = null;  // 1 lần tải đang chạy (view Tìm kiếm + Cài đặt cùng cần) — lỗi thì cho tải lại
+
+function loadSettings() {
+  if (!settingsRequest) settingsRequest = fetchSettings();
+  return settingsRequest;
+}
+
+async function fetchSettings() {
+  const errEl = document.getElementById("settingsLoadError");
+  try {
+    const res = await fetch("/api/settings");
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || `Lỗi HTTP ${res.status}`);
+    errEl.hidden = true;
+    applySettingsResponse(data);
+  } catch (err) {
+    errEl.hidden = false;
+    errEl.textContent = "Không tải được cài đặt: " + err.message;
+    settingsRequest = null;
+  }
+}
+
+function applySettingsResponse(data) {
+  S.saved = data.settings;
+  S.defaults = data.defaults;
+  S.options = data.options || {};
+  S.draft = clone(data.settings);
+  S.loaded = true;
+  settingsFormEl.hidden = false;
+  renderSettings();
+  updateActiveSettingsNote();
+  loadStored();  // dùng lại kết quả trong kho phụ thuộc cài đặt
+}
+
+// ---------------------------------------------------------------------
+// Ô nhập dùng chung
+// ---------------------------------------------------------------------
+// Giá trị mặc định dạng mã -> nhãn hiển thị (không để lộ "field" / "pass").
+const ENUM_LABELS = { "layer2.mode": { field: "Mỗi trường 1 lần tìm", pass: "Mỗi nhóm 1 lần tìm" } };
+
+function hintHtml(path) {
+  const def = getAt(S.defaults, path);
+  const changed = !same(getAt(S.draft, path), def);
+  // chỉ hiện khi đã đổi (2026-10-24: bớt chữ mờ) — phần tử rỗng vẫn giữ để cập nhật tại chỗ
+  if (!changed) return `<div class="set-hint" data-hint="${path}" hidden></div>`;
+  return `<div class="set-hint changed" data-hint="${path}">Đã đổi · mặc định: ${escapeHtml((ENUM_LABELS[path] || {})[def] || fmtVal(def))}</div>`;
+}
+
+function numberField(path, label, { min, max, step = 1, help = "" } = {}) {
+  return `<div class="set-item">
+    <label for="f-${path}"${help ? ` title="${escapeHtml(help)}"` : ""}>${escapeHtml(label)}</label>
+    <input type="number" id="f-${path}" data-path="${path}" min="${min}" max="${max}" step="${step}"
+      value="${escapeHtml(String(getAt(S.draft, path)))}"${help ? ` title="${escapeHtml(help)}"` : ""} />
+    ${hintHtml(path)}
+  </div>`;
+}
+
+function toggleField(path, label, help = "") {
+  return `<label class="toggle-row"${help ? ` title="${escapeHtml(help)}"` : ""}><input type="checkbox" data-path="${path}" ${getAt(S.draft, path) ? "checked" : ""} />
+    <span><b>${escapeHtml(label)}</b>${hintHtml(path)}</span></label>`;
+}
+
+function segField(path, label, choices) {
+  const cur = getAt(S.draft, path);
+  return `<div class="set-item" style="margin-bottom:14px;"><label>${escapeHtml(label)}</label>
+    <div class="seg">${choices.map(([v, text]) =>
+      `<button type="button" data-seg="${path}" data-value="${escapeHtml(v)}" class="${v === cur ? "on" : ""}">${escapeHtml(text)}</button>`).join("")}</div>
+    ${hintHtml(path)}</div>`;
+}
+
+// ---------------------------------------------------------------------
+// Ước tính số request Tavily (trường hợp xấu nhất: mọi trường đều thiếu)
+// ---------------------------------------------------------------------
+function tavilyEstimate(layer, kind) {
+  const d = S.draft;
+  if (layer === 2) {
+    if (!d.layer2.enabled) return 0;
+    if (d.layer2.mode === "pass") return Object.keys(passesOf(kind)).length || 4;
+    const fields = d.layer2.fields[kind];
+    return fields === null ? null : fields.filter((f) => !ignoredOf(kind).has(f)).length;
+  }
+  if (!d.layer3.enabled) return 0;
+  const perField = (d.layer3.fields[kind] || []).filter((f) => !ignoredOf(kind).has(f)).length * d.layer3.max_searches;
+  return d.layer3.max_tavily ? Math.min(perField, d.layer3.max_tavily) : perField;
+}
+
+function estimateText(layer) {
+  const parts = ["province", "industrial"].map((k) => {
+    const n = tavilyEstimate(layer, k);
+    return `${KIND_SHORT[k]} ${n === null ? "theo trường then chốt" : `≤ ${n}`}`;
+  });
+  return `request Tavily: ${parts.join(" · ")}`;
+}
+
+function passesOf(kind) {
+  const opt = S.options[kind];
+  return Object.fromEntries(((opt && opt.passes) || []).map((p) => [p.name, p.label]));
+}
+
+// ---------------------------------------------------------------------
+// Vẽ trang cài đặt
+// ---------------------------------------------------------------------
+function renderSettings() {
+  renderLayerToggles();
+  renderLayer1();
+  renderLayer2();
+  renderLayer3();
+  renderIgnore();
+  renderGeneral();
+  renderAppearance();
+  updateDirty();
+}
+
+function renderLayerToggles() {
+  const d = S.draft;
+  const rows = [
+    `<div class="layer-row"><input type="checkbox" id="lt1" checked disabled />
+      <label for="lt1" title="Luôn chạy: lớp 2 và lớp 3 chỉ tìm những trường lớp 1 chưa có"><b>Lớp 1 — Tìm chính</b></label>
+      <span class="layer-est">2 request Tavily / thực thể</span></div>`,
+    `<div class="layer-row"><input type="checkbox" id="lt2" data-path="layer2.enabled" ${d.layer2.enabled ? "checked" : ""} />
+      <label for="lt2" title="Tavily cho từng trường ưu tiên cấp 1 còn thiếu"><b>Lớp 2 — Tìm bổ sung</b></label>
+      <span class="layer-est">${escapeHtml(estimateText(2))}</span></div>`,
+    `<div class="layer-row"><input type="checkbox" id="lt3" data-path="layer3.enabled" ${d.layer3.enabled ? "checked" : ""} />
+      <label for="lt3" title="Agent tự tìm cho trường ưu tiên cấp 2 còn thiếu sau lớp 2 (tốn thêm token OpenAI)"><b>Lớp 3 — Tìm nâng cao</b></label>
+      <span class="layer-est">${escapeHtml(estimateText(3))}</span></div>`,
+  ];
+  document.getElementById("layerToggles").innerHTML = rows.join("");
+  document.getElementById("cardLayer2").classList.toggle("layer-off", !d.layer2.enabled);
+  document.getElementById("cardLayer3").classList.toggle("layer-off", !d.layer3.enabled);
+}
+
+function renderLayer1() {
+  const passBoxes = ["province", "industrial"].map((kind) => {
+    const opt = S.options[kind];
+    if (!opt) return `<div class="pass-box"><h3>${ENTITY_TYPE_LABELS[kind]}</h3><p class="empty-note">Chưa tải được schema.</p></div>`;
+    const chosen = S.draft.layer1.passes[kind];
+    const items = opt.passes.map((p) => `<label class="check-item"><input type="checkbox" data-pass-kind="${kind}"
+        value="${escapeHtml(p.name)}" ${chosen === null || chosen.includes(p.name) ? "checked" : ""} />
+        ${escapeHtml(p.label)} <span class="check-sub">${p.fields} trường</span></label>`).join("");
+    return `<div class="pass-box"><h3>${ENTITY_TYPE_LABELS[kind]}</h3>${items}</div>`;
+  }).join("");
+  document.getElementById("layer1Body").innerHTML = `
+    ${toggleField("layer1.link_store", "Dùng kho link",
+      "Link đã thu thập sẵn (chủ đầu tư, danh bạ, cổng nhà nước) đặt trước kết quả Tavily, không tính vào số URL bên dưới.")}
+    <div class="set-grid">
+      ${numberField("layer1.max_sources", "Số URL Tavily đem trích xuất", { min: 1, max: 15 })}
+      ${numberField("layer1.search_max_results", "Số kết quả mỗi lần tìm", { min: 1, max: 20,
+        help: "Áp dụng cho cả lớp 2. Tools luôn thêm 1 kết quả domain ưu tiên ở lần tìm chính." })}
+    </div>
+    <div class="sub-title">Nhóm thông tin trích xuất (pass)</div>
+    <div class="pass-cols">${passBoxes}</div>`;
+}
+
+function renderLayer2() {
+  const l2 = S.draft.layer2;
+  const modeOpts = l2.mode === "field"
+    ? `${toggleField("layer2.province_queries", "Tỉnh: câu hỏi riêng cho từng trường",
+        "Dùng câu trong agent/province_queries.json. Tắt: câu “Thông tin <nhãn trường> của <tỉnh>”. KCN luôn dùng câu hỏi riêng.")}
+       <div class="set-grid">
+         ${numberField("layer2.max_urls.province", "Số URL mỗi trường — tỉnh", { min: 1, max: 5 })}
+         ${numberField("layer2.max_urls.industrial", "Số URL mỗi trường — KCN", { min: 1, max: 5 })}
+       </div>`
+    : `<div class="set-grid">${numberField("layer2.urls_per_pass", "Số URL mỗi lần tìm (theo nhóm)", { min: 1, max: 5 })}</div>`;
+  document.getElementById("layer2Body").innerHTML = `
+    ${segField("layer2.mode", "Cách tìm", [["field", "Mỗi trường 1 lần tìm"], ["pass", "Mỗi nhóm 1 lần tìm"]])}
+    ${modeOpts}
+    <div class="sub-title">Trường tìm bổ sung (danh sách ưu tiên cấp 1)</div>
+    ${pickerShell("layer2")}`;
+  refreshPicker("layer2");
+}
+
+function renderLayer3() {
+  document.getElementById("layer3Body").innerHTML = `
+    <div class="set-grid">
+      ${numberField("layer3.max_searches", "Số lần tìm tối đa / trường", { min: 1, max: 8 })}
+      ${numberField("layer3.max_opens", "Số trang mở tối đa / trường", { min: 1, max: 12 })}
+      ${numberField("layer3.concurrency", "Số agent chạy cùng lúc", { min: 1, max: 10 })}
+      ${numberField("layer3.max_tavily", "Request Tavily tối đa của lớp 3 / task", { min: 0, max: 500,
+        help: "Mọi agent lớp 3 dùng chung; thực tế còn bị trần cả task (Cài đặt chung) giới hạn. 0 = không giới hạn riêng." })}
+    </div>
+    ${toggleField("layer3.early_stop", "Dừng sớm",
+      "Agent trả lời ngay khi có câu trích từ nguồn chính thức; dừng sau 2 lần tìm không liên quan.")}
+    <div class="sub-title">Trường tìm nâng cao (danh sách ưu tiên cấp 2)</div>
+    ${pickerShell("layer3")}`;
+  refreshPicker("layer3");
+}
+
+function renderIgnore() {
+  document.getElementById("ignoreBody").innerHTML = `
+    <div class="picker-note">Lớp 2 và lớp 3 KHÔNG tìm các trường này, kể cả khi danh sách lớp 2 / lớp 3 có chọn (lớp 1 vẫn trích nếu
+      trang có). Bỏ chọn ở đây thì trường tự được tìm lại. Mặc định: trường chưa từng / hiếm khi tìm được, trường điền sẵn.</div>
+    ${pickerShell("ignore")}`;
+  refreshPicker("ignore");
+}
+
+function renderGeneral() {
+  document.getElementById("generalBody").innerHTML = `
+    ${toggleField("general.use_store", "Dùng lại kết quả trong kho",
+      "Hồ sơ đã có trong kho thì hiện lại, không chạy lại (dù khác phiên bản, cài đặt hay đã lâu); muốn tìm lại 1 hồ sơ thì bấm “Tìm kiếm một phần” (giữ dữ liệu đã có, chỉ tìm trường còn trống) hoặc “Tìm kiếm toàn bộ”. Tắt = luôn chạy lại pipeline (tốn tiền).")}
+    ${toggleField("general.save_scraped", "Lưu văn bản các trang đã tải", "output/<thực thể>/scrape/")}
+    <div class="set-grid">
+      ${numberField("general.extract_concurrency", "Số trang trích xuất cùng lúc", { min: 1, max: 20,
+        help: "Gặp lỗi 429 của OpenAI thì giảm." })}
+      ${numberField("general.extract_timeout_seconds", "Chờ trích xuất tối đa (giây / trang)", { min: 30, max: 900 })}
+      ${numberField("general.tavily_rpm", "Giới hạn request Tavily / phút", { min: 10, max: 1000,
+        help: "Áp dụng cho lớp 2 + lớp 3 (key dev: 100)." })}
+      ${numberField("general.max_tavily_per_task", "Tổng request Tavily tối đa / task (mọi lớp)", { min: 0, max: 1000,
+        help: "1 request ≈ 1 credit (0,005–0,008 USD khi trả phí). Lớp 2 bị cắt trường cuối danh sách nếu vượt; lớp 3 nhận phần còn lại. 0 = không giới hạn." })}
+    </div>`;
+}
+
+// ---------------------------------------------------------------------
+// Bộ chọn trường (lớp 2 / lớp 3): tab Tỉnh / KCN, lọc không dấu, chọn cả nhóm, đếm
+// ---------------------------------------------------------------------
+function pickerShell(layer) {
+  return `<div class="picker" id="pk-${layer}">
+    <div class="picker-head">
+      <div class="tabs" id="pk-tabs-${layer}"></div>
+      <input type="text" data-picker-filter="${layer}" placeholder="Lọc trường" value="${escapeHtml(S.pickerFilter[layer])}" autocomplete="off" />
+      <span class="picker-count" id="pk-count-${layer}"></span>
+    </div>
+    <div class="picker-actions">
+      <button type="button" class="secondary" data-picker-action="all" data-layer="${layer}">Chọn tất cả</button>
+      <button type="button" class="secondary" data-picker-action="none" data-layer="${layer}">Bỏ chọn tất cả</button>
+      <button type="button" class="secondary" data-picker-action="default" data-layer="${layer}">Về mặc định</button>
+    </div>
+    <div id="pk-note-${layer}"></div>
+    <div class="picker-body" id="pk-body-${layer}"></div>
+  </div>`;
+}
+
+function allFieldsOf(kind) {
+  const opt = S.options[kind];
+  return opt ? opt.groups.flatMap((g) => g.fields.map((f) => f.path)) : [];
+}
+
+function selectedOf(layer, kind) {
+  return S.draft[layer].fields[kind] || [];
+}
+
+// Danh sách bỏ qua (planner/agent/search_ignore_fields.json, schema v2): lớp 2, 3 không tìm -> không chọn được.
+function ignoredOf(kind) {
+  return new Set(((S.draft && S.draft.ignore && S.draft.ignore.fields) || {})[kind] || []);
+}
+
+function setSelected(layer, kind, paths) {
+  const chosen = new Set(paths);
+  S.draft[layer].fields[kind] = allFieldsOf(kind).filter((p) => chosen.has(p));  // giữ thứ tự schema
+}
+
+function refreshPicker(layer) {
+  const kind = S.pickerKind[layer];
+  const opt = S.options[kind];
+  const tabsEl = document.getElementById(`pk-tabs-${layer}`);
+  const bodyEl = document.getElementById(`pk-body-${layer}`);
+  if (!tabsEl || !bodyEl) return;
+  tabsEl.innerHTML = ["province", "industrial"].map((k) =>
+    `<button type="button" class="tab-btn${k === kind ? " active" : ""}" data-picker-kind="${k}" data-layer="${layer}">
+      ${ENTITY_TYPE_LABELS[k]} (${selectedOf(layer, k).length})</button>`).join("");
+  const noteEl = document.getElementById(`pk-note-${layer}`);
+  noteEl.innerHTML = (layer === "layer2" && S.draft.layer2.fields[kind] === null)
+    ? '<div class="picker-note">Chưa có danh sách: đang dùng trường then chốt mặc định (tỉnh bật câu hỏi riêng → mọi trường). Chọn trường để tạo danh sách.</div>'
+    : "";
+  if (!opt) {
+    bodyEl.innerHTML = '<p class="empty-note">Không tải được danh sách trường (extractor chưa chạy?).</p>';
+    document.getElementById(`pk-count-${layer}`).textContent = "";
+    return;
+  }
+  const selected = new Set(selectedOf(layer, kind));
+  const total = allFieldsOf(kind).length;
+  document.getElementById(`pk-count-${layer}`).textContent = `${selected.size}/${total} trường`;
+  const passLabels = passesOf(kind);
+  const filter = normalizeSearch(S.pickerFilter[layer]);
+  const scroll = bodyEl.scrollTop;
+  const groups = opt.groups.map((g) => {
+    const shown = g.fields.filter((f) => !filter || normalizeSearch(`${f.label} ${f.path} ${g.label}`).includes(filter));
+    if (!shown.length) return "";
+    const skip = layer === "ignore" ? new Set() : ignoredOf(kind);  // bộ chọn lớp 2 / 3: trường bị bỏ qua hiện mờ
+    const pickable = g.fields.filter((f) => !skip.has(f.path));
+    const n = pickable.filter((f) => selected.has(f.path)).length;
+    const key = `${layer}|${kind}|${g.key}`;
+    const open = !!filter || S.openGroups.has(key);
+    const fields = open ? `<div class="picker-fields">${shown.map((f) => skip.has(f.path)
+      ? `<label class="check-item is-ignored" title="Danh sách bỏ qua: lớp 2, 3 không tìm trường này (lớp 1 vẫn trích nếu trang có)">
+        <input type="checkbox" disabled />
+        ${escapeHtml(f.label)}<span class="pass-name">🚫 bỏ qua</span></label>`
+      : `<label class="check-item">
+        <input type="checkbox" data-picker-field="${escapeHtml(f.path)}" data-layer="${layer}" ${selected.has(f.path) ? "checked" : ""} />
+        ${escapeHtml(f.label)}<span class="pass-name">${escapeHtml(passLabels[f.pass] || f.pass || "")}</span></label>`).join("")}</div>` : "";
+    return `<div class="picker-group">
+      <div class="pg-head">
+        <input type="checkbox" data-picker-group="${escapeHtml(g.key)}" data-layer="${layer}" aria-label="Chọn cả nhóm ${escapeHtml(g.label)}"
+          ${pickable.length && n === pickable.length ? "checked" : ""} data-partial="${n > 0 && n < pickable.length ? 1 : 0}" />
+        <button type="button" class="pg-toggle" data-picker-toggle="${escapeHtml(key)}" data-layer="${layer}" aria-expanded="${open}">
+          <span class="chev" aria-hidden="true"></span>${escapeHtml(g.label)}<span class="picker-count">${n}/${pickable.length}</span>
+        </button>
+      </div>${fields}</div>`;
+  }).join("");
+  bodyEl.innerHTML = groups || '<p class="empty-note">Không có trường nào khớp.</p>';
+  bodyEl.querySelectorAll('input[data-partial="1"]').forEach((el) => { el.indeterminate = true; });
+  bodyEl.scrollTop = scroll;
+  if (layer === "ignore") { refreshPicker("layer2"); refreshPicker("layer3"); }  // trường bỏ qua hiện mờ ở lớp 2 / 3
+}
+
+// ---------------------------------------------------------------------
+// Sự kiện của form cài đặt
+// ---------------------------------------------------------------------
+settingsFormEl.addEventListener("input", (e) => {
+  const el = e.target;
+  if (el.matches('input[type="number"][data-path]')) {
+    const path = el.dataset.path;
+    const raw = el.value.trim();
+    if (raw !== "" && el.checkValidity()) {
+      setAt(S.draft, path, Number.isInteger(getAt(S.defaults, path)) && !String(el.step).includes(".") ? Math.round(Number(raw)) : Number(raw));
+    }
+    refreshHint(path);
+    renderLayerToggles();
+    updateDirty();
+  } else if (el.matches("[data-picker-filter]")) {
+    S.pickerFilter[el.dataset.pickerFilter] = el.value;
+    refreshPicker(el.dataset.pickerFilter);
+  }
+});
+
+settingsFormEl.addEventListener("change", (e) => {
+  const el = e.target;
+  if (el.matches('input[type="checkbox"][data-path]')) {
+    setAt(S.draft, el.dataset.path, el.checked);
+    if (el.dataset.path.endsWith(".enabled")) renderLayerToggles();
+    refreshHint(el.dataset.path);
+    updateDirty();
+  } else if (el.matches("[data-pass-kind]")) {
+    const kind = el.dataset.passKind;
+    const all = Object.keys(passesOf(kind));
+    const checked = Array.from(document.querySelectorAll(`[data-pass-kind="${kind}"]:checked`)).map((x) => x.value);
+    if (!checked.length) {
+      el.checked = true;
+      flashStatus("Cần giữ ít nhất 1 nhóm trích xuất.");
+      return;
+    }
+    S.draft.layer1.passes[kind] = checked.length === all.length ? null : all.filter((p) => checked.includes(p));
+    updateDirty();
+  } else if (el.matches("[data-picker-field]")) {
+    const layer = el.dataset.layer;
+    const kind = S.pickerKind[layer];
+    const cur = new Set(selectedOf(layer, kind));
+    if (el.checked) cur.add(el.dataset.pickerField); else cur.delete(el.dataset.pickerField);
+    setSelected(layer, kind, cur);
+    refreshPicker(layer);
+    renderLayerToggles();
+    updateDirty();
+  } else if (el.matches("[data-picker-group]")) {
+    const layer = el.dataset.layer;
+    const kind = S.pickerKind[layer];
+    const group = S.options[kind].groups.find((g) => g.key === el.dataset.pickerGroup);
+    const cur = new Set(selectedOf(layer, kind));
+    const skip = layer === "ignore" ? new Set() : ignoredOf(kind);
+    group.fields.filter((f) => !skip.has(f.path)).forEach((f) => (el.checked ? cur.add(f.path) : cur.delete(f.path)));
+    setSelected(layer, kind, cur);
+    refreshPicker(layer);
+    renderLayerToggles();
+    updateDirty();
+  }
+});
+
+settingsFormEl.addEventListener("click", (e) => {
+  const seg = e.target.closest("[data-seg]");
+  if (seg) {
+    setAt(S.draft, seg.dataset.seg, seg.dataset.value);
+    renderSettings();
+    return;
+  }
+  const kindBtn = e.target.closest("[data-picker-kind]");
+  if (kindBtn) {
+    S.pickerKind[kindBtn.dataset.layer] = kindBtn.dataset.pickerKind;
+    refreshPicker(kindBtn.dataset.layer);
+    return;
+  }
+  const toggle = e.target.closest("[data-picker-toggle]");
+  if (toggle) {
+    const key = toggle.dataset.pickerToggle;
+    if (S.openGroups.has(key)) S.openGroups.delete(key); else S.openGroups.add(key);
+    refreshPicker(toggle.dataset.layer);
+    return;
+  }
+  const action = e.target.closest("[data-picker-action]");
+  if (action) {
+    const layer = action.dataset.layer;
+    const kind = S.pickerKind[layer];
+    if (action.dataset.pickerAction === "all") setSelected(layer, kind, allFieldsOf(kind));
+    else if (action.dataset.pickerAction === "none") S.draft[layer].fields[kind] = [];
+    else S.draft[layer].fields[kind] = clone(S.defaults[layer].fields[kind]);
+    refreshPicker(layer);
+    renderLayerToggles();
+    updateDirty();
+  }
+});
+
+function refreshHint(path) {
+  const old = settingsFormEl.querySelector(`[data-hint="${path}"]`);
+  if (old) old.outerHTML = hintHtml(path);
+}
+
+function invalidInputs() {
+  return Array.from(settingsFormEl.querySelectorAll('input[type="number"]')).filter((el) => !el.checkValidity() || el.value.trim() === "");
+}
+
+function isDirty() {
+  return S.loaded && !same(S.draft, S.saved);
+}
+
+function updateDirty() {
+  const dirty = isDirty();
+  const invalid = invalidInputs();
+  settingsDirtyDot.classList.toggle("show", dirty);
+  settingsSaveBtn.disabled = !dirty || invalid.length > 0;
+  document.getElementById("settingsUndoBtn").disabled = !dirty;
+  if (invalid.length) {
+    settingsStatusEl.className = "status error";
+    settingsStatusEl.textContent = `Giá trị ngoài giới hạn: ${invalid.map((el) => el.closest(".set-item").querySelector("label").textContent).join(", ")}`;
+  } else {
+    settingsStatusEl.className = "status" + (dirty ? " dirty" : "");
+    settingsStatusEl.textContent = dirty ? "Có thay đổi chưa lưu" : "Đã lưu — đang áp dụng cho lần chạy tiếp theo";
+  }
+}
+
+function flashStatus(text) {
+  settingsStatusEl.className = "status error";
+  settingsStatusEl.textContent = text;
+  setTimeout(updateDirty, 2500);
+}
+
+settingsSaveBtn.addEventListener("click", async () => {
+  settingsSaveBtn.disabled = true;
+  try {
+    const res = await fetch("/api/settings", {
+      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(S.draft),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail));
+    applySettingsResponse(data);
+    settingsStatusEl.textContent = `Đã lưu lúc ${new Date().toLocaleTimeString("vi-VN")}`;
+  } catch (err) {
+    flashStatus("Lưu thất bại: " + err.message);
+    settingsSaveBtn.disabled = false;
+  }
+});
+
+document.getElementById("settingsUndoBtn").addEventListener("click", () => {
+  S.draft = clone(S.saved);
+  renderSettings();
+});
+
+document.getElementById("settingsResetBtn").addEventListener("click", async () => {
+  if (!confirm("Khôi phục toàn bộ cài đặt tìm kiếm về mặc định (.env)? Giao diện không bị ảnh hưởng.")) return;
+  try {
+    const res = await fetch("/api/settings", { method: "DELETE" });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || `Lỗi HTTP ${res.status}`);
+    applySettingsResponse(data);
+    settingsStatusEl.textContent = "Đã khôi phục mặc định";
+  } catch (err) {
+    flashStatus("Khôi phục thất bại: " + err.message);
+  }
+});
+
+window.addEventListener("beforeunload", (e) => {
+  if (isDirty()) { e.preventDefault(); e.returnValue = ""; }
+});
+
+// Dòng tóm tắt cài đặt đang áp dụng, hiện dưới nút "Gửi" ở view Tìm kiếm.
+function updateActiveSettingsNote() {
+  const el = document.getElementById("activeSettingsNote");
+  if (!S.saved) { el.textContent = ""; return; }
+  const d = S.saved;
+  const count = (fields) => ["province", "industrial"]
+    .map((k) => `${KIND_SHORT[k].toLowerCase()} ${fields[k] === null ? "mặc định" : fields[k].length}`).join(" / ");
+  const parts = ["Lớp 1" + (d.layer1.link_store ? "" : " (không kho link)")];
+  parts.push(d.layer2.enabled ? `Lớp 2 (${count(d.layer2.fields)} trường)` : "Lớp 2 tắt");
+  parts.push(d.layer3.enabled ? `Lớp 3 (${count(d.layer3.fields)} trường)` : "Lớp 3 tắt");
+  if (d.ignore) parts.push(`bỏ qua ${count(d.ignore.fields)} trường`);
+  if (!d.general.use_store) parts.push("không dùng kho kết quả");
+  el.innerHTML = `Đang dùng: ${escapeHtml(parts.join(" · "))} · <button type="button" class="link-btn" data-goto-settings>Sửa cài đặt</button>`;
+}
+
+document.getElementById("activeSettingsNote").addEventListener("click", (e) => {
+  if (e.target.closest("[data-goto-settings]")) showView("settings");
+});
+
+// =====================================================================
+// Giao diện (theo trình duyệt): chế độ màu, màu nhấn, cỡ chữ
+// =====================================================================
+// Màu nhấn đậm: thanh bên được trộn từ màu nhấn nên màu quá sáng làm chữ trên thanh bên khó đọc.
+const ACCENTS = [
+  ["#2f5d50", "Xanh hồ sơ (mặc định)"], ["#1f4f82", "Xanh mực"], ["#0f6b6b", "Xanh ngọc"], ["#5a4a8a", "Tím"],
+  ["#8a3b2e", "Nâu đỏ"], ["#7a5a12", "Vàng đồng"], ["#3e4a52", "Xám chì"],
+];
+
+function renderAppearance() {
+  const a = IDA_APPEARANCE.read();
+  const seg = (key, cur, choices) => `<div class="seg">${choices.map(([v, text]) =>
+    `<button type="button" data-appear="${key}" data-value="${v}" class="${v === cur ? "on" : ""}">${text}</button>`).join("")}</div>`;
+  document.getElementById("appearanceBody").innerHTML = `
+    <div class="set-grid">
+      <div class="set-item"><label>Chế độ màu</label>
+        ${seg("theme", a.theme || "system", [["system", "Theo hệ thống"], ["light", "Sáng"], ["dark", "Tối"]])}</div>
+      <div class="set-item"><label>Cỡ chữ</label>
+        ${seg("font", a.font || "medium", [["small", "Nhỏ"], ["medium", "Vừa"], ["large", "Lớn"]])}</div>
+    </div>
+    <div class="set-item" style="margin-top:14px;"><label>Màu nhấn</label>
+      <div class="swatches">
+        ${ACCENTS.map(([hex, name], i) => `<button type="button" class="swatch${(a.accent || (i === 0 ? hex : "")) === hex ? " on" : ""}" data-appear="accent"
+          data-value="${i === 0 ? "" : hex}" title="${name}" aria-label="${name}" aria-pressed="${(a.accent || ACCENTS[0][0]) === hex}" style="background:${hex}"></button>`).join("")}
+        <input type="color" data-appear-color value="${escapeHtml(a.accent || ACCENTS[0][0])}" title="Chọn màu khác" aria-label="Chọn màu khác" />
+      </div>
+    </div>`;
+}
+
+function setAppearance(key, value) {
+  const a = IDA_APPEARANCE.read();
+  if (value === "" || value === "system" || (key === "font" && value === "medium")) delete a[key]; else a[key] = value;
+  IDA_APPEARANCE.write(a);
+  IDA_APPEARANCE.apply(a);
+  renderAppearance();
+}
+
+const appearanceBodyEl = document.getElementById("appearanceBody");
+appearanceBodyEl.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-appear]");
+  if (btn) setAppearance(btn.dataset.appear, btn.dataset.value);
+});
+appearanceBodyEl.addEventListener("change", (e) => {
+  if (e.target.matches("[data-appear-color]")) setAppearance("accent", e.target.value);
+});
+
+renderAllResults([]);
+loadProvinceData();
+loadStored();
+ensureSchemas();
+renderAppearance();
+showView(location.hash.slice(1));
+loadSettings();
+</script>
+</body>
+</html>

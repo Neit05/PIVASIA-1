@@ -1,0 +1,65 @@
+{
+  "_ghi_chu": [
+    "Danh sách ưu tiên CẤP 2 mặc định cho lớp tìm 3 (tìm nâng cao: agent tự tìm bằng Tavily + scrape) — chạy khi lớp 3 bật",
+    "và trường vẫn thiếu sau lớp 2. Chép từ experiments/2026-10-17_advanced-search/priority_level2.json (người dùng chọn",
+    "2026-10-17: trường kinh tế pass 4). Trang Cài đặt ghi đè (data/ui_settings.json).",
+    "enabled: lớp 3 bật mặc định (2026-10-24, người dùng). max_searches / max_opens: trần web_search / open_page của agent cho",
+    "MỖI trường (6 / 8: experiments/2026-10-23_layer3-budget — trần 4 và dừng sớm mất ~50% giá trị, trần 8 không thêm).",
+    "max_tavily: trần request Tavily của lớp 3 / task (60); trần cả task mọi lớp = general.max_tavily_per_task (100, .env",
+    "TAVILY_MAX_PER_TASK). early_stop: tắt.",
+    "2026-10-24 (người dùng): KCN thêm land_scale.domestic_enterprise_count, land_scale.fdi_enterprise_count (lớp 2 KCN chỉ 1 URL / trường, thường không ra).",
+    "2026-10-24 (người dùng, phương án B ước tính): tỉnh thêm human_resources.high_school_students — agent được ước tính từ dữ liệu một phần (vd HS lớp 12 × 3), chỉ vào bản ghi khi thẩm định ok ≥ 0,9.",
+    "2026-10-24 (người dùng): tỉnh cấp 2 thêm PAPI, kiểm soát tham nhũng, chính phủ điện tử (lớp 3 thử trên trường thiếu: PAPI tìm ra ngay — chỉ do ngoài danh sách)."
+  ],
+  "enabled": true,
+  "province": {
+    "max_searches": 6,
+    "max_opens": 8,
+    "max_tavily": 60,
+    "early_stop": false,
+    "level_2": [
+      "industrial_land_cost.industrial_park_land_rent",
+      "industrial_land_cost.industrial_cluster_land_rent",
+      "business_premises_cost.electricity_price",
+      "business_premises_cost.water_price",
+      "local_government_performance.par_index",
+      "local_government_performance.pci_rank",
+      "investment_incentives.preferred_investment_sectors",
+      "previous_investor_experience.fdi_investment",
+      "previous_investor_experience.active_companies",
+      "raw_materials_and_intermediate_goods.industrial_production_index",
+      "human_resources.high_school_students",
+      "local_government_performance.papi_rank",
+      "political_intervention_in_business.corruption_control_rank",
+      "investment_licensing.e_government_index"
+    ]
+  },
+  "industrial": {
+    "max_searches": 6,
+    "max_opens": 8,
+    "max_tavily": 60,
+    "early_stop": false,
+    "level_2": [
+      "rental_and_infrastructure_fees.serviced_land_rent",
+      "rental_and_infrastructure_fees.state_land_rent",
+      "rental_and_infrastructure_fees.factory_rent_usd_m2_year",
+      "rental_and_infrastructure_fees.high_rise_factory_rent_usd_m2_year",
+      "rental_and_infrastructure_fees.infrastructure_usage_fee",
+      "rental_and_infrastructure_fees.management_fee_usd_m2_year",
+      "rental_and_infrastructure_fees.payment_methods",
+      "construction_costs.office_usd_m2",
+      "construction_costs.standard_factory_usd_m2",
+      "investment_costs.electricity",
+      "investment_costs.water",
+      "investment_costs.fuel",
+      "investment_costs.foreign_housing",
+      "investment_costs.labour",
+      "investment_costs.transport",
+      "investment_costs.wastewater",
+      "investment_costs.environmental",
+      "investment_costs.customs",
+      "land_scale.domestic_enterprise_count",
+      "land_scale.fdi_enterprise_count"
+    ]
+  }
+}

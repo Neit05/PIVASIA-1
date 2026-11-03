@@ -1,0 +1,3746 @@
+{
+ "_rule": "alias[0] = tên tiếng Anh (tên bỏ dấu + loại khu / Province / City dịch tiếng Anh) = name_en của KCN; alias[1] = tên bỏ loại khu + bỏ dấu; alias thêm tay đứng sau",
+ "province": {
+  "Tuyên Quang": [
+   "Tuyen Quang Province",
+   "Tuyen Quang"
+  ],
+  "Lào Cai": [
+   "Lao Cai Province",
+   "Lao Cai"
+  ],
+  "Thái Nguyên": [
+   "Thai Nguyen Province",
+   "Thai Nguyen"
+  ],
+  "Phú Thọ": [
+   "Phu Tho Province",
+   "Phu Tho"
+  ],
+  "Bắc Ninh": [
+   "Bac Ninh Province",
+   "Bac Ninh"
+  ],
+  "Hưng Yên": [
+   "Hung Yen Province",
+   "Hung Yen"
+  ],
+  "Hải Phòng": [
+   "Hai Phong City",
+   "Hai Phong"
+  ],
+  "Ninh Bình": [
+   "Ninh Binh Province",
+   "Ninh Binh"
+  ],
+  "Quảng Trị": [
+   "Quang Tri Province",
+   "Quang Tri"
+  ],
+  "Đà Nẵng": [
+   "Da Nang City",
+   "Da Nang"
+  ],
+  "Quảng Ngãi": [
+   "Quang Ngai Province",
+   "Quang Ngai"
+  ],
+  "Gia Lai": [
+   "Gia Lai Province",
+   "Gia Lai"
+  ],
+  "Khánh Hòa": [
+   "Khanh Hoa Province",
+   "Khanh Hoa"
+  ],
+  "Lâm Đồng": [
+   "Lam Dong Province",
+   "Lam Dong"
+  ],
+  "Đắk Lắk": [
+   "Dak Lak Province",
+   "Dak Lak"
+  ],
+  "Thành phố Hồ Chí Minh": [
+   "Ho Chi Minh City",
+   "Ho Chi Minh"
+  ],
+  "Đồng Nai": [
+   "Dong Nai Province",
+   "Dong Nai"
+  ],
+  "Tây Ninh": [
+   "Tay Ninh Province",
+   "Tay Ninh"
+  ],
+  "Cần Thơ": [
+   "Can Tho City",
+   "Can Tho"
+  ],
+  "Vĩnh Long": [
+   "Vinh Long Province",
+   "Vinh Long"
+  ],
+  "Đồng Tháp": [
+   "Dong Thap Province",
+   "Dong Thap"
+  ],
+  "Cà Mau": [
+   "Ca Mau Province",
+   "Ca Mau"
+  ],
+  "An Giang": [
+   "An Giang Province",
+   "An Giang"
+  ],
+  "Cao Bằng": [
+   "Cao Bang Province",
+   "Cao Bang"
+  ],
+  "Điện Biên": [
+   "Dien Bien Province",
+   "Dien Bien"
+  ],
+  "Hà Tĩnh": [
+   "Ha Tinh Province",
+   "Ha Tinh"
+  ],
+  "Lai Châu": [
+   "Lai Chau Province",
+   "Lai Chau"
+  ],
+  "Lạng Sơn": [
+   "Lang Son Province",
+   "Lang Son"
+  ],
+  "Nghệ An": [
+   "Nghe An Province",
+   "Nghe An"
+  ],
+  "Quảng Ninh": [
+   "Quang Ninh Province",
+   "Quang Ninh"
+  ],
+  "Thanh Hóa": [
+   "Thanh Hoa Province",
+   "Thanh Hoa"
+  ],
+  "Sơn La": [
+   "Son La Province",
+   "Son La"
+  ],
+  "Thành phố Hà Nội": [
+   "Ha Noi City",
+   "Ha Noi"
+  ],
+  "Thành phố Huế": [
+   "Hue City",
+   "Hue"
+  ]
+ },
+ "industrial": {
+  "Tuyên Quang": {
+   "Khu công nghiệp Bình Vàng": [
+    "Binh Vang Industrial Park",
+    "Binh Vang"
+   ],
+   "Khu công nghiệp Thanh Thủy": [
+    "Thanh Thuy Industrial Park",
+    "Thanh Thuy"
+   ],
+   "Khu công nghiệp Long Bình An": [
+    "Long Binh An Industrial Park",
+    "Long Binh An"
+   ],
+   "Khu công nghiệp Sơn Nam": [
+    "Son Nam Industrial Park",
+    "Son Nam"
+   ],
+   "Khu công nghiệp Vĩnh Thái": [
+    "Vinh Thai Industrial Park",
+    "Vinh Thai"
+   ]
+  },
+  "Lào Cai": {
+   "Khu công nghiệp Nam Yên Bái": [
+    "Nam Yen Bai Industrial Park",
+    "Nam Yen Bai"
+   ],
+   "Khu công nghiệp Bắc Văn Yên": [
+    "Bac Van Yen Industrial Park",
+    "Bac Van Yen"
+   ],
+   "Khu công nghiệp Âu Lâu": [
+    "Au Lau Industrial Park",
+    "Au Lau"
+   ],
+   "Khu công nghiệp Minh Quân": [
+    "Minh Quan Industrial Park",
+    "Minh Quan"
+   ],
+   "Khu công nghiệp Mông Sơn": [
+    "Mong Son Industrial Park",
+    "Mong Son"
+   ],
+   "Khu công nghiệp Đông Phố Mới": [
+    "Dong Pho Moi Industrial Park",
+    "Dong Pho Moi"
+   ],
+   "Khu công nghiệp Tằng Loỏng": [
+    "Tang Loong Industrial Park",
+    "Tang Loong"
+   ],
+   "Khu công nghiệp Bắc Duyên Hải": [
+    "Bac Duyen Hai Industrial Park",
+    "Bac Duyen Hai"
+   ],
+   "Khu công nghiệp Tây Lào Cai": [
+    "Tay Lao Cai Industrial Park",
+    "Tay Lao Cai"
+   ]
+  },
+  "Thái Nguyên": {
+   "Khu công nghiệp Thanh Bình": [
+    "Thanh Binh Industrial Park",
+    "Thanh Binh"
+   ],
+   "Khu công nghiệp Sông Công 1": [
+    "Song Cong 1 Industrial Park",
+    "Song Cong 1",
+    "Song Cong I Industrial Park",
+    "Song Cong I"
+   ],
+   "Khu công nghiệp Nam Phổ Yên - Khu B": [
+    "Nam Pho Yen - Khu B Industrial Park",
+    "Nam Pho Yen - Khu B"
+   ],
+   "Khu công nghiệp Nam Phổ Yên - Khu A (Trung Thành)": [
+    "Nam Pho Yen - Khu A (Trung Thanh) Industrial Park",
+    "Nam Pho Yen - Khu A (Trung Thanh)",
+    "Nam Pho Yen - Khu A Industrial Park",
+    "Nam Pho Yen - Khu A"
+   ],
+   "Khu công nghiệp Nam Phổ Yên - Khu C": [
+    "Nam Pho Yen - Khu C Industrial Park",
+    "Nam Pho Yen - Khu C"
+   ],
+   "Khu công nghiệp Tây Phổ Yên": [
+    "Tay Pho Yen Industrial Park",
+    "Tay Pho Yen"
+   ],
+   "Khu công nghiệp Điềm Thụy - Khu B": [
+    "Diem Thuy - Khu B Industrial Park",
+    "Diem Thuy - Khu B"
+   ],
+   "Khu công nghiệp Điềm Thụy - Khu A": [
+    "Diem Thuy - Khu A Industrial Park",
+    "Diem Thuy - Khu A"
+   ],
+   "Khu công nghiệp Sông Công 2": [
+    "Song Cong 2 Industrial Park",
+    "Song Cong 2",
+    "Song Cong II Industrial Park",
+    "Song Cong II"
+   ],
+   "Khu công nghiệp Quyết Thắng": [
+    "Quyet Thang Industrial Park",
+    "Quyet Thang"
+   ],
+   "Khu công nghiệp Yên Bình (Samsung)": [
+    "Yen Binh (Samsung) Industrial Park",
+    "Yen Binh (Samsung)",
+    "Yen Binh Industrial Park",
+    "Yen Binh"
+   ]
+  },
+  "Phú Thọ": {
+   "Khu công nghiệp Bình Xuyên 1": [
+    "Binh Xuyen 1 Industrial Park",
+    "Binh Xuyen 1",
+    "Binh Xuyen I Industrial Park",
+    "Binh Xuyen I"
+   ],
+   "Khu công nghiệp Khai Quang": [
+    "Khai Quang Industrial Park",
+    "Khai Quang"
+   ],
+   "Khu công nghiệp Bá Thiện 1": [
+    "Ba Thien 1 Industrial Park",
+    "Ba Thien 1",
+    "Ba Thien I Industrial Park",
+    "Ba Thien I"
+   ],
+   "Khu công nghiệp Kim Hoa (Honda)": [
+    "Kim Hoa (Honda) Industrial Park",
+    "Kim Hoa (Honda)",
+    "Kim Hoa Industrial Park",
+    "Kim Hoa"
+   ],
+   "Khu công nghiệp Bình Xuyên 2": [
+    "Binh Xuyen 2 Industrial Park",
+    "Binh Xuyen 2",
+    "Binh Xuyen II Industrial Park",
+    "Binh Xuyen II"
+   ],
+   "Khu công nghiệp Bá Thiện 2": [
+    "Ba Thien 2 Industrial Park",
+    "Ba Thien 2",
+    "Ba Thien II Industrial Park",
+    "Ba Thien II"
+   ],
+   "Khu công nghiệp Phúc Yên": [
+    "Phuc Yen Industrial Park",
+    "Phuc Yen"
+   ],
+   "Khu công nghiệp Tam Dương 2A": [
+    "Tam Duong 2A Industrial Park",
+    "Tam Duong 2A"
+   ],
+   "Khu công nghiệp Chấn Hưng": [
+    "Chan Hung Industrial Park",
+    "Chan Hung"
+   ],
+   "Khu công nghiệp Tam Dương 2B khu vực 1": [
+    "Tam Duong 2B khu vuc 1 Industrial Park",
+    "Tam Duong 2B khu vuc 1",
+    "Tam Duong 2B khu vuc I Industrial Park",
+    "Tam Duong 2B khu vuc I"
+   ],
+   "Khu công nghiệp Tam Dương 2B khu vực 2": [
+    "Tam Duong 2B khu vuc 2 Industrial Park",
+    "Tam Duong 2B khu vuc 2",
+    "Tam Duong 2B khu vuc II Industrial Park",
+    "Tam Duong 2B khu vuc II"
+   ],
+   "Khu công nghiệp Thăng Long Vĩnh Phúc (Thăng Long 3)": [
+    "Thang Long Vinh Phuc (Thang Long 3) Industrial Park",
+    "Thang Long Vinh Phuc (Thang Long 3)",
+    "Thang Long Vinh Phuc Industrial Park",
+    "Thang Long Vinh Phuc"
+   ],
+   "Khu công nghiệp Sông Lô 2": [
+    "Song Lo 2 Industrial Park",
+    "Song Lo 2",
+    "Song Lo II Industrial Park",
+    "Song Lo II"
+   ],
+   "Khu công nghiệp Sông Lô 1": [
+    "Song Lo 1 Industrial Park",
+    "Song Lo 1",
+    "Song Lo I Industrial Park",
+    "Song Lo I"
+   ],
+   "Khu công nghiệp Lập Thạch 1": [
+    "Lap Thach 1 Industrial Park",
+    "Lap Thach 1",
+    "Lap Thach I Industrial Park",
+    "Lap Thach I"
+   ],
+   "Khu công nghiệp Lập Thạch 2": [
+    "Lap Thach 2 Industrial Park",
+    "Lap Thach 2",
+    "Lap Thach II Industrial Park",
+    "Lap Thach II"
+   ],
+   "Khu công nghiệp Thái Hòa – Liễn Sơn – Liên Hòa - Khu vực 1": [
+    "Thai Hoa – Lien Son – Lien Hoa - Khu vuc 1 Industrial Park",
+    "Thai Hoa – Lien Son – Lien Hoa - Khu vuc 1",
+    "Thai Hoa – Lien Son – Lien Hoa - Khu vuc I Industrial Park",
+    "Thai Hoa – Lien Son – Lien Hoa - Khu vuc I"
+   ],
+   "Khu công nghiệp Thái Hòa – Liễn Sơn – Liên Hòa - Khu vực 2": [
+    "Thai Hoa – Lien Son – Lien Hoa - Khu vuc 2 Industrial Park",
+    "Thai Hoa – Lien Son – Lien Hoa - Khu vuc 2",
+    "Thai Hoa – Lien Son – Lien Hoa - Khu vuc II Industrial Park",
+    "Thai Hoa – Lien Son – Lien Hoa - Khu vuc II"
+   ],
+   "Khu công nghiệp Tam Dương 1 - Khu vực 1": [
+    "Tam Duong 1 - Khu vuc 1 Industrial Park",
+    "Tam Duong 1 - Khu vuc 1",
+    "Tam Duong I - Khu vuc I Industrial Park",
+    "Tam Duong I - Khu vuc I"
+   ],
+   "Khu công nghiệp Tam Dương 1 - Khu vực 2": [
+    "Tam Duong 1 - Khu vuc 2 Industrial Park",
+    "Tam Duong 1 - Khu vuc 2",
+    "Tam Duong I - Khu vuc II Industrial Park",
+    "Tam Duong I - Khu vuc II"
+   ],
+   "Khu công nghiệp Tam Dương 1 - Khu vực 3": [
+    "Tam Duong 1 - Khu vuc 3 Industrial Park",
+    "Tam Duong 1 - Khu vuc 3",
+    "Tam Duong I - Khu vuc III Industrial Park",
+    "Tam Duong I - Khu vuc III"
+   ],
+   "Khu công nghiệp Sơn Lôi": [
+    "Son Loi Industrial Park",
+    "Son Loi"
+   ],
+   "Khu công nghiệp Nam Bình Xuyên": [
+    "Nam Binh Xuyen Industrial Park",
+    "Nam Binh Xuyen"
+   ],
+   "Khu công nghiệp Lương Sơn": [
+    "Luong Son Industrial Park",
+    "Luong Son"
+   ],
+   "Khu công nghiệp Nhuận Trạch": [
+    "Nhuan Trach Industrial Park",
+    "Nhuan Trach"
+   ],
+   "Khu công nghiệp Nam Lương Sơn": [
+    "Nam Luong Son Industrial Park",
+    "Nam Luong Son"
+   ],
+   "Khu công nghiệp Thanh Hà": [
+    "Thanh Ha Industrial Park",
+    "Thanh Ha"
+   ],
+   "Khu công nghiệp Bờ trái sông Đà": [
+    "Bo trai song Da Industrial Park",
+    "Bo trai song Da"
+   ],
+   "Khu công nghiệp Mông Hóa": [
+    "Mong Hoa Industrial Park",
+    "Mong Hoa"
+   ],
+   "Khu công nghiệp Yên Quang": [
+    "Yen Quang Industrial Park",
+    "Yen Quang"
+   ],
+   "Khu công nghiệp Lạc Thịnh": [
+    "Lac Thinh Industrial Park",
+    "Lac Thinh"
+   ],
+   "Khu công nghiệp Thụy Vân": [
+    "Thuy Van Industrial Park",
+    "Thuy Van"
+   ],
+   "Khu công nghiệp Trung Hà": [
+    "Trung Ha Industrial Park",
+    "Trung Ha"
+   ],
+   "Khu công nghiệp Phú Hà": [
+    "Phu Ha Industrial Park",
+    "Phu Ha"
+   ],
+   "Khu công nghiệp Cẩm Khê": [
+    "Cam Khe Industrial Park",
+    "Cam Khe"
+   ],
+   "Khu công nghiệp Phù Ninh": [
+    "Phu Ninh Industrial Park",
+    "Phu Ninh"
+   ],
+   "Khu công nghiệp Tam Nông": [
+    "Tam Nong Industrial Park",
+    "Tam Nong"
+   ],
+   "Khu công nghiệp Hạ Hòa": [
+    "Ha Hoa Industrial Park",
+    "Ha Hoa"
+   ]
+  },
+  "Bắc Ninh": {
+   "Khu công nghiệp Đình Trám": [
+    "Dinh Tram Industrial Park",
+    "Dinh Tram"
+   ],
+   "Khu công nghiệp Đình Trám Đồng Vàng (Foxconn)": [
+    "Dinh Tram Dong Vang (Foxconn) Industrial Park",
+    "Dinh Tram Dong Vang (Foxconn)",
+    "Dinh Tram Dong Vang Industrial Park",
+    "Dinh Tram Dong Vang"
+   ],
+   "Khu nhà xưởng Delco": [
+    "Delco Factory Park",
+    "Delco"
+   ],
+   "Khu công nghiệp Quang Châu": [
+    "Quang Chau Industrial Park",
+    "Quang Chau"
+   ],
+   "Khu công nghiệp Song Khê - Nội Hoàng khu Bắc": [
+    "Song Khe - Noi Hoang khu Bac Industrial Park",
+    "Song Khe - Noi Hoang khu Bac",
+    "Song Khe - Noi Hoang Industrial Park",
+    "Song Khe - Noi Hoang"
+   ],
+   "Khu công nghiệp Song Khê - Nội Hoàng khu Nam (Fuji BG)": [
+    "Song Khe - Noi Hoang khu Nam (Fuji BG) Industrial Park",
+    "Song Khe - Noi Hoang khu Nam (Fuji BG)",
+    "Song Khe - Noi Hoang khu Nam Industrial Park",
+    "Song Khe - Noi Hoang khu Nam",
+    "Song Khe - Noi Hoang Industrial Park",
+    "Song Khe - Noi Hoang"
+   ],
+   "Khu công nghiệp Vân Trung - FuGiang": [
+    "Van Trung - FuGiang Industrial Park",
+    "Van Trung - FuGiang"
+   ],
+   "Khu công nghiệp Vân Trung - S&G": [
+    "Van Trung - S&G Industrial Park",
+    "Van Trung - S&G"
+   ],
+   "Khu công nghiệp Việt Hàn (Solar)": [
+    "Viet Han (Solar) Industrial Park",
+    "Viet Han (Solar)",
+    "Viet Han Industrial Park",
+    "Viet Han"
+   ],
+   "Khu công nghiệp Hòa Phú": [
+    "Hoa Phu Industrial Park",
+    "Hoa Phu"
+   ],
+   "Khu công nghiệp Châu Minh - Mai Đình": [
+    "Chau Minh - Mai Dinh Industrial Park",
+    "Chau Minh - Mai Dinh"
+   ],
+   "Khu công nghiệp Nham Sơn": [
+    "Nham Son Industrial Park",
+    "Nham Son"
+   ],
+   "Khu công nghiệp Yên Lư": [
+    "Yen Lu Industrial Park",
+    "Yen Lu"
+   ],
+   "Khu công nghiệp Hợp Thịnh": [
+    "Hop Thinh Industrial Park",
+    "Hop Thinh"
+   ],
+   "Khu công nghiệp Tân Thịnh - Quang Thịnh - Hương Sơn": [
+    "Tan Thinh - Quang Thinh - Huong Son Industrial Park",
+    "Tan Thinh - Quang Thinh - Huong Son"
+   ],
+   "Khu công nghiệp Bắc Lũng": [
+    "Bac Lung Industrial Park",
+    "Bac Lung"
+   ],
+   "Khu công nghiệp Khám Lạng - Yên Sơn": [
+    "Kham Lang - Yen Son Industrial Park",
+    "Kham Lang - Yen Son"
+   ],
+   "Khu công nghiệp Xuân Phú - Hương Gián": [
+    "Xuan Phu - Huong Gian Industrial Park",
+    "Xuan Phu - Huong Gian"
+   ],
+   "Khu công nghiệp Xuân Cẩm - Hương Lâm": [
+    "Xuan Cam - Huong Lam Industrial Park",
+    "Xuan Cam - Huong Lam"
+   ],
+   "Khu công nghiệp Hòa Yên": [
+    "Hoa Yen Industrial Park",
+    "Hoa Yen"
+   ],
+   "Khu công nghiệp Đoan Bái - Lương Phong": [
+    "Doan Bai - Luong Phong Industrial Park",
+    "Doan Bai - Luong Phong"
+   ],
+   "Khu công nghiệp Châu Minh - Bắc Lý": [
+    "Chau Minh - Bac Ly Industrial Park",
+    "Chau Minh - Bac Ly"
+   ],
+   "Khu công nghiệp Đại Đồng - Hoàn Sơn": [
+    "Dai Dong - Hoan Son Industrial Park",
+    "Dai Dong - Hoan Son"
+   ],
+   "Khu công nghiệp Quế Võ 1": [
+    "Que Vo 1 Industrial Park",
+    "Que Vo 1",
+    "Que Vo I Industrial Park",
+    "Que Vo I"
+   ],
+   "Khu công nghiệp Quế Võ 1 mở rộng": [
+    "Que Vo 1 mo rong Industrial Park",
+    "Que Vo 1 mo rong",
+    "Que Vo I mo rong Industrial Park",
+    "Que Vo I mo rong"
+   ],
+   "Khu công nghiệp hỗ trợ Việt Nam - Nhật Bản 1": [
+    "ho tro Viet Nam - Nhat Ban 1 Industrial Park",
+    "ho tro Viet Nam - Nhat Ban 1",
+    "ho tro Viet Nam - Nhat Ban I Industrial Park",
+    "ho tro Viet Nam - Nhat Ban I"
+   ],
+   "Khu công nghiệp Quế Võ 2 giai đoạn 1": [
+    "Que Vo 2 giai doan 1 Industrial Park",
+    "Que Vo 2 giai doan 1",
+    "Que Vo II giai doan I Industrial Park",
+    "Que Vo II giai doan I"
+   ],
+   "Khu công nghiệp Quế Võ 2 giai đoạn 2": [
+    "Que Vo 2 giai doan 2 Industrial Park",
+    "Que Vo 2 giai doan 2",
+    "Que Vo II giai doan II Industrial Park",
+    "Que Vo II giai doan II"
+   ],
+   "Khu công nghiệp Thuận Thành 3 - Khu A (Khai Sơn)": [
+    "Thuan Thanh 3 - Khu A (Khai Son) Industrial Park",
+    "Thuan Thanh 3 - Khu A (Khai Son)",
+    "Thuan Thanh 3 - Khu A Industrial Park",
+    "Thuan Thanh 3 - Khu A",
+    "Thuan Thanh III - Khu A Industrial Park",
+    "Thuan Thanh III - Khu A"
+   ],
+   "Khu công nghiệp Thuận Thành 3 - Khu B (Trung Quý)": [
+    "Thuan Thanh 3 - Khu B (Trung Quy) Industrial Park",
+    "Thuan Thanh 3 - Khu B (Trung Quy)",
+    "Thuan Thanh 3 - Khu B Industrial Park",
+    "Thuan Thanh 3 - Khu B",
+    "Thuan Thanh III - Khu B Industrial Park",
+    "Thuan Thanh III - Khu B"
+   ],
+   "Khu công nghiệp Tiên Sơn": [
+    "Tien Son Industrial Park",
+    "Tien Son"
+   ],
+   "Khu công nghiệp Tiên Sơn mở rộng (Tân Hồng - Hoàn Sơn)": [
+    "Tien Son mo rong (Tan Hong - Hoan Son) Industrial Park",
+    "Tien Son mo rong (Tan Hong - Hoan Son)",
+    "Tien Son mo rong Industrial Park",
+    "Tien Son mo rong"
+   ],
+   "Khu công nghiệp Yên Phong 1": [
+    "Yen Phong 1 Industrial Park",
+    "Yen Phong 1",
+    "Yen Phong I Industrial Park",
+    "Yen Phong I"
+   ],
+   "Khu nhà xưởng Fuji Precision": [
+    "Fuji Precision Factory Park",
+    "Fuji Precision"
+   ],
+   "Khu công nghiệp Yên Phong 1 mở rộng": [
+    "Yen Phong 1 mo rong Industrial Park",
+    "Yen Phong 1 mo rong",
+    "Yen Phong I mo rong Industrial Park",
+    "Yen Phong I mo rong"
+   ],
+   "Khu công nghiệp VSIP 2 - Bắc Ninh (Yên Phong 2A)": [
+    "VSIP 2 - Bac Ninh (Yen Phong 2A) Industrial Park",
+    "VSIP 2 - Bac Ninh (Yen Phong 2A)",
+    "VSIP 2 - Bac Ninh Industrial Park",
+    "VSIP 2 - Bac Ninh",
+    "VSIP II - Bac Ninh Industrial Park",
+    "VSIP II - Bac Ninh"
+   ],
+   "Khu công nghiệp Yên Phong 2B (KBC)": [
+    "Yen Phong 2B (KBC) Industrial Park",
+    "Yen Phong 2B (KBC)",
+    "Yen Phong 2B Industrial Park",
+    "Yen Phong 2B"
+   ],
+   "Khu công nghiệp Yên Phong 2C": [
+    "Yen Phong 2C Industrial Park",
+    "Yen Phong 2C"
+   ],
+   "Khu công nghiệp Nam Sơn - Hạp Lĩnh": [
+    "Nam Son - Hap Linh Industrial Park",
+    "Nam Son - Hap Linh"
+   ],
+   "Khu công nghiệp Hanaka": [
+    "Hanaka Industrial Park",
+    "Hanaka"
+   ],
+   "Khu công nghiệp VSIP 1 - Bắc Ninh": [
+    "VSIP 1 - Bac Ninh Industrial Park",
+    "VSIP 1 - Bac Ninh",
+    "VSIP I - Bac Ninh Industrial Park",
+    "VSIP I - Bac Ninh"
+   ],
+   "Khu nhà xưởng BW Industrial - VSIP 1 - Bắc Ninh": [
+    "BW Industrial - VSIP 1 - Bac Ninh Factory Park",
+    "BW Industrial - VSIP 1 - Bac Ninh",
+    "BW Industrial - VSIP I - Bac Ninh Factory Park",
+    "BW Industrial - VSIP I - Bac Ninh"
+   ],
+   "Khu công nghiệp Thuận Thành 1": [
+    "Thuan Thanh 1 Industrial Park",
+    "Thuan Thanh 1",
+    "Thuan Thanh I Industrial Park",
+    "Thuan Thanh I"
+   ],
+   "Khu công nghiệp Thuận Thành 2": [
+    "Thuan Thanh 2 Industrial Park",
+    "Thuan Thanh 2",
+    "Thuan Thanh II Industrial Park",
+    "Thuan Thanh II"
+   ],
+   "Khu công nghiệp Quế Võ 3": [
+    "Que Vo 3 Industrial Park",
+    "Que Vo 3",
+    "Que Vo III Industrial Park",
+    "Que Vo III"
+   ],
+   "Khu công nghiệp Gia Bình 1": [
+    "Gia Binh 1 Industrial Park",
+    "Gia Binh 1",
+    "Gia Binh I Industrial Park",
+    "Gia Binh I"
+   ],
+   "Khu công nghiệp Gia Bình 2": [
+    "Gia Binh 2 Industrial Park",
+    "Gia Binh 2",
+    "Gia Binh II Industrial Park",
+    "Gia Binh II"
+   ]
+  },
+  "Hưng Yên": {
+   "Khu công nghiệp Nguyễn Đức Cảnh": [
+    "Nguyen Duc Canh Industrial Park",
+    "Nguyen Duc Canh"
+   ],
+   "Khu công nghiệp Phúc Khánh": [
+    "Phuc Khanh Industrial Park",
+    "Phuc Khanh"
+   ],
+   "Khu công nghiệp Cầu Nghìn": [
+    "Cau Nghin Industrial Park",
+    "Cau Nghin"
+   ],
+   "Khu công nghiệp Gia Lễ": [
+    "Gia Le Industrial Park",
+    "Gia Le"
+   ],
+   "Khu công nghiệp Sông Trà": [
+    "Song Tra Industrial Park",
+    "Song Tra"
+   ],
+   "Khu công nghiệp Tiền Hải": [
+    "Tien Hai Industrial Park",
+    "Tien Hai"
+   ],
+   "Khu công nghiệp Xuân Hải": [
+    "Xuan Hai Industrial Park",
+    "Xuan Hai"
+   ],
+   "Khu công nghiệp Thụy Trường (Hàn Quốc - Thái Bình)": [
+    "Thuy Truong (Han Quoc - Thai Binh) Industrial Park",
+    "Thuy Truong (Han Quoc - Thai Binh)",
+    "Thuy Truong Industrial Park",
+    "Thuy Truong"
+   ],
+   "Khu công nghiệp Quỳnh Phụ": [
+    "Quynh Phu Industrial Park",
+    "Quynh Phu"
+   ],
+   "Khu công nghiệp Thái Thượng": [
+    "Thai Thuong Industrial Park",
+    "Thai Thuong"
+   ],
+   "Khu công nghiệp Hoàng Long": [
+    "Hoang Long Industrial Park",
+    "Hoang Long"
+   ],
+   "Khu công nghiệp Liên Hà Thái": [
+    "Lien Ha Thai Industrial Park",
+    "Lien Ha Thai"
+   ],
+   "Khu công nghiệp Phố Nối A": [
+    "Pho Noi A Industrial Park",
+    "Pho Noi A"
+   ],
+   "Khu nhà xưởng IDE International 1": [
+    "IDE International 1 Factory Park",
+    "IDE International 1",
+    "IDE International I Factory Park",
+    "IDE International I"
+   ],
+   "Khu nhà xưởng IDE International 3": [
+    "IDE International 3 Factory Park",
+    "IDE International 3",
+    "IDE International III Factory Park",
+    "IDE International III"
+   ],
+   "Khu công nghiệp Phố Nối B- Dệt may Phố Nối": [
+    "Pho Noi B- Det may Pho Noi Industrial Park",
+    "Pho Noi B- Det may Pho Noi"
+   ],
+   "Khu công nghiệp Minh Đức": [
+    "Minh Duc Industrial Park",
+    "Minh Duc"
+   ],
+   "Khu công nghiệp Phố Nối B - Thăng Long 2": [
+    "Pho Noi B - Thang Long 2 Industrial Park",
+    "Pho Noi B - Thang Long 2",
+    "Pho Noi B - Thang Long II Industrial Park",
+    "Pho Noi B - Thang Long II"
+   ],
+   "Khu công nghiệp Phố Nối B - Thăng Long 2 mở rộng": [
+    "Pho Noi B - Thang Long 2 mo rong Industrial Park",
+    "Pho Noi B - Thang Long 2 mo rong",
+    "Pho Noi B - Thang Long II mo rong Industrial Park",
+    "Pho Noi B - Thang Long II mo rong"
+   ],
+   "Khu công nghiệp Minh Quang": [
+    "Minh Quang Industrial Park",
+    "Minh Quang"
+   ],
+   "Khu công nghiệp Vĩnh Khúc (Agrimeco Tân Tạo)": [
+    "Vinh Khuc (Agrimeco Tan Tao) Industrial Park",
+    "Vinh Khuc (Agrimeco Tan Tao)",
+    "Vinh Khuc Industrial Park",
+    "Vinh Khuc"
+   ],
+   "Khu công nghiệp Linking Park": [
+    "Linking Park Industrial Park",
+    "Linking Park"
+   ],
+   "Khu công nghiệp Ngọc Long": [
+    "Ngoc Long Industrial Park",
+    "Ngoc Long"
+   ],
+   "Khu công nghiệp Yên Mỹ 1 - Viglacera": [
+    "Yen My 1 - Viglacera Industrial Park",
+    "Yen My 1 - Viglacera",
+    "Yen My I - Viglacera Industrial Park",
+    "Yen My I - Viglacera"
+   ],
+   "Khu công nghiệp Yên Mỹ 2 - Hòa Phát (Megastar)": [
+    "Yen My 2 - Hoa Phat (Megastar) Industrial Park",
+    "Yen My 2 - Hoa Phat (Megastar)",
+    "Yen My 2 - Hoa Phat Industrial Park",
+    "Yen My 2 - Hoa Phat",
+    "Yen My II - Hoa Phat Industrial Park",
+    "Yen My II - Hoa Phat"
+   ],
+   "Khu công nghiệp Kim Động": [
+    "Kim Dong Industrial Park",
+    "Kim Dong"
+   ],
+   "Khu công nghiệp Lý Thường Kiệt": [
+    "Ly Thuong Kiet Industrial Park",
+    "Ly Thuong Kiet"
+   ],
+   "Khu công nghiệp Thổ Hoàng": [
+    "Tho Hoang Industrial Park",
+    "Tho Hoang"
+   ],
+   "Khu công nghiệp Tân Dân": [
+    "Tan Dan Industrial Park",
+    "Tan Dan"
+   ],
+   "Khu công nghiệp Tân Phúc": [
+    "Tan Phuc Industrial Park",
+    "Tan Phuc"
+   ],
+   "Khu công nghiệp Bãi Sậy": [
+    "Bai Say Industrial Park",
+    "Bai Say"
+   ]
+  },
+  "Hải Phòng": {
+   "Khu công nghiệp Đồ Sơn": [
+    "Do Son Industrial Park",
+    "Do Son"
+   ],
+   "Khu công nghiệp Nomura - Hải Phòng": [
+    "Nomura - Hai Phong Industrial Park",
+    "Nomura - Hai Phong"
+   ],
+   "Khu công nghiệp An Hưng - Đại Bản": [
+    "An Hung - Dai Ban Industrial Park",
+    "An Hung - Dai Ban"
+   ],
+   "Khu công nghiệp Nam Cầu Kiền": [
+    "Nam Cau Kien Industrial Park",
+    "Nam Cau Kien"
+   ],
+   "Khu công nghiệp An Dương": [
+    "An Duong Industrial Park",
+    "An Duong"
+   ],
+   "Khu nhà xưởng Hải Thành": [
+    "Hai Thanh Factory Park",
+    "Hai Thanh"
+   ],
+   "Tổ hợp nhà máy Vinfast": [
+    "To hop nha may Vinfast"
+   ],
+   "Khu công nghiệp Tràng Duệ": [
+    "Trang Due Industrial Park",
+    "Trang Due"
+   ],
+   "Khu công nghiệp Nam Tràng Cát": [
+    "Nam Trang Cat Industrial Park",
+    "Nam Trang Cat"
+   ],
+   "Khu công nghiệp VSIP Hải Phòng": [
+    "VSIP Hai Phong Industrial Park",
+    "VSIP Hai Phong"
+   ],
+   "Khu nhà xưởng BW Industrial - VSIP Hải Phòng": [
+    "BW Industrial - VSIP Hai Phong Factory Park",
+    "BW Industrial - VSIP Hai Phong"
+   ],
+   "Khu công nghiệp Deep C Hải Phòng 4": [
+    "Deep C Hai Phong 4 Industrial Park",
+    "Deep C Hai Phong 4",
+    "Deep C Hai Phong IV Industrial Park",
+    "Deep C Hai Phong IV"
+   ],
+   "Khu công nghiệp Deep C Hải Phòng 1 (Đình Vũ)": [
+    "Deep C Hai Phong 1 (Dinh Vu) Industrial Park",
+    "Deep C Hai Phong 1 (Dinh Vu)",
+    "Deep C Hai Phong 1 Industrial Park",
+    "Deep C Hai Phong 1",
+    "Deep C Hai Phong I Industrial Park",
+    "Deep C Hai Phong I"
+   ],
+   "Khu công nghiệp MP Đình Vũ": [
+    "MP Dinh Vu Industrial Park",
+    "MP Dinh Vu"
+   ],
+   "Khu công nghiệp Nam Đình Vũ 1": [
+    "Nam Dinh Vu 1 Industrial Park",
+    "Nam Dinh Vu 1",
+    "Nam Dinh Vu I Industrial Park",
+    "Nam Dinh Vu I"
+   ],
+   "Khu công nghiệp Deep C Hải Phòng 3": [
+    "Deep C Hai Phong 3 Industrial Park",
+    "Deep C Hai Phong 3",
+    "Deep C Hai Phong III Industrial Park",
+    "Deep C Hai Phong III"
+   ],
+   "Khu công nghiệp Deep C Hải Phòng 2 (Nam Đình Vũ 2)": [
+    "Deep C Hai Phong 2 (Nam Dinh Vu 2) Industrial Park",
+    "Deep C Hai Phong 2 (Nam Dinh Vu 2)",
+    "Deep C Hai Phong 2 Industrial Park",
+    "Deep C Hai Phong 2",
+    "Deep C Hai Phong II Industrial Park",
+    "Deep C Hai Phong II"
+   ],
+   "Khu công nghiệp Vinh Quang": [
+    "Vinh Quang Industrial Park",
+    "Vinh Quang"
+   ],
+   "Khu công nghiệp Tiên Thanh": [
+    "Tien Thanh Industrial Park",
+    "Tien Thanh"
+   ],
+   "Khu công nghiệp Cầu Cựu": [
+    "Cau Cuu Industrial Park",
+    "Cau Cuu"
+   ],
+   "Khu công nghiệp Thủy Nguyên": [
+    "Thuy Nguyen Industrial Park",
+    "Thuy Nguyen"
+   ],
+   "Khu công nghiệp Nam Sách": [
+    "Nam Sach Industrial Park",
+    "Nam Sach"
+   ],
+   "Khu công nghiệp Đại An": [
+    "Dai An Industrial Park",
+    "Dai An"
+   ],
+   "Khu công nghiệp Đại An mở rộng": [
+    "Dai An mo rong Industrial Park",
+    "Dai An mo rong"
+   ],
+   "Khu công nghiệp Phúc Điền": [
+    "Phuc Dien Industrial Park",
+    "Phuc Dien"
+   ],
+   "Khu công nghiệp Phúc Điền mở rộng": [
+    "Phuc Dien mo rong Industrial Park",
+    "Phuc Dien mo rong"
+   ],
+   "Khu công nghiệp Bình Giang": [
+    "Binh Giang Industrial Park",
+    "Binh Giang"
+   ],
+   "Khu nhà xưởng Đông Hòa": [
+    "Dong Hoa Factory Park",
+    "Dong Hoa"
+   ],
+   "Khu công nghiệp Gia Lộc": [
+    "Gia Loc Industrial Park",
+    "Gia Loc"
+   ],
+   "Khu công nghiệp Hoàng Diệu": [
+    "Hoang Dieu Industrial Park",
+    "Hoang Dieu"
+   ],
+   "Khu công nghiệp An Phát 1 (Quốc Tuấn – An Bình)": [
+    "An Phat 1 (Quoc Tuan – An Binh) Industrial Park",
+    "An Phat 1 (Quoc Tuan – An Binh)",
+    "An Phat 1 Industrial Park",
+    "An Phat 1",
+    "An Phat I Industrial Park",
+    "An Phat I"
+   ],
+   "Khu công nghiệp Lương Điền – Ngọc Liên": [
+    "Luong Dien – Ngoc Lien Industrial Park",
+    "Luong Dien – Ngoc Lien"
+   ],
+   "Khu công nghiệp Hưng Đạo": [
+    "Hung Dao Industrial Park",
+    "Hung Dao"
+   ],
+   "Khu công nghiệp An Phát (Việt Hòa - Kenmark)": [
+    "An Phat (Viet Hoa - Kenmark) Industrial Park",
+    "An Phat (Viet Hoa - Kenmark)",
+    "An Phat Industrial Park",
+    "An Phat"
+   ],
+   "Khu công nghiệp Lai Vu": [
+    "Lai Vu Industrial Park",
+    "Lai Vu"
+   ],
+   "Khu công nghiệp Tân Trường": [
+    "Tan Truong Industrial Park",
+    "Tan Truong"
+   ],
+   "Khu công nghiệp Tân Trường mở rộng": [
+    "Tan Truong mo rong Industrial Park",
+    "Tan Truong mo rong"
+   ],
+   "Khu công nghiệp Phú Thái (Nam Tài)": [
+    "Phu Thai (Nam Tai) Industrial Park",
+    "Phu Thai (Nam Tai)",
+    "Phu Thai Industrial Park",
+    "Phu Thai"
+   ],
+   "Khu công nghiệp Cộng Hòa": [
+    "Cong Hoa Industrial Park",
+    "Cong Hoa"
+   ],
+   "Khu công nghiệp Lai Cách": [
+    "Lai Cach Industrial Park",
+    "Lai Cach"
+   ],
+   "Khu công nghiệp Kim Thành": [
+    "Kim Thanh Industrial Park",
+    "Kim Thanh"
+   ],
+   "Khu công nghiệp VSIP Hải Dương (Lương Điền - Cẩm Điền)": [
+    "VSIP Hai Duong (Luong Dien - Cam Dien) Industrial Park",
+    "VSIP Hai Duong (Luong Dien - Cam Dien)",
+    "VSIP Hai Duong Industrial Park",
+    "VSIP Hai Duong"
+   ],
+   "Khu nhà xưởng BW Industrial - VSIP Hải Dương": [
+    "BW Industrial - VSIP Hai Duong Factory Park",
+    "BW Industrial - VSIP Hai Duong"
+   ],
+   "Khu công nghiệp Thanh Hà": [
+    "Thanh Ha Industrial Park",
+    "Thanh Ha"
+   ]
+  },
+  "Ninh Bình": {
+   "Khu công nghiệp Đồng Văn 1": [
+    "Dong Van 1 Industrial Park",
+    "Dong Van 1",
+    "Dong Van I Industrial Park",
+    "Dong Van I"
+   ],
+   "Khu công nghiệp Châu Sơn": [
+    "Chau Son Industrial Park",
+    "Chau Son"
+   ],
+   "Khu công nghiệp Đồng Văn 2": [
+    "Dong Van 2 Industrial Park",
+    "Dong Van 2",
+    "Dong Van II Industrial Park",
+    "Dong Van II"
+   ],
+   "Khu công nghiệp Hòa Mạc": [
+    "Hoa Mac Industrial Park",
+    "Hoa Mac"
+   ],
+   "Khu nhà xưởng Advanced Material Việt Nam (AMV)": [
+    "Advanced Material Viet Nam (AMV) Factory Park",
+    "Advanced Material Viet Nam (AMV)",
+    "Advanced Material Viet Nam Factory Park",
+    "Advanced Material Viet Nam"
+   ],
+   "Khu công nghiệp Thanh Liêm (Liêm Phong)": [
+    "Thanh Liem (Liem Phong) Industrial Park",
+    "Thanh Liem (Liem Phong)",
+    "Thanh Liem Industrial Park",
+    "Thanh Liem"
+   ],
+   "Khu công nghiệp hỗ trợ Đồng Văn 3 (Nhật Bản)": [
+    "ho tro Dong Van 3 (Nhat Ban) Industrial Park",
+    "ho tro Dong Van 3 (Nhat Ban)",
+    "ho tro Dong Van 3 Industrial Park",
+    "ho tro Dong Van 3",
+    "ho tro Dong Van III Industrial Park",
+    "ho tro Dong Van III"
+   ],
+   "Khu công nghiệp Đồng Văn 4 (Kim Bảng)": [
+    "Dong Van 4 (Kim Bang) Industrial Park",
+    "Dong Van 4 (Kim Bang)",
+    "Dong Van 4 Industrial Park",
+    "Dong Van 4",
+    "Dong Van IV Industrial Park",
+    "Dong Van IV"
+   ],
+   "Khu nhà xưởng IDE International 2": [
+    "IDE International 2 Factory Park",
+    "IDE International 2",
+    "IDE International II Factory Park",
+    "IDE International II"
+   ],
+   "Khu công nghiệp Thái Hà (Liêm Cần - Thanh Bình)": [
+    "Thai Ha (Liem Can - Thanh Binh) Industrial Park",
+    "Thai Ha (Liem Can - Thanh Binh)",
+    "Thai Ha Industrial Park",
+    "Thai Ha"
+   ],
+   "Khu công nghiệp Hòa Xá": [
+    "Hoa Xa Industrial Park",
+    "Hoa Xa"
+   ],
+   "Khu công nghiệp Mỹ Trung": [
+    "My Trung Industrial Park",
+    "My Trung"
+   ],
+   "Khu công nghiệp Bảo Minh": [
+    "Bao Minh Industrial Park",
+    "Bao Minh"
+   ],
+   "Khu công nghiệp Mỹ Thuận": [
+    "My Thuan Industrial Park",
+    "My Thuan"
+   ],
+   "Khu công nghiệp Rạng Đông (Aurora)": [
+    "Rang Dong (Aurora) Industrial Park",
+    "Rang Dong (Aurora)",
+    "Rang Dong Industrial Park",
+    "Rang Dong"
+   ],
+   "Khu công nghiệp Ý Yên 2": [
+    "Y Yen 2 Industrial Park",
+    "Y Yen 2",
+    "Y Yen II Industrial Park",
+    "Y Yen II"
+   ],
+   "Khu công nghiệp Thành An": [
+    "Thanh An Industrial Park",
+    "Thanh An"
+   ],
+   "Khu công nghiệp Thịnh Long": [
+    "Thinh Long Industrial Park",
+    "Thinh Long"
+   ],
+   "Khu công nghiệp Hồng Tiến": [
+    "Hong Tien Industrial Park",
+    "Hong Tien"
+   ],
+   "Khu công nghiệp Trung Thành": [
+    "Trung Thanh Industrial Park",
+    "Trung Thanh"
+   ],
+   "Khu công nghiệp Xuân Kiên": [
+    "Xuan Kien Industrial Park",
+    "Xuan Kien"
+   ],
+   "Khu công nghiệp Việt Hải": [
+    "Viet Hai Industrial Park",
+    "Viet Hai"
+   ],
+   "Khu công nghiệp Khánh Phú": [
+    "Khanh Phu Industrial Park",
+    "Khanh Phu"
+   ],
+   "Khu công nghiệp Gián Khẩu": [
+    "Gian Khau Industrial Park",
+    "Gian Khau"
+   ],
+   "Khu công nghiệp Tam Điệp 1": [
+    "Tam Diep 1 Industrial Park",
+    "Tam Diep 1",
+    "Tam Diep I Industrial Park",
+    "Tam Diep I"
+   ],
+   "Khu công nghiệp Tam Điệp 2": [
+    "Tam Diep 2 Industrial Park",
+    "Tam Diep 2",
+    "Tam Diep II Industrial Park",
+    "Tam Diep II"
+   ],
+   "Khu công nghiệp Phúc Sơn": [
+    "Phuc Son Industrial Park",
+    "Phuc Son"
+   ],
+   "Khu công nghiệp Khánh Cư": [
+    "Khanh Cu Industrial Park",
+    "Khanh Cu"
+   ],
+   "Khu công nghiệp Kim Sơn": [
+    "Kim Son Industrial Park",
+    "Kim Son"
+   ],
+   "Khu công nghiệp Xích Thổ": [
+    "Xich Tho Industrial Park",
+    "Xich Tho"
+   ],
+   "Khu công nghiệp Sơn Hà": [
+    "Son Ha Industrial Park",
+    "Son Ha"
+   ]
+  },
+  "Quảng Trị": {
+   "Khu công nghiệp Tây Bắc Đồng Hới": [
+    "Tay Bac Dong Hoi Industrial Park",
+    "Tay Bac Dong Hoi"
+   ],
+   "Khu công nghiệp Bắc Đồng Hới": [
+    "Bac Dong Hoi Industrial Park",
+    "Bac Dong Hoi"
+   ],
+   "Khu công nghiệp Bang": [
+    "Bang Industrial Park",
+    "Bang"
+   ],
+   "Khu công nghiệp Cảng biển Hòn La": [
+    "Cang bien Hon La Industrial Park",
+    "Cang bien Hon La"
+   ],
+   "Khu công nghiệp Hòn La 2": [
+    "Hon La 2 Industrial Park",
+    "Hon La 2",
+    "Hon La II Industrial Park",
+    "Hon La II"
+   ],
+   "Khu công nghiệp Phía Tây Hòn La": [
+    "Phia Tay Hon La Industrial Park",
+    "Phia Tay Hon La"
+   ],
+   "Khu công nghiệp Cam Liên": [
+    "Cam Lien Industrial Park",
+    "Cam Lien"
+   ],
+   "Khu công nghiệp Tây Bắc Quán Hàu - Khu A": [
+    "Tay Bac Quan Hau - Khu A Industrial Park",
+    "Tay Bac Quan Hau - Khu A"
+   ],
+   "Khu công nghiệp Tây Bắc Quán Hàu - Khu B": [
+    "Tay Bac Quan Hau - Khu B Industrial Park",
+    "Tay Bac Quan Hau - Khu B"
+   ],
+   "Khu công nghiệp Tây Bắc Quán Hàu - Khu C": [
+    "Tay Bac Quan Hau - Khu C Industrial Park",
+    "Tay Bac Quan Hau - Khu C"
+   ],
+   "Khu công nghiệp Nam Đông Hà": [
+    "Nam Dong Ha Industrial Park",
+    "Nam Dong Ha"
+   ],
+   "Khu công nghiệp Quán Ngang 1 và 2": [
+    "Quan Ngang 1 va 2 Industrial Park",
+    "Quan Ngang 1 va 2",
+    "Quan Ngang I va II Industrial Park",
+    "Quan Ngang I va II"
+   ],
+   "Khu công nghiệp Quán Ngang 3": [
+    "Quan Ngang 3 Industrial Park",
+    "Quan Ngang 3",
+    "Quan Ngang III Industrial Park",
+    "Quan Ngang III"
+   ],
+   "Khu công nghiệp Tây Bắc Hồ Xá A": [
+    "Tay Bac Ho Xa A Industrial Park",
+    "Tay Bac Ho Xa A"
+   ],
+   "Khu công nghiệp Tây Bắc Hồ Xá B": [
+    "Tay Bac Ho Xa B Industrial Park",
+    "Tay Bac Ho Xa B"
+   ]
+  },
+  "Đà Nẵng": {
+   "Khu công nghiệp Hòa Cầm": [
+    "Hoa Cam Industrial Park",
+    "Hoa Cam"
+   ],
+   "Khu công nghiệp Liên Chiểu": [
+    "Lien Chieu Industrial Park",
+    "Lien Chieu"
+   ],
+   "Khu công nghiệp Đà Nẵng (An Đồn)": [
+    "Da Nang (An Don) Industrial Park",
+    "Da Nang (An Don)"
+   ],
+   "Khu công nghiệp Hòa Khánh": [
+    "Hoa Khanh Industrial Park",
+    "Hoa Khanh"
+   ],
+   "Khu công nghiệp Hòa Khánh mở rộng": [
+    "Hoa Khanh mo rong Industrial Park",
+    "Hoa Khanh mo rong"
+   ],
+   "Khu công nghiệp Dịch vụ thủy sản Đà Nẵng": [
+    "Dich vu thuy san Da Nang Industrial Park",
+    "Dich vu thuy san Da Nang"
+   ],
+   "Khu công nghệ cao Đà Nẵng": [
+    "Da Nang Hi-Tech Park"
+   ],
+   "Khu công nghiệp Hòa Cầm mở rộng": [
+    "Hoa Cam mo rong Industrial Park",
+    "Hoa Cam mo rong"
+   ],
+   "Khu công nghiệp Hòa Nhơn": [
+    "Hoa Nhon Industrial Park",
+    "Hoa Nhon"
+   ],
+   "Khu công nghiệp Hòa Ninh": [
+    "Hoa Ninh Industrial Park",
+    "Hoa Ninh"
+   ],
+   "Khu công nghiệp Hòa Sơn": [
+    "Hoa Son Industrial Park",
+    "Hoa Son"
+   ],
+   "Khu công nghiệp Điện Nam - Điện Ngọc": [
+    "Dien Nam - Dien Ngoc Industrial Park",
+    "Dien Nam - Dien Ngoc"
+   ],
+   "Khu công nghiệp Đông Quế Sơn": [
+    "Dong Que Son Industrial Park",
+    "Dong Que Son"
+   ],
+   "Khu công nghiệp Tam Thăng": [
+    "Tam Thang Industrial Park",
+    "Tam Thang"
+   ],
+   "Khu công nghiệp Tam Thăng 2": [
+    "Tam Thang 2 Industrial Park",
+    "Tam Thang 2",
+    "Tam Thang II Industrial Park",
+    "Tam Thang II"
+   ],
+   "Khu công nghiệp Bắc Chu Lai": [
+    "Bac Chu Lai Industrial Park",
+    "Bac Chu Lai"
+   ],
+   "Khu công nghiệp Tam Anh – Hàn Quốc": [
+    "Tam Anh – Han Quoc Industrial Park",
+    "Tam Anh – Han Quoc"
+   ],
+   "Khu công nghiệp, nông lâm nghiệp Tam Anh Nam": [
+    "Tam Anh Nam Industrial and Agro-Forestry Park",
+    "Tam Anh Nam"
+   ],
+   "Khu công nghiệp Tam Hiệp": [
+    "Tam Hiep Industrial Park",
+    "Tam Hiep"
+   ],
+   "Khu công nghiệp Cơ khí ô tô Chu Lai Trường Hải": [
+    "Co khi o to Chu Lai Truong Hai Industrial Park",
+    "Co khi o to Chu Lai Truong Hai"
+   ],
+   "Khu công nghiệp Phú Xuân": [
+    "Phu Xuan Industrial Park",
+    "Phu Xuan"
+   ],
+   "Khu công nghiệp Thuận Yên": [
+    "Thuan Yen Industrial Park",
+    "Thuan Yen"
+   ]
+  },
+  "Quảng Ngãi": {
+   "Khu công nghiệp Hòa Bình 1": [
+    "Hoa Binh 1 Industrial Park",
+    "Hoa Binh 1",
+    "Hoa Binh I Industrial Park",
+    "Hoa Binh I"
+   ],
+   "Khu công nghiệp Hòa Bình 2": [
+    "Hoa Binh 2 Industrial Park",
+    "Hoa Binh 2",
+    "Hoa Binh II Industrial Park",
+    "Hoa Binh II"
+   ],
+   "Khu công nghiệp Sao Mai": [
+    "Sao Mai Industrial Park",
+    "Sao Mai"
+   ],
+   "Khu công nghiệp Đắk Tô": [
+    "Dak To Industrial Park",
+    "Dak To"
+   ],
+   "Khu công nghiệp Bờ Y": [
+    "Bo Y Industrial Park",
+    "Bo Y"
+   ],
+   "Khu công nghiệp Quảng Phú": [
+    "Quang Phu Industrial Park",
+    "Quang Phu"
+   ],
+   "Khu công nghiệp Tịnh Phong": [
+    "Tinh Phong Industrial Park",
+    "Tinh Phong"
+   ],
+   "Khu công nghiệp VSIP Quảng Ngãi": [
+    "VSIP Quang Ngai Industrial Park",
+    "VSIP Quang Ngai"
+   ],
+   "Khu công nghiệp Phổ Phong": [
+    "Pho Phong Industrial Park",
+    "Pho Phong"
+   ],
+   "Khu công nghiệp Dung Quất phía Đông": [
+    "Dung Quat phia Dong Industrial Park",
+    "Dung Quat phia Dong",
+    "Dung Quat Industrial Park",
+    "Dung Quat"
+   ],
+   "Khu công nghiệp Dung Quất phía Tây": [
+    "Dung Quat phia Tay Industrial Park",
+    "Dung Quat phia Tay",
+    "Dung Quat Industrial Park",
+    "Dung Quat"
+   ],
+   "Khu đô thị công nghiệp Dung Quất": [
+    "Khu do thi cong nghiep Dung Quat"
+   ],
+   "Khu công nghiệp Sài Gòn - Dung Quất": [
+    "Sai Gon - Dung Quat Industrial Park",
+    "Sai Gon - Dung Quat"
+   ],
+   "Khu công nghiệp Bình Hòa - Bình Phước": [
+    "Binh Hoa - Binh Phuoc Industrial Park",
+    "Binh Hoa - Binh Phuoc"
+   ],
+   "Khu công nghiệp Dung Quất 2": [
+    "Dung Quat 2 Industrial Park",
+    "Dung Quat 2",
+    "Dung Quat II Industrial Park",
+    "Dung Quat II"
+   ]
+  },
+  "Gia Lai": {
+   "Khu công nghiệp Phú Tài": [
+    "Phu Tai Industrial Park",
+    "Phu Tai"
+   ],
+   "Khu công nghiệp Long Mỹ 1": [
+    "Long My 1 Industrial Park",
+    "Long My 1",
+    "Long My I Industrial Park",
+    "Long My I"
+   ],
+   "Khu công nghiệp Nhơn Hòa": [
+    "Nhon Hoa Industrial Park",
+    "Nhon Hoa"
+   ],
+   "Khu công nghiệp Hòa Hội": [
+    "Hoa Hoi Industrial Park",
+    "Hoa Hoi"
+   ],
+   "Khu công nghiệp Cát Trinh": [
+    "Cat Trinh Industrial Park",
+    "Cat Trinh"
+   ],
+   "Khu công nghiệp Bình Nghi - Nhơn Tân": [
+    "Binh Nghi - Nhon Tan Industrial Park",
+    "Binh Nghi - Nhon Tan"
+   ],
+   "Khu công nghiệp Đô thị và dịch vụ Becamex - Bình Định": [
+    "Do thi va dich vu Becamex - Binh Dinh Industrial Park",
+    "Do thi va dich vu Becamex - Binh Dinh"
+   ],
+   "Khu công nghiệp Nhơn Hội A": [
+    "Nhon Hoi A Industrial Park",
+    "Nhon Hoi A"
+   ],
+   "Khu công nghiệp Nhơn Hội B": [
+    "Nhon Hoi B Industrial Park",
+    "Nhon Hoi B"
+   ],
+   "Khu công nghiệp Nhơn Hội C": [
+    "Nhon Hoi C Industrial Park",
+    "Nhon Hoi C"
+   ],
+   "Khu công nghiệp Trà Đa": [
+    "Tra Da Industrial Park",
+    "Tra Da"
+   ],
+   "Khu công nghiệp Lệ Thanh": [
+    "Le Thanh Industrial Park",
+    "Le Thanh"
+   ],
+   "Khu công nghiệp Nam Pleiku": [
+    "Nam Pleiku Industrial Park",
+    "Nam Pleiku"
+   ]
+  },
+  "Khánh Hòa": {
+   "Khu công nghiệp Phước Nam": [
+    "Phuoc Nam Industrial Park",
+    "Phuoc Nam"
+   ],
+   "Khu công nghiệp Du Long": [
+    "Du Long Industrial Park",
+    "Du Long"
+   ],
+   "Khu công nghiệp Thành Hải": [
+    "Thanh Hai Industrial Park",
+    "Thanh Hai"
+   ],
+   "Khu công nghiệp Cà Ná": [
+    "Ca Na Industrial Park",
+    "Ca Na"
+   ],
+   "Khu công nghiệp Suối Dầu": [
+    "Suoi Dau Industrial Park",
+    "Suoi Dau"
+   ],
+   "Khu công nghiệp Ninh Thủy": [
+    "Ninh Thuy Industrial Park",
+    "Ninh Thuy"
+   ],
+   "Khu công nghiệp Vạn Thắng": [
+    "Van Thang Industrial Park",
+    "Van Thang"
+   ],
+   "Khu công nghiệp Nam Cam Ranh": [
+    "Nam Cam Ranh Industrial Park",
+    "Nam Cam Ranh"
+   ]
+  },
+  "Lâm Đồng": {
+   "Khu công nghiệp Tâm Thắng": [
+    "Tam Thang Industrial Park",
+    "Tam Thang"
+   ],
+   "Khu công nghiệp Nhân Cơ 1": [
+    "Nhan Co 1 Industrial Park",
+    "Nhan Co 1",
+    "Nhan Co I Industrial Park",
+    "Nhan Co I"
+   ],
+   "Khu công nghiệp Nhân Cơ 2": [
+    "Nhan Co 2 Industrial Park",
+    "Nhan Co 2",
+    "Nhan Co II Industrial Park",
+    "Nhan Co II"
+   ],
+   "Khu công nghiệp Phan Thiết 1": [
+    "Phan Thiet 1 Industrial Park",
+    "Phan Thiet 1",
+    "Phan Thiet I Industrial Park",
+    "Phan Thiet I"
+   ],
+   "Khu công nghiệp Phan Thiết 2": [
+    "Phan Thiet 2 Industrial Park",
+    "Phan Thiet 2",
+    "Phan Thiet II Industrial Park",
+    "Phan Thiet II"
+   ],
+   "Khu công nghiệp Hàm Kiệm 1": [
+    "Ham Kiem 1 Industrial Park",
+    "Ham Kiem 1",
+    "Ham Kiem I Industrial Park",
+    "Ham Kiem I"
+   ],
+   "Khu công nghiệp Hàm Kiệm 2 (Bita's)": [
+    "Ham Kiem 2 (Bita's) Industrial Park",
+    "Ham Kiem 2 (Bita's)",
+    "Ham Kiem 2 Industrial Park",
+    "Ham Kiem 2",
+    "Ham Kiem II Industrial Park",
+    "Ham Kiem II"
+   ],
+   "Khu công nghiệp Sơn Mỹ 1": [
+    "Son My 1 Industrial Park",
+    "Son My 1",
+    "Son My I Industrial Park",
+    "Son My I"
+   ],
+   "Khu công nghiệp Sơn Mỹ 2": [
+    "Son My 2 Industrial Park",
+    "Son My 2",
+    "Son My II Industrial Park",
+    "Son My II"
+   ],
+   "Khu công nghiệp Tân Đức": [
+    "Tan Duc Industrial Park",
+    "Tan Duc"
+   ],
+   "Khu công nghiệp Sông Bình": [
+    "Song Binh Industrial Park",
+    "Song Binh"
+   ],
+   "Khu công nghiệp Tuy Phong": [
+    "Tuy Phong Industrial Park",
+    "Tuy Phong"
+   ],
+   "Khu công nghiệp Lộc Sơn": [
+    "Loc Son Industrial Park",
+    "Loc Son"
+   ],
+   "Khu công nghiệp Phú Hội": [
+    "Phu Hoi Industrial Park",
+    "Phu Hoi"
+   ],
+   "Khu công nghiệp Tân Phú": [
+    "Tan Phu Industrial Park",
+    "Tan Phu"
+   ]
+  },
+  "Đắk Lắk": {
+   "Khu công nghiệp An Phú": [
+    "An Phu Industrial Park",
+    "An Phu"
+   ],
+   "Khu công nghiệp Đông Bắc Sông Cầu 1": [
+    "Dong Bac Song Cau 1 Industrial Park",
+    "Dong Bac Song Cau 1",
+    "Dong Bac Song Cau I Industrial Park",
+    "Dong Bac Song Cau I"
+   ],
+   "Khu công nghiệp Đông Bắc Sông Cầu 2": [
+    "Dong Bac Song Cau 2 Industrial Park",
+    "Dong Bac Song Cau 2",
+    "Dong Bac Song Cau II Industrial Park",
+    "Dong Bac Song Cau II"
+   ],
+   "Khu công nghiệp Hòa Hiệp 1": [
+    "Hoa Hiep 1 Industrial Park",
+    "Hoa Hiep 1",
+    "Hoa Hiep I Industrial Park",
+    "Hoa Hiep I"
+   ],
+   "Khu công nghiệp Hòa Hiệp 2": [
+    "Hoa Hiep 2 Industrial Park",
+    "Hoa Hiep 2",
+    "Hoa Hiep II Industrial Park",
+    "Hoa Hiep II"
+   ],
+   "Khu công nghiệp hóa dầu Hòa Tâm": [
+    "hoa dau Hoa Tam Industrial Park",
+    "hoa dau Hoa Tam"
+   ],
+   "Khu công nghiệp đa ngành Nam Phú Yên": [
+    "da nganh Nam Phu Yen Industrial Park",
+    "da nganh Nam Phu Yen"
+   ],
+   "Khu công nghiệp lọc dầu Nam Phú Yên": [
+    "loc dau Nam Phu Yen Industrial Park",
+    "loc dau Nam Phu Yen"
+   ],
+   "Khu công nghệ cao Nam Phú Yên": [
+    "Nam Phu Yen Hi-Tech Park",
+    "Nam Phu Yen"
+   ],
+   "Khu công nghiệp Hòa Phú": [
+    "Hoa Phu Industrial Park",
+    "Hoa Phu"
+   ],
+   "Khu công nghiệp Phú Xuân": [
+    "Phu Xuan Industrial Park",
+    "Phu Xuan"
+   ]
+  },
+  "Thành phố Hồ Chí Minh": {
+   "Khu công nghiệp Lê Minh Xuân 1": [
+    "Le Minh Xuan 1 Industrial Park",
+    "Le Minh Xuan 1",
+    "Le Minh Xuan I Industrial Park",
+    "Le Minh Xuan I"
+   ],
+   "Khu nhà xưởng Kizuna - Lê Minh Xuân (Eco Factory)": [
+    "Kizuna - Le Minh Xuan (Eco Factory) Factory Park",
+    "Kizuna - Le Minh Xuan (Eco Factory)",
+    "Kizuna - Le Minh Xuan Factory Park",
+    "Kizuna - Le Minh Xuan"
+   ],
+   "Khu công nghiệp Lê Minh Xuân 1 mở rộng": [
+    "Le Minh Xuan 1 mo rong Industrial Park",
+    "Le Minh Xuan 1 mo rong",
+    "Le Minh Xuan I mo rong Industrial Park",
+    "Le Minh Xuan I mo rong"
+   ],
+   "Khu công nghiệp Lê Minh Xuân 2": [
+    "Le Minh Xuan 2 Industrial Park",
+    "Le Minh Xuan 2",
+    "Le Minh Xuan II Industrial Park",
+    "Le Minh Xuan II"
+   ],
+   "Khu công nghiệp Cát Lái 2": [
+    "Cat Lai 2 Industrial Park",
+    "Cat Lai 2",
+    "Cat Lai II Industrial Park",
+    "Cat Lai II"
+   ],
+   "Khu công nghiệp Bình Chiểu": [
+    "Binh Chieu Industrial Park",
+    "Binh Chieu"
+   ],
+   "Khu công nghiệp Vĩnh Lộc 1": [
+    "Vinh Loc 1 Industrial Park",
+    "Vinh Loc 1",
+    "Vinh Loc I Industrial Park",
+    "Vinh Loc I"
+   ],
+   "Khu công nghiệp Vĩnh Lộc 3": [
+    "Vinh Loc 3 Industrial Park",
+    "Vinh Loc 3",
+    "Vinh Loc III Industrial Park",
+    "Vinh Loc III"
+   ],
+   "Khu công nghiệp Tân Thới Hiệp": [
+    "Tan Thoi Hiep Industrial Park",
+    "Tan Thoi Hiep"
+   ],
+   "Khu Công viên phần mềm Quang Trung": [
+    "Khu Cong vien phan mem Quang Trung"
+   ],
+   "Khu công nghiệp Tây Bắc Củ Chi": [
+    "Tay Bac Cu Chi Industrial Park",
+    "Tay Bac Cu Chi"
+   ],
+   "Khu chế xuất Tân Thuận": [
+    "Tan Thuan Export Processing Zone",
+    "Tan Thuan"
+   ],
+   "Khu công nghiệp Hiệp Phước GĐ1": [
+    "Hiep Phuoc GD1 Industrial Park",
+    "Hiep Phuoc GD1"
+   ],
+   "Khu công nghiệp Hiệp Phước GĐ3": [
+    "Hiep Phuoc GD3 Industrial Park",
+    "Hiep Phuoc GD3"
+   ],
+   "Khu công nghiệp Hiệp Phước GĐ2": [
+    "Hiep Phuoc GD2 Industrial Park",
+    "Hiep Phuoc GD2"
+   ],
+   "Khu nhà xưởng Vie-Pan": [
+    "Vie-Pan Factory Park",
+    "Vie-Pan"
+   ],
+   "Khu công nghiệp Tân Phú Trung": [
+    "Tan Phu Trung Industrial Park",
+    "Tan Phu Trung"
+   ],
+   "Khu chế xuất Linh Trung 1": [
+    "Linh Trung 1 Export Processing Zone",
+    "Linh Trung 1",
+    "Linh Trung I Export Processing Zone",
+    "Linh Trung I"
+   ],
+   "Khu chế xuất Linh Trung 2": [
+    "Linh Trung 2 Export Processing Zone",
+    "Linh Trung 2",
+    "Linh Trung II Export Processing Zone",
+    "Linh Trung II"
+   ],
+   "Khu công nghiệp Tân Bình 1": [
+    "Tan Binh 1 Industrial Park",
+    "Tan Binh 1",
+    "Tan Binh I Industrial Park",
+    "Tan Binh I"
+   ],
+   "Khu công nghiệp Tân Bình 2": [
+    "Tan Binh 2 Industrial Park",
+    "Tan Binh 2",
+    "Tan Binh II Industrial Park",
+    "Tan Binh II"
+   ],
+   "Khu công nghiệp Tân Tạo": [
+    "Tan Tao Industrial Park",
+    "Tan Tao"
+   ],
+   "Khu công nghiệp Tân Tạo mở rộng": [
+    "Tan Tao mo rong Industrial Park",
+    "Tan Tao mo rong"
+   ],
+   "Khu công nghiệp Phong Phú": [
+    "Phong Phu Industrial Park",
+    "Phong Phu"
+   ],
+   "Khu công nghiệp Đông Nam": [
+    "Dong Nam Industrial Park",
+    "Dong Nam"
+   ],
+   "Khu công nghiệp An Hạ": [
+    "An Ha Industrial Park",
+    "An Ha"
+   ],
+   "Khu công nghiệp Lê Minh Xuân 3 phía Đông": [
+    "Le Minh Xuan 3 phia Dong Industrial Park",
+    "Le Minh Xuan 3 phia Dong",
+    "Le Minh Xuan III phia Dong Industrial Park",
+    "Le Minh Xuan III phia Dong",
+    "Le Minh Xuan 3 Industrial Park",
+    "Le Minh Xuan 3"
+   ],
+   "Khu công nghiệp Lê Minh Xuân 3 phía Tây": [
+    "Le Minh Xuan 3 phia Tay Industrial Park",
+    "Le Minh Xuan 3 phia Tay",
+    "Le Minh Xuan III phia Tay Industrial Park",
+    "Le Minh Xuan III phia Tay",
+    "Le Minh Xuan 3 Industrial Park",
+    "Le Minh Xuan 3"
+   ],
+   "Khu công nghiệp Tây Bắc Củ Chi mở rộng": [
+    "Tay Bac Cu Chi mo rong Industrial Park",
+    "Tay Bac Cu Chi mo rong"
+   ],
+   "Khu công nghiệp Vĩnh Lộc 1 mở rộng": [
+    "Vinh Loc 1 mo rong Industrial Park",
+    "Vinh Loc 1 mo rong",
+    "Vinh Loc I mo rong Industrial Park",
+    "Vinh Loc I mo rong"
+   ],
+   "Khu công nghiệp Phạm Văn Hai": [
+    "Pham Van Hai Industrial Park",
+    "Pham Van Hai"
+   ],
+   "Khu công nghiệp Cơ khí ô tô TP HCM (Hòa Phú)": [
+    "Co khi o to TP HCM (Hoa Phu) Industrial Park",
+    "Co khi o to TP HCM (Hoa Phu)",
+    "Co khi o to TP HCM Industrial Park",
+    "Co khi o to TP HCM"
+   ],
+   "Khu công nghệ cao Quận 9 - Thành phố Hồ Chí Minh GĐ1": [
+    "Quan 9 - Thanh pho Ho Chi Minh GD1 Hi-Tech Park",
+    "Quan 9 - Thanh pho Ho Chi Minh GD1",
+    "Quan IX - Thanh pho Ho Chi Minh GD1 Hi-Tech Park",
+    "Quan IX - Thanh pho Ho Chi Minh GD1"
+   ],
+   "Khu công nghệ cao Quận 9 - Thành phố Hồ Chí Minh GĐ2": [
+    "Quan 9 - Thanh pho Ho Chi Minh GD2 Hi-Tech Park",
+    "Quan 9 - Thanh pho Ho Chi Minh GD2",
+    "Quan IX - Thanh pho Ho Chi Minh GD2 Hi-Tech Park",
+    "Quan IX - Thanh pho Ho Chi Minh GD2"
+   ],
+   "Khu công viên khoa học và công nghệ Quận 9 - Thành phố Hồ Chí Minh": [
+    "Khu cong vien khoa hoc va cong nghe Quan 9 - Thanh pho Ho Chi Minh",
+    "Khu cong vien khoa hoc va cong nghe Quan IX - Thanh pho Ho Chi Minh"
+   ],
+   "Khu công nghiệp Đông Xuyên": [
+    "Dong Xuyen Industrial Park",
+    "Dong Xuyen"
+   ],
+   "Khu công nghiệp Phú Mỹ 1": [
+    "Phu My 1 Industrial Park",
+    "Phu My 1",
+    "Phu My I Industrial Park",
+    "Phu My I"
+   ],
+   "Khu công nghiệp Mỹ Xuân A": [
+    "My Xuan A Industrial Park",
+    "My Xuan A"
+   ],
+   "Khu công nghiệp Mỹ Xuân A2 (Formosa)": [
+    "My Xuan A2 (Formosa) Industrial Park",
+    "My Xuan A2 (Formosa)",
+    "My Xuan A2 Industrial Park",
+    "My Xuan A2"
+   ],
+   "Khu công nghiệp Mỹ Xuân A2 mở rộng (Formosa)": [
+    "My Xuan A2 mo rong (Formosa) Industrial Park",
+    "My Xuan A2 mo rong (Formosa)",
+    "My Xuan A2 mo rong Industrial Park",
+    "My Xuan A2 mo rong"
+   ],
+   "Khu công nghiệp Mỹ Xuân B1 Conac": [
+    "My Xuan B1 Conac Industrial Park",
+    "My Xuan B1 Conac"
+   ],
+   "Khu công nghiệp Cái Mép": [
+    "Cai Mep Industrial Park",
+    "Cai Mep"
+   ],
+   "Khu công nghiệp Cái Mép Hạ": [
+    "Cai Mep Ha Industrial Park",
+    "Cai Mep Ha"
+   ],
+   "Khu công nghiệp Phú Mỹ 2": [
+    "Phu My 2 Industrial Park",
+    "Phu My 2",
+    "Phu My II Industrial Park",
+    "Phu My II"
+   ],
+   "Khu công nghiệp Phú Mỹ 2 mở rộng": [
+    "Phu My 2 mo rong Industrial Park",
+    "Phu My 2 mo rong",
+    "Phu My II mo rong Industrial Park",
+    "Phu My II mo rong"
+   ],
+   "Khu công nghiệp hỗ trợ Mỹ Xuân B1 Tiến Hùng": [
+    "ho tro My Xuan B1 Tien Hung Industrial Park",
+    "ho tro My Xuan B1 Tien Hung"
+   ],
+   "Khu công nghiệp hỗ trợ Mỹ Xuân B1 Đại Dương": [
+    "ho tro My Xuan B1 Dai Duong Industrial Park",
+    "ho tro My Xuan B1 Dai Duong"
+   ],
+   "Khu công nghiệp hỗ trợ Phú Mỹ 3": [
+    "ho tro Phu My 3 Industrial Park",
+    "ho tro Phu My 3",
+    "ho tro Phu My III Industrial Park",
+    "ho tro Phu My III"
+   ],
+   "Khu công nghiệp dầu khí Long Sơn": [
+    "dau khi Long Son Industrial Park",
+    "dau khi Long Son"
+   ],
+   "Khu công nghiệp Đô thị và Sân Golf Châu Đức": [
+    "Do thi va San Golf Chau Duc Industrial Park",
+    "Do thi va San Golf Chau Duc"
+   ],
+   "Khu công nghiệp Đất Đỏ 1": [
+    "Dat Do 1 Industrial Park",
+    "Dat Do 1",
+    "Dat Do I Industrial Park",
+    "Dat Do I"
+   ],
+   "Khu công nghiệp Đất Đỏ 2": [
+    "Dat Do 2 Industrial Park",
+    "Dat Do 2",
+    "Dat Do II Industrial Park",
+    "Dat Do II"
+   ],
+   "Khu công nghiệp Long Hương": [
+    "Long Huong Industrial Park",
+    "Long Huong"
+   ],
+   "Khu công nghiệp hỗ trợ Đá Bạc 1": [
+    "ho tro Da Bac 1 Industrial Park",
+    "ho tro Da Bac 1",
+    "ho tro Da Bac I Industrial Park",
+    "ho tro Da Bac I"
+   ],
+   "Khu công nghiệp Xuyên Mộc": [
+    "Xuyen Moc Industrial Park",
+    "Xuyen Moc"
+   ],
+   "Khu công nghiệp Sóng Thần 1": [
+    "Song Than 1 Industrial Park",
+    "Song Than 1",
+    "Song Than I Industrial Park",
+    "Song Than I"
+   ],
+   "Khu công nghiệp Sóng Thần 2": [
+    "Song Than 2 Industrial Park",
+    "Song Than 2",
+    "Song Than II Industrial Park",
+    "Song Than II"
+   ],
+   "Khu công nghiệp Sóng Thần 3": [
+    "Song Than 3 Industrial Park",
+    "Song Than 3",
+    "Song Than III Industrial Park",
+    "Song Than III"
+   ],
+   "Khu công nghiệp Đồng An 1": [
+    "Dong An 1 Industrial Park",
+    "Dong An 1",
+    "Dong An I Industrial Park",
+    "Dong An I"
+   ],
+   "Khu công nghiệp Đồng An 2": [
+    "Dong An 2 Industrial Park",
+    "Dong An 2",
+    "Dong An II Industrial Park",
+    "Dong An II"
+   ],
+   "Khu công nghiệp Bình Đường": [
+    "Binh Duong Industrial Park",
+    "Binh Duong"
+   ],
+   "Khu công nghiệp Việt Hương 1": [
+    "Viet Huong 1 Industrial Park",
+    "Viet Huong 1",
+    "Viet Huong I Industrial Park",
+    "Viet Huong I"
+   ],
+   "Khu công nghiệp Việt Hương 2": [
+    "Viet Huong 2 Industrial Park",
+    "Viet Huong 2",
+    "Viet Huong II Industrial Park",
+    "Viet Huong II"
+   ],
+   "Khu công nghiệp Tân Đông Hiệp A (Dapark)": [
+    "Tan Dong Hiep A (Dapark) Industrial Park",
+    "Tan Dong Hiep A (Dapark)",
+    "Tan Dong Hiep A Industrial Park",
+    "Tan Dong Hiep A"
+   ],
+   "Khu công nghiệp Tân Đông Hiệp B": [
+    "Tan Dong Hiep B Industrial Park",
+    "Tan Dong Hiep B"
+   ],
+   "Khu công nghiệp Mỹ Phước 1": [
+    "My Phuoc 1 Industrial Park",
+    "My Phuoc 1",
+    "My Phuoc I Industrial Park",
+    "My Phuoc I"
+   ],
+   "Khu công nghiệp Mỹ Phước 2": [
+    "My Phuoc 2 Industrial Park",
+    "My Phuoc 2",
+    "My Phuoc II Industrial Park",
+    "My Phuoc II"
+   ],
+   "Khu công nghiệp Mỹ Phước 3": [
+    "My Phuoc 3 Industrial Park",
+    "My Phuoc 3",
+    "My Phuoc III Industrial Park",
+    "My Phuoc III"
+   ],
+   "Khu nhà xưởng BW Industrial - Mỹ Phước 3": [
+    "BW Industrial - My Phuoc 3 Factory Park",
+    "BW Industrial - My Phuoc 3",
+    "BW Industrial - My Phuoc III Factory Park",
+    "BW Industrial - My Phuoc III"
+   ],
+   "Khu công nghiệp Dệt may Bình An": [
+    "Det may Binh An Industrial Park",
+    "Det may Binh An"
+   ],
+   "Khu công nghiệp Mai Trung": [
+    "Mai Trung Industrial Park",
+    "Mai Trung"
+   ],
+   "Khu công nghiệp Nam Tân Uyên": [
+    "Nam Tan Uyen Industrial Park",
+    "Nam Tan Uyen"
+   ],
+   "Khu công nghiệp Nam Tân Uyên mở rộng giai đoạn 1": [
+    "Nam Tan Uyen mo rong giai doan 1 Industrial Park",
+    "Nam Tan Uyen mo rong giai doan 1",
+    "Nam Tan Uyen mo rong giai doan I Industrial Park",
+    "Nam Tan Uyen mo rong giai doan I"
+   ],
+   "Khu công nghiệp Nam Tân Uyên mở rộng giai đoạn 2": [
+    "Nam Tan Uyen mo rong giai doan 2 Industrial Park",
+    "Nam Tan Uyen mo rong giai doan 2",
+    "Nam Tan Uyen mo rong giai doan II Industrial Park",
+    "Nam Tan Uyen mo rong giai doan II"
+   ],
+   "Khu công nghiệp Kim Huy": [
+    "Kim Huy Industrial Park",
+    "Kim Huy"
+   ],
+   "Khu công nghiệp Rạch Bắp - An Điền 1": [
+    "Rach Bap - An Dien 1 Industrial Park",
+    "Rach Bap - An Dien 1",
+    "Rach Bap - An Dien I Industrial Park",
+    "Rach Bap - An Dien I"
+   ],
+   "Khu công nghiệp Rạch Bắp - An Điền 2": [
+    "Rach Bap - An Dien 2 Industrial Park",
+    "Rach Bap - An Dien 2",
+    "Rach Bap - An Dien II Industrial Park",
+    "Rach Bap - An Dien II"
+   ],
+   "Khu công nghiệp Phú Tân (Phú Gia - Viet REMAX)": [
+    "Phu Tan (Phu Gia - Viet REMAX) Industrial Park",
+    "Phu Tan (Phu Gia - Viet REMAX)",
+    "Phu Tan Industrial Park",
+    "Phu Tan"
+   ],
+   "Khu công nghiệp Đại Đăng": [
+    "Dai Dang Industrial Park",
+    "Dai Dang"
+   ],
+   "Khu công nghiệp Đất Cuốc (KSB)": [
+    "Dat Cuoc (KSB) Industrial Park",
+    "Dat Cuoc (KSB)",
+    "Dat Cuoc Industrial Park",
+    "Dat Cuoc"
+   ],
+   "Khu công nghiệp Đất Cuốc (KSB) mở rộng": [
+    "Dat Cuoc (KSB) mo rong Industrial Park",
+    "Dat Cuoc (KSB) mo rong",
+    "Dat Cuoc mo rong Industrial Park",
+    "Dat Cuoc mo rong"
+   ],
+   "Khu công nghiệp - Đô thị Bàu Bàng (Mỹ Phước 5)": [
+    "- Do thi Bau Bang (My Phuoc 5) Industrial Park",
+    "- Do thi Bau Bang (My Phuoc 5)",
+    "- Do thi Bau Bang Industrial Park",
+    "- Do thi Bau Bang"
+   ],
+   "Khu nhà xưởng BW Industrial - Bàu Bàng": [
+    "BW Industrial - Bau Bang Factory Park",
+    "BW Industrial - Bau Bang"
+   ],
+   "Khu công nghiệp - Đô thị Bàu Bàng MR (Mỹ Phước 5 MR)": [
+    "- Do thi Bau Bang MR (My Phuoc 5 MR) Industrial Park",
+    "- Do thi Bau Bang MR (My Phuoc 5 MR)",
+    "- Do thi Bau Bang MR Industrial Park",
+    "- Do thi Bau Bang MR"
+   ],
+   "Khu công nghiệp Thới Hòa (Mỹ Phước 4)": [
+    "Thoi Hoa (My Phuoc 4) Industrial Park",
+    "Thoi Hoa (My Phuoc 4)",
+    "Thoi Hoa Industrial Park",
+    "Thoi Hoa"
+   ],
+   "Khu công nghiệp Quốc tế Protrade (An Tây)": [
+    "Quoc te Protrade (An Tay) Industrial Park",
+    "Quoc te Protrade (An Tay)",
+    "Quoc te Protrade Industrial Park",
+    "Quoc te Protrade"
+   ],
+   "Khu công nghiệp VSIP 1 - Bình Dương": [
+    "VSIP 1 - Binh Duong Industrial Park",
+    "VSIP 1 - Binh Duong",
+    "VSIP I - Binh Duong Industrial Park",
+    "VSIP I - Binh Duong"
+   ],
+   "Khu công nghiệp VSIP 2 - Bình Dương": [
+    "VSIP 2 - Binh Duong Industrial Park",
+    "VSIP 2 - Binh Duong",
+    "VSIP II - Binh Duong Industrial Park",
+    "VSIP II - Binh Duong"
+   ],
+   "Khu công nghiệp VSIP 2A - Bình Dương": [
+    "VSIP 2A - Binh Duong Industrial Park",
+    "VSIP 2A - Binh Duong"
+   ],
+   "Khu công nghiệp VSIP 3 - Bình Dương": [
+    "VSIP 3 - Binh Duong Industrial Park",
+    "VSIP 3 - Binh Duong",
+    "VSIP III - Binh Duong Industrial Park",
+    "VSIP III - Binh Duong"
+   ],
+   "Khu nhà xưởng Mapletree - VSIP 2 - Bình Dương": [
+    "Mapletree - VSIP 2 - Binh Duong Factory Park",
+    "Mapletree - VSIP 2 - Binh Duong",
+    "Mapletree - VSIP II - Binh Duong Factory Park",
+    "Mapletree - VSIP II - Binh Duong"
+   ],
+   "Khu công nghiệp Tân Bình": [
+    "Tan Binh Industrial Park",
+    "Tan Binh"
+   ],
+   "Khu công nghiệp Cây Trường": [
+    "Cay Truong Industrial Park",
+    "Cay Truong"
+   ],
+   "Khu khoa học công nghệ Lai Hưng": [
+    "Khu khoa hoc cong nghe Lai Hung"
+   ],
+   "Khu công nghiệp Tân Lập": [
+    "Tan Lap Industrial Park",
+    "Tan Lap"
+   ],
+   "Khu công nghiệp Bình Lập": [
+    "Binh Lap Industrial Park",
+    "Binh Lap"
+   ],
+   "Khu công nghiệp Thường Tân": [
+    "Thuong Tan Industrial Park",
+    "Thuong Tan"
+   ],
+   "Khu công nghiệp Vĩnh Hiệp": [
+    "Vinh Hiep Industrial Park",
+    "Vinh Hiep"
+   ],
+   "Khu công nghiệp An Lập": [
+    "An Lap Industrial Park",
+    "An Lap"
+   ]
+  },
+  "Đồng Nai": {
+   "Khu công nghiệp Chơn Thành 1": [
+    "Chon Thanh 1 Industrial Park",
+    "Chon Thanh 1",
+    "Chon Thanh I Industrial Park",
+    "Chon Thanh I"
+   ],
+   "Khu công nghiệp Chơn Thành 2": [
+    "Chon Thanh 2 Industrial Park",
+    "Chon Thanh 2",
+    "Chon Thanh II Industrial Park",
+    "Chon Thanh II"
+   ],
+   "Khu công nghiệp Minh Hưng - Hàn Quốc 1": [
+    "Minh Hung - Han Quoc 1 Industrial Park",
+    "Minh Hung - Han Quoc 1",
+    "Minh Hung - Han Quoc I Industrial Park",
+    "Minh Hung - Han Quoc I"
+   ],
+   "Khu công nghiệp Minh Hưng - Hàn Quốc 2": [
+    "Minh Hung - Han Quoc 2 Industrial Park",
+    "Minh Hung - Han Quoc 2",
+    "Minh Hung - Han Quoc II Industrial Park",
+    "Minh Hung - Han Quoc II"
+   ],
+   "Khu công nghiệp Minh Hưng 3 (Cao su Bình Long)": [
+    "Minh Hung 3 (Cao su Binh Long) Industrial Park",
+    "Minh Hung 3 (Cao su Binh Long)",
+    "Minh Hung 3 Industrial Park",
+    "Minh Hung 3",
+    "Minh Hung III Industrial Park",
+    "Minh Hung III"
+   ],
+   "Khu công nghiệp Minh Hưng 3 mở rộng (Cao su Bình Long mở rộng)": [
+    "Minh Hung 3 mo rong (Cao su Binh Long mo rong) Industrial Park",
+    "Minh Hung 3 mo rong (Cao su Binh Long mo rong)",
+    "Minh Hung 3 mo rong Industrial Park",
+    "Minh Hung 3 mo rong",
+    "Minh Hung III mo rong Industrial Park",
+    "Minh Hung III mo rong"
+   ],
+   "Khu công nghiệp Bắc Đồng Phú A": [
+    "Bac Dong Phu A Industrial Park",
+    "Bac Dong Phu A"
+   ],
+   "Khu công nghiệp Bắc Đồng Phú B": [
+    "Bac Dong Phu B Industrial Park",
+    "Bac Dong Phu B"
+   ],
+   "Khu công nghiệp Đồng Xoài 1": [
+    "Dong Xoai 1 Industrial Park",
+    "Dong Xoai 1",
+    "Dong Xoai I Industrial Park",
+    "Dong Xoai I"
+   ],
+   "Khu công nghiệp Đồng Xoài 2": [
+    "Dong Xoai 2 Industrial Park",
+    "Dong Xoai 2",
+    "Dong Xoai II Industrial Park",
+    "Dong Xoai II"
+   ],
+   "Khu công nghiệp Đồng Xoài 3": [
+    "Dong Xoai 3 Industrial Park",
+    "Dong Xoai 3",
+    "Dong Xoai III Industrial Park",
+    "Dong Xoai III"
+   ],
+   "Khu công nghiệp Nam Đồng Phú": [
+    "Nam Dong Phu Industrial Park",
+    "Nam Dong Phu"
+   ],
+   "Khu công nghiệp Tân Khai 2": [
+    "Tan Khai 2 Industrial Park",
+    "Tan Khai 2",
+    "Tan Khai II Industrial Park",
+    "Tan Khai II"
+   ],
+   "Khu công nghiệp Việt Kiều": [
+    "Viet Kieu Industrial Park",
+    "Viet Kieu"
+   ],
+   "Khu công nghiệp Becamex - Bình Phước": [
+    "Becamex - Binh Phuoc Industrial Park",
+    "Becamex - Binh Phuoc"
+   ],
+   "Khu công nghiệp Minh Hưng - Sikico (Anzone)": [
+    "Minh Hung - Sikico (Anzone) Industrial Park",
+    "Minh Hung - Sikico (Anzone)",
+    "Minh Hung - Sikico Industrial Park",
+    "Minh Hung - Sikico"
+   ],
+   "Khu phi thuế quan và công nghiệp tập trung cửa khẩu Hoa Lư": [
+    "Khu phi thue quan va cong nghiep tap trung cua khau Hoa Lu"
+   ],
+   "Khu công nghiệp Agtex Long Bình": [
+    "Agtex Long Binh Industrial Park",
+    "Agtex Long Binh"
+   ],
+   "Khu công nghiệp Amata giai đoạn 1": [
+    "Amata giai doan 1 Industrial Park",
+    "Amata giai doan 1",
+    "Amata giai doan I Industrial Park",
+    "Amata giai doan I"
+   ],
+   "Khu công nghiệp Amata giai đoạn 2": [
+    "Amata giai doan 2 Industrial Park",
+    "Amata giai doan 2",
+    "Amata giai doan II Industrial Park",
+    "Amata giai doan II"
+   ],
+   "Khu công nghiệp Amata giai đoạn 3 + mở rộng": [
+    "Amata giai doan 3 + mo rong Industrial Park",
+    "Amata giai doan 3 + mo rong",
+    "Amata giai doan III + mo rong Industrial Park",
+    "Amata giai doan III + mo rong"
+   ],
+   "Khu công nghiệp An Phước": [
+    "An Phuoc Industrial Park",
+    "An Phuoc"
+   ],
+   "Phân Khu công nghiệp hỗ trợ An Phước": [
+    "An Phuoc Supporting Industrial Park",
+    "An Phuoc"
+   ],
+   "Khu công nghiệp Bàu Xéo": [
+    "Bau Xeo Industrial Park",
+    "Bau Xeo"
+   ],
+   "Khu công nghiệp Biên Hòa 1": [
+    "Bien Hoa 1 Industrial Park",
+    "Bien Hoa 1",
+    "Bien Hoa I Industrial Park",
+    "Bien Hoa I"
+   ],
+   "Khu công nghiệp Biên Hòa 2": [
+    "Bien Hoa 2 Industrial Park",
+    "Bien Hoa 2",
+    "Bien Hoa II Industrial Park",
+    "Bien Hoa II"
+   ],
+   "Khu công nghiệp Dầu Giây": [
+    "Dau Giay Industrial Park",
+    "Dau Giay"
+   ],
+   "Khu công nghiệp Dệt may Nhơn Trạch (Vinatex - Tân Tạo)": [
+    "Det may Nhon Trach (Vinatex - Tan Tao) Industrial Park",
+    "Det may Nhon Trach (Vinatex - Tan Tao)",
+    "Det may Nhon Trach Industrial Park",
+    "Det may Nhon Trach"
+   ],
+   "Khu công nghiệp Giang Điền": [
+    "Giang Dien Industrial Park",
+    "Giang Dien"
+   ],
+   "Khu công nghiệp Gò Dầu": [
+    "Go Dau Industrial Park",
+    "Go Dau"
+   ],
+   "Khu công nghiệp Hố Nai GĐ1": [
+    "Ho Nai GD1 Industrial Park",
+    "Ho Nai GD1"
+   ],
+   "Khu công nghiệp Hố Nai GĐ2": [
+    "Ho Nai GD2 Industrial Park",
+    "Ho Nai GD2"
+   ],
+   "Khu công nghiệp Lộc An - Bình Sơn": [
+    "Loc An - Binh Son Industrial Park",
+    "Loc An - Binh Son"
+   ],
+   "Khu công nghiệp Long Khánh": [
+    "Long Khanh Industrial Park",
+    "Long Khanh"
+   ],
+   "Khu công nghiệp Long Đức 1": [
+    "Long Duc 1 Industrial Park",
+    "Long Duc 1",
+    "Long Duc I Industrial Park",
+    "Long Duc I"
+   ],
+   "Khu công nghiệp Long Đức 2": [
+    "Long Duc 2 Industrial Park",
+    "Long Duc 2",
+    "Long Duc II Industrial Park",
+    "Long Duc II"
+   ],
+   "Khu công nghiệp Long Thành": [
+    "Long Thanh Industrial Park",
+    "Long Thanh"
+   ],
+   "Khu công nghiệp công nghệ cao Long Thành (Amata)": [
+    "cong nghe cao Long Thanh (Amata) Industrial Park",
+    "cong nghe cao Long Thanh (Amata)",
+    "cong nghe cao Long Thanh Industrial Park",
+    "cong nghe cao Long Thanh"
+   ],
+   "Khu công nghiệp Long Bình (Loteco)": [
+    "Long Binh (Loteco) Industrial Park",
+    "Long Binh (Loteco)",
+    "Long Binh Industrial Park",
+    "Long Binh"
+   ],
+   "Khu công nghiệp quốc phòng Long Bình": [
+    "quoc phong Long Binh Industrial Park",
+    "quoc phong Long Binh"
+   ],
+   "Khu công nghiệp Nhơn Trạch 1 - IDICO": [
+    "Nhon Trach 1 - IDICO Industrial Park",
+    "Nhon Trach 1 - IDICO",
+    "Nhon Trach I - IDICO Industrial Park",
+    "Nhon Trach I - IDICO"
+   ],
+   "Khu công nghiệp Nhơn Trạch 2 - D2D": [
+    "Nhon Trach 2 - D2D Industrial Park",
+    "Nhon Trach 2 - D2D",
+    "Nhon Trach II - D2D Industrial Park",
+    "Nhon Trach II - D2D"
+   ],
+   "Khu công nghiệp Nhơn Trạch 3 - Formosa (GĐ1)": [
+    "Nhon Trach 3 - Formosa (GD1) Industrial Park",
+    "Nhon Trach 3 - Formosa (GD1)",
+    "Nhon Trach 3 - Formosa Industrial Park",
+    "Nhon Trach 3 - Formosa",
+    "Nhon Trach III - Formosa Industrial Park",
+    "Nhon Trach III - Formosa"
+   ],
+   "Khu công nghiệp Nhơn Trạch 3 - Tín Nghĩa (GĐ2)": [
+    "Nhon Trach 3 - Tin Nghia (GD2) Industrial Park",
+    "Nhon Trach 3 - Tin Nghia (GD2)",
+    "Nhon Trach 3 - Tin Nghia Industrial Park",
+    "Nhon Trach 3 - Tin Nghia",
+    "Nhon Trach III - Tin Nghia Industrial Park",
+    "Nhon Trach III - Tin Nghia"
+   ],
+   "Khu nhà xưởng JSC Nhật Bản": [
+    "JSC Nhat Ban Factory Park",
+    "JSC Nhat Ban"
+   ],
+   "Khu công nghiệp Nhơn Trạch 5 - IDICO": [
+    "Nhon Trach 5 - IDICO Industrial Park",
+    "Nhon Trach 5 - IDICO",
+    "Nhon Trach V - IDICO Industrial Park",
+    "Nhon Trach V - IDICO"
+   ],
+   "Khu công nghiệp Nhơn Trạch 2 - Nhơn Phú": [
+    "Nhon Trach 2 - Nhon Phu Industrial Park",
+    "Nhon Trach 2 - Nhon Phu",
+    "Nhon Trach II - Nhon Phu Industrial Park",
+    "Nhon Trach II - Nhon Phu"
+   ],
+   "Khu nhà xưởng Boustead - BIP": [
+    "Boustead - BIP Factory Park",
+    "Boustead - BIP"
+   ],
+   "Khu công nghiệp Nhơn Trạch 2 - Lộc Khang": [
+    "Nhon Trach 2 - Loc Khang Industrial Park",
+    "Nhon Trach 2 - Loc Khang",
+    "Nhon Trach II - Loc Khang Industrial Park",
+    "Nhon Trach II - Loc Khang"
+   ],
+   "Khu nhà xưởng BW Industrial - Nhơn Trạch 2 - Lộc Khang": [
+    "BW Industrial - Nhon Trach 2 - Loc Khang Factory Park",
+    "BW Industrial - Nhon Trach 2 - Loc Khang",
+    "BW Industrial - Nhon Trach II - Loc Khang Factory Park",
+    "BW Industrial - Nhon Trach II - Loc Khang"
+   ],
+   "Khu công nghiệp Nhơn Trạch 6": [
+    "Nhon Trach 6 Industrial Park",
+    "Nhon Trach 6",
+    "Nhon Trach VI Industrial Park",
+    "Nhon Trach VI"
+   ],
+   "Khu công nghiệp Định Quán giai đoạn 1": [
+    "Dinh Quan giai doan 1 Industrial Park",
+    "Dinh Quan giai doan 1",
+    "Dinh Quan giai doan I Industrial Park",
+    "Dinh Quan giai doan I"
+   ],
+   "Khu công nghiệp Định Quán giai đoạn 2": [
+    "Dinh Quan giai doan 2 Industrial Park",
+    "Dinh Quan giai doan 2",
+    "Dinh Quan giai doan II Industrial Park",
+    "Dinh Quan giai doan II"
+   ],
+   "Khu công nghiệp Ông Kèo": [
+    "Ong Keo Industrial Park",
+    "Ong Keo"
+   ],
+   "Khu công nghiệp Sông Mây giai đoạn 1": [
+    "Song May giai doan 1 Industrial Park",
+    "Song May giai doan 1",
+    "Song May giai doan I Industrial Park",
+    "Song May giai doan I"
+   ],
+   "Khu công nghiệp Sông Mây giai đoạn 2": [
+    "Song May giai doan 2 Industrial Park",
+    "Song May giai doan 2",
+    "Song May giai doan II Industrial Park",
+    "Song May giai doan II"
+   ],
+   "Khu công nghiệp Tân Phú giai đoạn 1": [
+    "Tan Phu giai doan 1 Industrial Park",
+    "Tan Phu giai doan 1",
+    "Tan Phu giai doan I Industrial Park",
+    "Tan Phu giai doan I"
+   ],
+   "Khu công nghiệp Tân Phú giai đoạn 2": [
+    "Tan Phu giai doan 2 Industrial Park",
+    "Tan Phu giai doan 2",
+    "Tan Phu giai doan II Industrial Park",
+    "Tan Phu giai doan II"
+   ],
+   "Khu công nghiệp Tam Phước": [
+    "Tam Phuoc Industrial Park",
+    "Tam Phuoc"
+   ],
+   "Khu công nghiệp Thạnh Phú": [
+    "Thanh Phu Industrial Park",
+    "Thanh Phu"
+   ],
+   "Khu công nghiệp Xuân Lộc giai đoạn 1": [
+    "Xuan Loc giai doan 1 Industrial Park",
+    "Xuan Loc giai doan 1",
+    "Xuan Loc giai doan I Industrial Park",
+    "Xuan Loc giai doan I"
+   ],
+   "Khu công nghiệp Xuân Lộc giai đoạn 2": [
+    "Xuan Loc giai doan 2 Industrial Park",
+    "Xuan Loc giai doan 2",
+    "Xuan Loc giai doan II Industrial Park",
+    "Xuan Loc giai doan II"
+   ],
+   "Khu công nghiệp Suối Tre": [
+    "Suoi Tre Industrial Park",
+    "Suoi Tre"
+   ],
+   "Khu công nghệ sinh học Cẩm Mỹ - Đồng Nai": [
+    "Khu cong nghe sinh hoc Cam My - Dong Nai"
+   ],
+   "Khu liên hợp công - nông nghiệp Dofico (Agropark) - Khu 3C chế biến thực phẩm": [
+    "Khu lien hop cong - nong nghiep Dofico (Agropark) - Khu 3C che bien thuc pham",
+    "Khu lien hop cong - nong nghiep Dofico - Khu 3C che bien thuc pham"
+   ],
+   "Khu liên hợp công - nông nghiệp Dofico (Agropark) - Khu 1 dịch vụ, thương mại logistics": [
+    "Khu lien hop cong - nong nghiep Dofico (Agropark) - Khu 1 dich vu, thuong mai logistics",
+    "Khu lien hop cong - nong nghiep Dofico - Khu 1 dich vu, thuong mai logistics",
+    "Khu lien hop cong - nong nghiep Dofico - Khu I dich vu, thuong mai logistics"
+   ]
+  },
+  "Tây Ninh": {
+   "Khu công nghiệp Đức Hòa 1 giai đoạn 1": [
+    "Duc Hoa 1 giai doan 1 Industrial Park",
+    "Duc Hoa 1 giai doan 1",
+    "Duc Hoa I giai doan I Industrial Park",
+    "Duc Hoa I giai doan I"
+   ],
+   "Khu công nghiệp Đức Hòa 1 giai đoạn 2": [
+    "Duc Hoa 1 giai doan 2 Industrial Park",
+    "Duc Hoa 1 giai doan 2",
+    "Duc Hoa I giai doan II Industrial Park",
+    "Duc Hoa I giai doan II"
+   ],
+   "Khu công nghiệp Đức Hòa 3 - Anh Hồng": [
+    "Duc Hoa 3 - Anh Hong Industrial Park",
+    "Duc Hoa 3 - Anh Hong",
+    "Duc Hoa III - Anh Hong Industrial Park",
+    "Duc Hoa III - Anh Hong"
+   ],
+   "Khu công nghiệp Đức Hòa 3 - Thái Hòa": [
+    "Duc Hoa 3 - Thai Hoa Industrial Park",
+    "Duc Hoa 3 - Thai Hoa",
+    "Duc Hoa III - Thai Hoa Industrial Park",
+    "Duc Hoa III - Thai Hoa"
+   ],
+   "Khu công nghiệp Đức Hòa 3 - Việt Hóa": [
+    "Duc Hoa 3 - Viet Hoa Industrial Park",
+    "Duc Hoa 3 - Viet Hoa",
+    "Duc Hoa III - Viet Hoa Industrial Park",
+    "Duc Hoa III - Viet Hoa"
+   ],
+   "Khu công nghiệp Đức Hòa 3 - Cali Long Đức": [
+    "Duc Hoa 3 - Cali Long Duc Industrial Park",
+    "Duc Hoa 3 - Cali Long Duc",
+    "Duc Hoa III - Cali Long Duc Industrial Park",
+    "Duc Hoa III - Cali Long Duc"
+   ],
+   "Khu công nghiệp Phú An Thạnh giai đoạn 1": [
+    "Phu An Thanh giai doan 1 Industrial Park",
+    "Phu An Thanh giai doan 1",
+    "Phu An Thanh giai doan I Industrial Park",
+    "Phu An Thanh giai doan I"
+   ],
+   "Khu công nghiệp Phú An Thạnh giai đoạn 2": [
+    "Phu An Thanh giai doan 2 Industrial Park",
+    "Phu An Thanh giai doan 2",
+    "Phu An Thanh giai doan II Industrial Park",
+    "Phu An Thanh giai doan II"
+   ],
+   "Khu công nghiệp Cầu Tràm": [
+    "Cau Tram Industrial Park",
+    "Cau Tram"
+   ],
+   "Khu công nghiệp Long Hậu 1": [
+    "Long Hau 1 Industrial Park",
+    "Long Hau 1",
+    "Long Hau I Industrial Park",
+    "Long Hau I"
+   ],
+   "Khu công nghiệp Long Hậu mở rộng": [
+    "Long Hau mo rong Industrial Park",
+    "Long Hau mo rong"
+   ],
+   "Khu công nghiệp Long Hậu 3 giai đoạn 1": [
+    "Long Hau 3 giai doan 1 Industrial Park",
+    "Long Hau 3 giai doan 1",
+    "Long Hau III giai doan I Industrial Park",
+    "Long Hau III giai doan I"
+   ],
+   "Khu công nghiệp Long Hậu 3 giai đoạn 2": [
+    "Long Hau 3 giai doan 2 Industrial Park",
+    "Long Hau 3 giai doan 2",
+    "Long Hau III giai doan II Industrial Park",
+    "Long Hau III giai doan II"
+   ],
+   "Khu công nghiệp Nhựt Chánh": [
+    "Nhut Chanh Industrial Park",
+    "Nhut Chanh"
+   ],
+   "Khu công nghiệp Tân Đức (Tân Tạo 2)": [
+    "Tan Duc (Tan Tao 2) Industrial Park",
+    "Tan Duc (Tan Tao 2)",
+    "Tan Duc Industrial Park",
+    "Tan Duc"
+   ],
+   "Khu công nghiệp Tân Kim": [
+    "Tan Kim Industrial Park",
+    "Tan Kim"
+   ],
+   "Khu nhà xưởng dịch vụ OSSIF 1": [
+    "OSSIF 1 Service Factory Park",
+    "OSSIF 1",
+    "OSSIF I Service Factory Park",
+    "OSSIF I"
+   ],
+   "Khu nhà xưởng dịch vụ OSSIF 2": [
+    "OSSIF 2 Service Factory Park",
+    "OSSIF 2",
+    "OSSIF II Service Factory Park",
+    "OSSIF II"
+   ],
+   "Khu công nghiệp Tân Kim mở rộng": [
+    "Tan Kim mo rong Industrial Park",
+    "Tan Kim mo rong"
+   ],
+   "Khu nhà xưởng Kizuna 1": [
+    "Kizuna 1 Factory Park",
+    "Kizuna 1",
+    "Kizuna I Factory Park",
+    "Kizuna I"
+   ],
+   "Khu nhà xưởng Kizuna 2": [
+    "Kizuna 2 Factory Park",
+    "Kizuna 2",
+    "Kizuna II Factory Park",
+    "Kizuna II"
+   ],
+   "Khu nhà xưởng Kizuna 3": [
+    "Kizuna 3 Factory Park",
+    "Kizuna 3",
+    "Kizuna III Factory Park",
+    "Kizuna III"
+   ],
+   "Khu công nghiệp Thuận Đạo": [
+    "Thuan Dao Industrial Park",
+    "Thuan Dao"
+   ],
+   "Khu công nghiệp Thuận Đạo mở rộng giai đoạn 1": [
+    "Thuan Dao mo rong giai doan 1 Industrial Park",
+    "Thuan Dao mo rong giai doan 1",
+    "Thuan Dao mo rong giai doan I Industrial Park",
+    "Thuan Dao mo rong giai doan I"
+   ],
+   "Khu công nghiệp Thuận Đạo mở rộng giai đoạn 2": [
+    "Thuan Dao mo rong giai doan 2 Industrial Park",
+    "Thuan Dao mo rong giai doan 2",
+    "Thuan Dao mo rong giai doan II Industrial Park",
+    "Thuan Dao mo rong giai doan II"
+   ],
+   "Khu công nghiệp Xuyên Á": [
+    "Xuyen A Industrial Park",
+    "Xuyen A"
+   ],
+   "Khu công nghiệp Đông Nam Á (Bắc Tân Tập)": [
+    "Dong Nam A (Bac Tan Tap) Industrial Park",
+    "Dong Nam A (Bac Tan Tap)",
+    "Dong Nam A Industrial Park",
+    "Dong Nam A"
+   ],
+   "Khu công nghiệp Nam Tân Tập": [
+    "Nam Tan Tap Industrial Park",
+    "Nam Tan Tap"
+   ],
+   "Khu công nghiệp Đức Hòa 3 - Minh Ngân": [
+    "Duc Hoa 3 - Minh Ngan Industrial Park",
+    "Duc Hoa 3 - Minh Ngan",
+    "Duc Hoa III - Minh Ngan Industrial Park",
+    "Duc Hoa III - Minh Ngan"
+   ],
+   "Khu công nghiệp Đức Hòa 3 - Resco": [
+    "Duc Hoa 3 - Resco Industrial Park",
+    "Duc Hoa 3 - Resco",
+    "Duc Hoa III - Resco Industrial Park",
+    "Duc Hoa III - Resco"
+   ],
+   "Khu công nghiệp Đức Hòa 3 - Hồng Đạt": [
+    "Duc Hoa 3 - Hong Dat Industrial Park",
+    "Duc Hoa 3 - Hong Dat",
+    "Duc Hoa III - Hong Dat Industrial Park",
+    "Duc Hoa III - Hong Dat"
+   ],
+   "Khu công nghiệp Đức Hòa 3 - Liên Thành": [
+    "Duc Hoa 3 - Lien Thanh Industrial Park",
+    "Duc Hoa 3 - Lien Thanh",
+    "Duc Hoa III - Lien Thanh Industrial Park",
+    "Duc Hoa III - Lien Thanh"
+   ],
+   "Khu công nghiệp Đức Hòa 3 - Slico": [
+    "Duc Hoa 3 - Slico Industrial Park",
+    "Duc Hoa 3 - Slico",
+    "Duc Hoa III - Slico Industrial Park",
+    "Duc Hoa III - Slico"
+   ],
+   "Khu công nghiệp Đức Hòa 3 - Song Tân": [
+    "Duc Hoa 3 - Song Tan Industrial Park",
+    "Duc Hoa 3 - Song Tan",
+    "Duc Hoa III - Song Tan Industrial Park",
+    "Duc Hoa III - Song Tan"
+   ],
+   "Khu công nghiệp Đức Hòa 3 - Đức Lợi": [
+    "Duc Hoa 3 - Duc Loi Industrial Park",
+    "Duc Hoa 3 - Duc Loi",
+    "Duc Hoa III - Duc Loi Industrial Park",
+    "Duc Hoa III - Duc Loi"
+   ],
+   "Khu công nghiệp Đức Hòa 3 - Mười Đây": [
+    "Duc Hoa 3 - Muoi Day Industrial Park",
+    "Duc Hoa 3 - Muoi Day",
+    "Duc Hoa III - Muoi Day Industrial Park",
+    "Duc Hoa III - Muoi Day"
+   ],
+   "Khu công nghiệp Đức Hòa 3 - Long Việt": [
+    "Duc Hoa 3 - Long Viet Industrial Park",
+    "Duc Hoa 3 - Long Viet",
+    "Duc Hoa III - Long Viet Industrial Park",
+    "Duc Hoa III - Long Viet"
+   ],
+   "Khu công nghiệp An Nhựt Tân": [
+    "An Nhut Tan Industrial Park",
+    "An Nhut Tan"
+   ],
+   "Khu công nghiệp Phúc Long": [
+    "Phuc Long Industrial Park",
+    "Phuc Long"
+   ],
+   "Khu công nghiệp Phúc Long mở rộng": [
+    "Phuc Long mo rong Industrial Park",
+    "Phuc Long mo rong"
+   ],
+   "Khu công nghiệp và Đô thị Việt Phát (Tân Thành 1)": [
+    "va Do thi Viet Phat (Tan Thanh 1) Industrial Park",
+    "va Do thi Viet Phat (Tan Thanh 1)",
+    "va Do thi Viet Phat Industrial Park",
+    "va Do thi Viet Phat"
+   ],
+   "Khu công nghiệp DDN - Tân Phú": [
+    "DDN - Tan Phu Industrial Park",
+    "DDN - Tan Phu"
+   ],
+   "Khu công nghiệp Cầu cảng Phước Đông": [
+    "Cau cang Phuoc Dong Industrial Park",
+    "Cau cang Phuoc Dong"
+   ],
+   "Khu công nghiệp Thịnh Phát": [
+    "Thinh Phat Industrial Park",
+    "Thinh Phat"
+   ],
+   "Khu công nghiệp Thịnh Phát mở rộng": [
+    "Thinh Phat mo rong Industrial Park",
+    "Thinh Phat mo rong"
+   ],
+   "Khu công nghiệp Hòa Bình (Long Hậu 4)": [
+    "Hoa Binh (Long Hau 4) Industrial Park",
+    "Hoa Binh (Long Hau 4)",
+    "Hoa Binh Industrial Park",
+    "Hoa Binh"
+   ],
+   "Khu công nghiệp Hòa Bình mở rộng": [
+    "Hoa Binh mo rong Industrial Park",
+    "Hoa Binh mo rong"
+   ],
+   "Khu công nghiệp Anh Hồng 2": [
+    "Anh Hong 2 Industrial Park",
+    "Anh Hong 2",
+    "Anh Hong II Industrial Park",
+    "Anh Hong II"
+   ],
+   "Khu công nghiệp Tân Đức 2": [
+    "Tan Duc 2 Industrial Park",
+    "Tan Duc 2",
+    "Tan Duc II Industrial Park",
+    "Tan Duc II"
+   ],
+   "Khu công nghiệp Vĩnh Lộc 2 (Vĩnh Lộc - Bến Lức)": [
+    "Vinh Loc 2 (Vinh Loc - Ben Luc) Industrial Park",
+    "Vinh Loc 2 (Vinh Loc - Ben Luc)",
+    "Vinh Loc 2 Industrial Park",
+    "Vinh Loc 2",
+    "Vinh Loc II Industrial Park",
+    "Vinh Loc II"
+   ],
+   "Khu công nghiệp Hải Sơn": [
+    "Hai Son Industrial Park",
+    "Hai Son"
+   ],
+   "Khu công nghiệp Hải Sơn mở rộng": [
+    "Hai Son mo rong Industrial Park",
+    "Hai Son mo rong"
+   ],
+   "Khu công nghiệp Tân Đô": [
+    "Tan Do Industrial Park",
+    "Tan Do"
+   ],
+   "Khu công nghiệp Nam Thuận (Đại Lộc)": [
+    "Nam Thuan (Dai Loc) Industrial Park",
+    "Nam Thuan (Dai Loc)",
+    "Nam Thuan Industrial Park",
+    "Nam Thuan"
+   ],
+   "Khu công nghiệp Hựu Thạnh": [
+    "Huu Thanh Industrial Park",
+    "Huu Thanh"
+   ],
+   "Khu công nghiệp thị trấn Thủ Thừa": [
+    "thi tran Thu Thua Industrial Park",
+    "thi tran Thu Thua"
+   ],
+   "Khu công nghiệp - dịch vụ - thương mại tổng hợp Bình Hiệp": [
+    "- dich vu - thuong mai tong hop Binh Hiep Industrial Park",
+    "- dich vu - thuong mai tong hop Binh Hiep"
+   ],
+   "Khu công nghiệp - tiểu thủ công nghiệp Thị xã Kiến Tường": [
+    "- tieu thu cong nghiep Thi xa Kien Tuong Industrial Park",
+    "- tieu thu cong nghiep Thi xa Kien Tuong"
+   ],
+   "Khu công nghiệp Prodezi": [
+    "Prodezi Industrial Park",
+    "Prodezi"
+   ],
+   "Khu công nghiệp Tandoland": [
+    "Tandoland Industrial Park",
+    "Tandoland"
+   ],
+   "Khu công nghiệp Hoàng Lộc": [
+    "Hoang Loc Industrial Park",
+    "Hoang Loc"
+   ],
+   "Khu công nghiệp Thế Kỷ": [
+    "The Ky Industrial Park",
+    "The Ky"
+   ],
+   "Khu công nghiệp Quốc tế Trường Hải": [
+    "Quoc te Truong Hai Industrial Park",
+    "Quoc te Truong Hai"
+   ],
+   "Khu Chế xuất và Công nghiệp Linh Trung 3": [
+    "Linh Trung 3 Export Processing and Industrial Zone",
+    "Linh Trung 3",
+    "Linh Trung III Export Processing and Industrial Zone",
+    "Linh Trung III"
+   ],
+   "Khu công nghiệp Trảng Bàng": [
+    "Trang Bang Industrial Park",
+    "Trang Bang"
+   ],
+   "Khu công nghiệp Thành Thành Công (Bourbon An Hòa)": [
+    "Thanh Thanh Cong (Bourbon An Hoa) Industrial Park",
+    "Thanh Thanh Cong (Bourbon An Hoa)",
+    "Thanh Thanh Cong Industrial Park",
+    "Thanh Thanh Cong"
+   ],
+   "Khu công nghiệp Phước Đông (Bời Lời) giai đoạn 1": [
+    "Phuoc Dong (Boi Loi) giai doan 1 Industrial Park",
+    "Phuoc Dong (Boi Loi) giai doan 1",
+    "Phuoc Dong giai doan 1 Industrial Park",
+    "Phuoc Dong giai doan 1",
+    "Phuoc Dong giai doan I Industrial Park",
+    "Phuoc Dong giai doan I"
+   ],
+   "Khu công nghiệp Phước Đông (Bời Lời) giai đoạn 2": [
+    "Phuoc Dong (Boi Loi) giai doan 2 Industrial Park",
+    "Phuoc Dong (Boi Loi) giai doan 2",
+    "Phuoc Dong giai doan 2 Industrial Park",
+    "Phuoc Dong giai doan 2",
+    "Phuoc Dong giai doan II Industrial Park",
+    "Phuoc Dong giai doan II"
+   ],
+   "Khu công nghiệp Chà Là": [
+    "Cha La Industrial Park",
+    "Cha La"
+   ],
+   "Khu công nghiệp Đại An Sài Gòn (số 4)": [
+    "Dai An Sai Gon (so 4) Industrial Park",
+    "Dai An Sai Gon (so 4)",
+    "Dai An Sai Gon Industrial Park",
+    "Dai An Sai Gon"
+   ],
+   "Khu công nghiệp dệt may và Công nghiệp hỗ trợ TMTC (số 1 A)": [
+    "det may va Cong nghiep ho tro TMTC (so 1 A) Industrial Park",
+    "det may va Cong nghiep ho tro TMTC (so 1 A)",
+    "det may va Cong nghiep ho tro TMTC Industrial Park",
+    "det may va Cong nghiep ho tro TMTC"
+   ],
+   "Khu công nghiệp An Phú (số 2 A)": [
+    "An Phu (so 2 A) Industrial Park",
+    "An Phu (so 2 A)",
+    "An Phu Industrial Park",
+    "An Phu"
+   ],
+   "Khu công nghiệp số 2 B": [
+    "so 2 B Industrial Park",
+    "so 2 B",
+    "so II B Industrial Park",
+    "so II B"
+   ],
+   "Khu công nghiệp số 1 B": [
+    "so 1 B Industrial Park",
+    "so 1 B",
+    "so I B Industrial Park",
+    "so I B"
+   ],
+   "Khu công nghiệp số 3": [
+    "so 3 Industrial Park",
+    "so 3",
+    "so III Industrial Park",
+    "so III"
+   ],
+   "Khu công nghiệp Hiệp Thạnh": [
+    "Hiep Thanh Industrial Park",
+    "Hiep Thanh"
+   ],
+   "Khu công nghiệp Thanh Điền": [
+    "Thanh Dien Industrial Park",
+    "Thanh Dien"
+   ]
+  },
+  "Cần Thơ": {
+   "Khu công nghiệp Trà Nóc 1": [
+    "Tra Noc 1 Industrial Park",
+    "Tra Noc 1",
+    "Tra Noc I Industrial Park",
+    "Tra Noc I"
+   ],
+   "Khu công nghiệp Trà Nóc 2": [
+    "Tra Noc 2 Industrial Park",
+    "Tra Noc 2",
+    "Tra Noc II Industrial Park",
+    "Tra Noc II"
+   ],
+   "Khu công nghiệp Hưng Phú 1B": [
+    "Hung Phu 1B Industrial Park",
+    "Hung Phu 1B"
+   ],
+   "Khu công nghiệp BMC - Hưng Phú 2A": [
+    "BMC - Hung Phu 2A Industrial Park",
+    "BMC - Hung Phu 2A"
+   ],
+   "Khu công nghiệp Hưng Phú 2B": [
+    "Hung Phu 2B Industrial Park",
+    "Hung Phu 2B"
+   ],
+   "Khu công nghiệp Thốt Nốt 1": [
+    "Thot Not 1 Industrial Park",
+    "Thot Not 1",
+    "Thot Not I Industrial Park",
+    "Thot Not I"
+   ],
+   "Khu công nghiệp Thốt Nốt 2": [
+    "Thot Not 2 Industrial Park",
+    "Thot Not 2",
+    "Thot Not II Industrial Park",
+    "Thot Not II"
+   ],
+   "Khu công nghiệp hữu nghị Việt Nam - Nhật Bản": [
+    "huu nghi Viet Nam - Nhat Ban Industrial Park",
+    "huu nghi Viet Nam - Nhat Ban"
+   ],
+   "Khu công nghiệp Ô Môn 1": [
+    "O Mon 1 Industrial Park",
+    "O Mon 1",
+    "O Mon I Industrial Park",
+    "O Mon I"
+   ],
+   "Khu công nghiệp Ô Môn 2": [
+    "O Mon 2 Industrial Park",
+    "O Mon 2",
+    "O Mon II Industrial Park",
+    "O Mon II"
+   ],
+   "Khu công nghiệp Bắc Ô Môn": [
+    "Bac O Mon Industrial Park",
+    "Bac O Mon"
+   ],
+   "Khu công nghiệp An Nghiệp": [
+    "An Nghiep Industrial Park",
+    "An Nghiep"
+   ],
+   "Khu công nghiệp Trần Đề": [
+    "Tran De Industrial Park",
+    "Tran De"
+   ],
+   "Khu công nghiệp Sông Hậu": [
+    "Song Hau Industrial Park",
+    "Song Hau"
+   ],
+   "Khu công nghiệp Đại Ngãi": [
+    "Dai Ngai Industrial Park",
+    "Dai Ngai"
+   ],
+   "Khu công nghiệp Mỹ Thanh": [
+    "My Thanh Industrial Park",
+    "My Thanh"
+   ],
+   "Khu công nghiệp Ngã Năm": [
+    "Nga Nam Industrial Park",
+    "Nga Nam"
+   ],
+   "Khu công nghiệp Tân Phú Thạnh": [
+    "Tan Phu Thanh Industrial Park",
+    "Tan Phu Thanh"
+   ]
+  },
+  "Vĩnh Long": {
+   "Khu công nghiệp An Hiệp": [
+    "An Hiep Industrial Park",
+    "An Hiep"
+   ],
+   "Khu công nghiệp Giao Long": [
+    "Giao Long Industrial Park",
+    "Giao Long"
+   ],
+   "Khu công nghiệp Phú Thuận": [
+    "Phu Thuan Industrial Park",
+    "Phu Thuan"
+   ],
+   "Khu công nghiệp Long Đức": [
+    "Long Duc Industrial Park",
+    "Long Duc"
+   ],
+   "Khu công nghiệp Cầu Quan": [
+    "Cau Quan Industrial Park",
+    "Cau Quan"
+   ],
+   "Khu công nghiệp Cổ Chiên": [
+    "Co Chien Industrial Park",
+    "Co Chien"
+   ],
+   "Khu công nghiệp Định An": [
+    "Dinh An Industrial Park",
+    "Dinh An"
+   ],
+   "Khu công nghiệp Đôn Xuân – Đôn Châu": [
+    "Don Xuan – Don Chau Industrial Park",
+    "Don Xuan – Don Chau"
+   ],
+   "Khu công nghiệp Ngũ Lạc": [
+    "Ngu Lac Industrial Park",
+    "Ngu Lac"
+   ],
+   "Khu công nghiệp An Định": [
+    "An Dinh Industrial Park",
+    "An Dinh"
+   ],
+   "Khu công nghiệp Bình Tân": [
+    "Binh Tan Industrial Park",
+    "Binh Tan"
+   ],
+   "Khu công nghiệp Đông Bình": [
+    "Dong Binh Industrial Park",
+    "Dong Binh"
+   ],
+   "Khu công nghiệp Hòa Phú giai đoạn 1": [
+    "Hoa Phu giai doan 1 Industrial Park",
+    "Hoa Phu giai doan 1",
+    "Hoa Phu giai doan I Industrial Park",
+    "Hoa Phu giai doan I"
+   ],
+   "Khu công nghiệp Hòa Phú giai đoạn 2": [
+    "Hoa Phu giai doan 2 Industrial Park",
+    "Hoa Phu giai doan 2",
+    "Hoa Phu giai doan II Industrial Park",
+    "Hoa Phu giai doan II"
+   ],
+   "Khu công nghiệp Bình Minh": [
+    "Binh Minh Industrial Park",
+    "Binh Minh"
+   ]
+  },
+  "Đồng Tháp": {
+   "Khu công nghiệp Mỹ Tho": [
+    "My Tho Industrial Park",
+    "My Tho"
+   ],
+   "Khu công nghiệp Tân Hương": [
+    "Tan Huong Industrial Park",
+    "Tan Huong"
+   ],
+   "Khu công nghiệp Long Giang": [
+    "Long Giang Industrial Park",
+    "Long Giang"
+   ],
+   "Khu công nghiệp Soài Rạp": [
+    "Soai Rap Industrial Park",
+    "Soai Rap"
+   ],
+   "Khu công nghiệp Tân Phước 1": [
+    "Tan Phuoc 1 Industrial Park",
+    "Tan Phuoc 1",
+    "Tan Phuoc I Industrial Park",
+    "Tan Phuoc I"
+   ],
+   "Khu công nghiệp Bình Đông": [
+    "Binh Dong Industrial Park",
+    "Binh Dong"
+   ],
+   "Khu công nghiệp Sa Đéc - Khu A1": [
+    "Sa Dec - Khu A1 Industrial Park",
+    "Sa Dec - Khu A1"
+   ],
+   "Khu công nghiệp Sa Đéc - Khu A2": [
+    "Sa Dec - Khu A2 Industrial Park",
+    "Sa Dec - Khu A2"
+   ],
+   "Khu công nghiệp Sa Đéc - Khu C": [
+    "Sa Dec - Khu C Industrial Park",
+    "Sa Dec - Khu C"
+   ],
+   "Khu công nghiệp Sa Đéc - Khu C mở rộng": [
+    "Sa Dec - Khu C mo rong Industrial Park",
+    "Sa Dec - Khu C mo rong"
+   ],
+   "Khu công nghiệp Trần Quốc Toản": [
+    "Tran Quoc Toan Industrial Park",
+    "Tran Quoc Toan"
+   ],
+   "Khu công nghiệp Trần Quốc Toản mở rộng": [
+    "Tran Quoc Toan mo rong Industrial Park",
+    "Tran Quoc Toan mo rong"
+   ],
+   "Khu công nghiệp Sông Hậu": [
+    "Song Hau Industrial Park",
+    "Song Hau"
+   ],
+   "Khu công nghiệp Sông Hậu 2": [
+    "Song Hau 2 Industrial Park",
+    "Song Hau 2",
+    "Song Hau II Industrial Park",
+    "Song Hau II"
+   ],
+   "Khu công nghệ cao Lai Vung - Đồng Tháp": [
+    "Lai Vung - Dong Thap Hi-Tech Park",
+    "Lai Vung - Dong Thap"
+   ],
+   "Khu công nghiệp Tân Kiều": [
+    "Tan Kieu Industrial Park",
+    "Tan Kieu"
+   ],
+   "Khu công nghiệp Ba Sao": [
+    "Ba Sao Industrial Park",
+    "Ba Sao"
+   ],
+   "Khu công nghiệp Trường Xuân – Hưng Thạnh": [
+    "Truong Xuan – Hung Thanh Industrial Park",
+    "Truong Xuan – Hung Thanh"
+   ]
+  },
+  "Cà Mau": {
+   "Khu công nghiệp Trà Kha": [
+    "Tra Kha Industrial Park",
+    "Tra Kha"
+   ],
+   "Khu công nghiệp Láng Trâm": [
+    "Lang Tram Industrial Park",
+    "Lang Tram"
+   ],
+   "Khu công nghiệp Ninh Quới": [
+    "Ninh Quoi Industrial Park",
+    "Ninh Quoi"
+   ],
+   "Khu công nghiệp Khánh An": [
+    "Khanh An Industrial Park",
+    "Khanh An"
+   ],
+   "Khu công nghiệp Hòa Trung": [
+    "Hoa Trung Industrial Park",
+    "Hoa Trung"
+   ],
+   "Khu công nghiệp Sông Đốc phía Bắc": [
+    "Song Doc phia Bac Industrial Park",
+    "Song Doc phia Bac",
+    "Song Doc Industrial Park",
+    "Song Doc"
+   ],
+   "Khu công nghiệp Sông Đốc phía Nam": [
+    "Song Doc phia Nam Industrial Park",
+    "Song Doc phia Nam",
+    "Song Doc Industrial Park",
+    "Song Doc"
+   ],
+   "Khu công nghiệp Năm Căn 1": [
+    "Nam Can 1 Industrial Park",
+    "Nam Can 1",
+    "Nam Can I Industrial Park",
+    "Nam Can I"
+   ],
+   "Khu công nghiệp Năm Căn 2": [
+    "Nam Can 2 Industrial Park",
+    "Nam Can 2",
+    "Nam Can II Industrial Park",
+    "Nam Can II"
+   ]
+  },
+  "An Giang": {
+   "Khu công nghiệp Thuận Yên (Rạch Vược)": [
+    "Thuan Yen (Rach Vuoc) Industrial Park",
+    "Thuan Yen (Rach Vuoc)",
+    "Thuan Yen Industrial Park",
+    "Thuan Yen"
+   ],
+   "Khu công nghiệp Thạnh Lộc giai đoạn 1": [
+    "Thanh Loc giai doan 1 Industrial Park",
+    "Thanh Loc giai doan 1",
+    "Thanh Loc giai doan I Industrial Park",
+    "Thanh Loc giai doan I"
+   ],
+   "Khu công nghiệp Thạnh Lộc giai đoạn 2": [
+    "Thanh Loc giai doan 2 Industrial Park",
+    "Thanh Loc giai doan 2",
+    "Thanh Loc giai doan II Industrial Park",
+    "Thanh Loc giai doan II"
+   ],
+   "Khu công nghiệp Xẻo Rô": [
+    "Xeo Ro Industrial Park",
+    "Xeo Ro"
+   ],
+   "Khu công nghiệp Tắc Cậu": [
+    "Tac Cau Industrial Park",
+    "Tac Cau"
+   ],
+   "Khu công nghiệp Kiên Lương 2": [
+    "Kien Luong 2 Industrial Park",
+    "Kien Luong 2",
+    "Kien Luong II Industrial Park",
+    "Kien Luong II"
+   ],
+   "Khu công nghiệp Bình Long": [
+    "Binh Long Industrial Park",
+    "Binh Long"
+   ],
+   "Khu công nghiệp Bình Long mở rộng": [
+    "Binh Long mo rong Industrial Park",
+    "Binh Long mo rong"
+   ],
+   "Khu công nghiệp Bình Hòa": [
+    "Binh Hoa Industrial Park",
+    "Binh Hoa"
+   ],
+   "Khu công nghiệp Bình Hòa mở rộng 1": [
+    "Binh Hoa mo rong 1 Industrial Park",
+    "Binh Hoa mo rong 1",
+    "Binh Hoa mo rong I Industrial Park",
+    "Binh Hoa mo rong I"
+   ],
+   "Khu công nghiệp Bình Hòa mở rộng 2": [
+    "Binh Hoa mo rong 2 Industrial Park",
+    "Binh Hoa mo rong 2",
+    "Binh Hoa mo rong II Industrial Park",
+    "Binh Hoa mo rong II"
+   ],
+   "Khu công nghiệp Xuân Tô": [
+    "Xuan To Industrial Park",
+    "Xuan To"
+   ],
+   "Khu công nghiệp Vàm Cống": [
+    "Vam Cong Industrial Park",
+    "Vam Cong"
+   ],
+   "Khu công nghiệp Hội An": [
+    "Hoi An Industrial Park",
+    "Hoi An"
+   ]
+  },
+  "Cao Bằng": {
+   "Khu công nghiệp Chu Trinh": [
+    "Chu Trinh Industrial Park",
+    "Chu Trinh"
+   ]
+  },
+  "Điện Biên": {
+   "Khu công nghiệp Tây Bắc": [
+    "Tay Bac Industrial Park",
+    "Tay Bac"
+   ]
+  },
+  "Hà Tĩnh": {
+   "Khu công nghiệp Gia Lách": [
+    "Gia Lach Industrial Park",
+    "Gia Lach"
+   ],
+   "Khu công nghiệp Hạ Vàng": [
+    "Ha Vang Industrial Park",
+    "Ha Vang"
+   ],
+   "Khu công nghiệp Đại Kim (Cầu Treo)": [
+    "Dai Kim (Cau Treo) Industrial Park",
+    "Dai Kim (Cau Treo)",
+    "Dai Kim Industrial Park",
+    "Dai Kim"
+   ],
+   "Khu công nghiệp Mộc Hương": [
+    "Moc Huong Industrial Park",
+    "Moc Huong"
+   ],
+   "Khu công nghiệp Formosa Hà Tĩnh": [
+    "Formosa Ha Tinh Industrial Park",
+    "Formosa Ha Tinh"
+   ],
+   "Khu công nghiệp dịch vụ hậu cảng Vũng Áng": [
+    "dich vu hau cang Vung Ang Industrial Park",
+    "dich vu hau cang Vung Ang"
+   ],
+   "Khu công nghiệp đóng tàu Kỳ Anh": [
+    "dong tau Ky Anh Industrial Park",
+    "dong tau Ky Anh"
+   ],
+   "Khu công nghiệp Vũng Áng 1": [
+    "Vung Ang 1 Industrial Park",
+    "Vung Ang 1",
+    "Vung Ang I Industrial Park",
+    "Vung Ang I"
+   ],
+   "Khu công nghiệp Phú Vinh": [
+    "Phu Vinh Industrial Park",
+    "Phu Vinh"
+   ],
+   "Khu công nghiệp Hoành Sơn": [
+    "Hoanh Son Industrial Park",
+    "Hoanh Son"
+   ]
+  },
+  "Lai Châu": {
+   "Khu công nghiệp Mường So": [
+    "Muong So Industrial Park",
+    "Muong So"
+   ],
+   "Khu công nghiệp Tam Đường": [
+    "Tam Duong Industrial Park",
+    "Tam Duong"
+   ]
+  },
+  "Lạng Sơn": {
+   "Khu công nghiệp Đồng Bành": [
+    "Dong Banh Industrial Park",
+    "Dong Banh"
+   ],
+   "Khu công nghiệp Hồng Phong": [
+    "Hong Phong Industrial Park",
+    "Hong Phong"
+   ]
+  },
+  "Nghệ An": {
+   "Khu công nghiệp Bắc Vinh": [
+    "Bac Vinh Industrial Park",
+    "Bac Vinh"
+   ],
+   "Khu công nghiệp VSIP Nghệ An": [
+    "VSIP Nghe An Industrial Park",
+    "VSIP Nghe An"
+   ],
+   "Khu công nghiệp Hoàng Mai 1": [
+    "Hoang Mai 1 Industrial Park",
+    "Hoang Mai 1",
+    "Hoang Mai I Industrial Park",
+    "Hoang Mai I"
+   ],
+   "Khu công nghiệp Hoàng Mai 2": [
+    "Hoang Mai 2 Industrial Park",
+    "Hoang Mai 2",
+    "Hoang Mai II Industrial Park",
+    "Hoang Mai II"
+   ],
+   "Khu công nghiệp Wha 1 Nghệ An": [
+    "Wha 1 Nghe An Industrial Park",
+    "Wha 1 Nghe An",
+    "Wha I Nghe An Industrial Park",
+    "Wha I Nghe An"
+   ],
+   "Khu công nghiệp Đông Hồi": [
+    "Dong Hoi Industrial Park",
+    "Dong Hoi"
+   ],
+   "Khu công nghiệp Thọ Lộc A": [
+    "Tho Loc A Industrial Park",
+    "Tho Loc A"
+   ],
+   "Khu công nghiệp Thọ Lộc B": [
+    "Tho Loc B Industrial Park",
+    "Tho Loc B"
+   ],
+   "Khu công nghiệp Thọ Lộc C": [
+    "Tho Loc C Industrial Park",
+    "Tho Loc C"
+   ],
+   "Khu công nghiệp Nam Cấm A": [
+    "Nam Cam A Industrial Park",
+    "Nam Cam A"
+   ],
+   "Khu công nghiệp Nam Cấm B": [
+    "Nam Cam B Industrial Park",
+    "Nam Cam B"
+   ],
+   "Khu công nghiệp Nam Cấm C": [
+    "Nam Cam C Industrial Park",
+    "Nam Cam C"
+   ],
+   "Khu công nghiệp Nam Cấm D": [
+    "Nam Cam D Industrial Park",
+    "Nam Cam D"
+   ],
+   "Khu công nghiệp Tân Kỳ": [
+    "Tan Ky Industrial Park",
+    "Tan Ky"
+   ],
+   "Khu công nghiệp Nghĩa Đàn": [
+    "Nghia Dan Industrial Park",
+    "Nghia Dan"
+   ],
+   "Khu công nghiệp Sông Dinh": [
+    "Song Dinh Industrial Park",
+    "Song Dinh"
+   ],
+   "Khu công nghiệp Phủ Quỳ": [
+    "Phu Quy Industrial Park",
+    "Phu Quy"
+   ],
+   "Khu công nghiệp Tri Lễ": [
+    "Tri Le Industrial Park",
+    "Tri Le"
+   ],
+   "Khu công nghệ cao Nghệ An": [
+    "Nghe An Hi-Tech Park"
+   ]
+  },
+  "Quảng Ninh": {
+   "Khu công nghiệp Cái Lân": [
+    "Cai Lan Industrial Park",
+    "Cai Lan"
+   ],
+   "Khu công nghiệp Hải Yên": [
+    "Hai Yen Industrial Park",
+    "Hai Yen"
+   ],
+   "Khu công nghiệp Việt Hưng 1": [
+    "Viet Hung 1 Industrial Park",
+    "Viet Hung 1",
+    "Viet Hung I Industrial Park",
+    "Viet Hung I"
+   ],
+   "Khu công nghiệp Thành Công Hạ Long (Việt Hưng 2)": [
+    "Thanh Cong Ha Long (Viet Hung 2) Industrial Park",
+    "Thanh Cong Ha Long (Viet Hung 2)",
+    "Thanh Cong Ha Long Industrial Park",
+    "Thanh Cong Ha Long"
+   ],
+   "Khu công nghiệp Đông Mai": [
+    "Dong Mai Industrial Park",
+    "Dong Mai"
+   ],
+   "Khu công nghiệp Phương Nam": [
+    "Phuong Nam Industrial Park",
+    "Phuong Nam"
+   ],
+   "Khu công nghiệp Deep C Quảng Ninh 1 (Nam Tiền Phong - Đầm Nhà Mạc)": [
+    "Deep C Quang Ninh 1 (Nam Tien Phong - Dam Nha Mac) Industrial Park",
+    "Deep C Quang Ninh 1 (Nam Tien Phong - Dam Nha Mac)",
+    "Deep C Quang Ninh 1 Industrial Park",
+    "Deep C Quang Ninh 1",
+    "Deep C Quang Ninh I Industrial Park",
+    "Deep C Quang Ninh I"
+   ],
+   "Khu công nghiệp Deep C Quảng Ninh 2 (Bắc Tiền Phong - Đầm Nhà Mạc)": [
+    "Deep C Quang Ninh 2 (Bac Tien Phong - Dam Nha Mac) Industrial Park",
+    "Deep C Quang Ninh 2 (Bac Tien Phong - Dam Nha Mac)",
+    "Deep C Quang Ninh 2 Industrial Park",
+    "Deep C Quang Ninh 2",
+    "Deep C Quang Ninh II Industrial Park",
+    "Deep C Quang Ninh II"
+   ],
+   "Khu công nghiệp Đông Triều": [
+    "Dong Trieu Industrial Park",
+    "Dong Trieu"
+   ],
+   "Khu công nghiệp Texhong Hải Hà": [
+    "Texhong Hai Ha Industrial Park",
+    "Texhong Hai Ha"
+   ],
+   "Khu công nghiệp Hoành Bồ": [
+    "Hoanh Bo Industrial Park",
+    "Hoanh Bo"
+   ],
+   "Khu công nghiệp Tiên Yên": [
+    "Tien Yen Industrial Park",
+    "Tien Yen"
+   ],
+   "Khu công nghiệp Amata Sông Khoai": [
+    "Amata Song Khoai Industrial Park",
+    "Amata Song Khoai"
+   ],
+   "Khu công nghiệp Song Phương": [
+    "Song Phuong Industrial Park",
+    "Song Phuong"
+   ]
+  },
+  "Thanh Hóa": {
+   "Khu công nghiệp Lễ Môn": [
+    "Le Mon Industrial Park",
+    "Le Mon"
+   ],
+   "Khu công nghiệp Đình Hương - Tây Bắc Ga": [
+    "Dinh Huong - Tay Bac Ga Industrial Park",
+    "Dinh Huong - Tay Bac Ga"
+   ],
+   "Khu công nghiệp Bỉm Sơn - A phía Bắc": [
+    "Bim Son - A phia Bac Industrial Park",
+    "Bim Son - A phia Bac",
+    "Bim Son - A Industrial Park",
+    "Bim Son - A"
+   ],
+   "Khu công nghiệp Bỉm Sơn - A phía Nam (Kovipark)": [
+    "Bim Son - A phia Nam (Kovipark) Industrial Park",
+    "Bim Son - A phia Nam (Kovipark)",
+    "Bim Son - A phia Nam Industrial Park",
+    "Bim Son - A phia Nam",
+    "Bim Son - A Industrial Park",
+    "Bim Son - A"
+   ],
+   "Khu công nghiệp Bỉm Sơn - B": [
+    "Bim Son - B Industrial Park",
+    "Bim Son - B"
+   ],
+   "Khu công nghiệp Lam Sơn - Sao Vàng": [
+    "Lam Son - Sao Vang Industrial Park",
+    "Lam Son - Sao Vang"
+   ],
+   "Khu công nghiệp Hoàng Long": [
+    "Hoang Long Industrial Park",
+    "Hoang Long"
+   ],
+   "Khu công nghiệp Bãi Trành": [
+    "Bai Tranh Industrial Park",
+    "Bai Tranh"
+   ],
+   "Khu công nghiệp Ngọc Lặc": [
+    "Ngoc Lac Industrial Park",
+    "Ngoc Lac"
+   ],
+   "Khu công nghiệp Thạch Quảng": [
+    "Thach Quang Industrial Park",
+    "Thach Quang"
+   ],
+   "Khu công nghiệp Lọc hóa dầu Nghi Sơn": [
+    "Loc hoa dau Nghi Son Industrial Park",
+    "Loc hoa dau Nghi Son"
+   ],
+   "Khu công nghiệp số 1 - Nghi Sơn": [
+    "so 1 - Nghi Son Industrial Park",
+    "so 1 - Nghi Son",
+    "so I - Nghi Son Industrial Park",
+    "so I - Nghi Son"
+   ],
+   "Khu công nghiệp số 2 - Nghi Sơn": [
+    "so 2 - Nghi Son Industrial Park",
+    "so 2 - Nghi Son",
+    "so II - Nghi Son Industrial Park",
+    "so II - Nghi Son"
+   ],
+   "Khu công nghiệp số 3 - Nghi Sơn (công nghiệp thép)": [
+    "so 3 - Nghi Son (cong nghiep thep) Industrial Park",
+    "so 3 - Nghi Son (cong nghiep thep)",
+    "so 3 - Nghi Son Industrial Park",
+    "so 3 - Nghi Son",
+    "so III - Nghi Son Industrial Park",
+    "so III - Nghi Son"
+   ],
+   "Khu công nghiệp số 4 - Nghi Sơn (công nghiệp cơ khí và lắp ráp động cơ)": [
+    "so 4 - Nghi Son (cong nghiep co khi va lap rap dong co) Industrial Park",
+    "so 4 - Nghi Son (cong nghiep co khi va lap rap dong co)",
+    "so 4 - Nghi Son Industrial Park",
+    "so 4 - Nghi Son",
+    "so IV - Nghi Son Industrial Park",
+    "so IV - Nghi Son"
+   ],
+   "Khu công nghiệp số 5 - Nghi Sơn": [
+    "so 5 - Nghi Son Industrial Park",
+    "so 5 - Nghi Son",
+    "so V - Nghi Son Industrial Park",
+    "so V - Nghi Son"
+   ],
+   "Khu công nghiệp luyện kim Nghi Sơn": [
+    "luyen kim Nghi Son Industrial Park",
+    "luyen kim Nghi Son"
+   ]
+  },
+  "Sơn La": {
+   "Khu công nghiệp Mai Sơn": [
+    "Mai Son Industrial Park",
+    "Mai Son"
+   ]
+  },
+  "Thành phố Hà Nội": {
+   "Khu công nghiệp Bắc Thăng Long (Thăng Long 1)": [
+    "Bac Thang Long (Thang Long 1) Industrial Park",
+    "Bac Thang Long (Thang Long 1)",
+    "Bac Thang Long Industrial Park",
+    "Bac Thang Long"
+   ],
+   "Khu công nghiệp Nội Bài": [
+    "Noi Bai Industrial Park",
+    "Noi Bai"
+   ],
+   "Khu công nghiệp Nội Bài mở rộng": [
+    "Noi Bai mo rong Industrial Park",
+    "Noi Bai mo rong"
+   ],
+   "Khu công nghiệp Sài Đồng B": [
+    "Sai Dong B Industrial Park",
+    "Sai Dong B"
+   ],
+   "Khu công nghiệp Hà Nội - Đài Tư": [
+    "Ha Noi - Dai Tu Industrial Park",
+    "Ha Noi - Dai Tu"
+   ],
+   "Khu công nghiệp Nam Thăng Long": [
+    "Nam Thang Long Industrial Park",
+    "Nam Thang Long"
+   ],
+   "Khu công nghiệp Thạch Thất - Quốc Oai": [
+    "Thach That - Quoc Oai Industrial Park",
+    "Thach That - Quoc Oai"
+   ],
+   "Khu công nghiệp Phú Nghĩa": [
+    "Phu Nghia Industrial Park",
+    "Phu Nghia"
+   ],
+   "Khu công nghiệp Quang Minh 1": [
+    "Quang Minh 1 Industrial Park",
+    "Quang Minh 1",
+    "Quang Minh I Industrial Park",
+    "Quang Minh I"
+   ],
+   "Khu nhà xưởng Nam Xương": [
+    "Nam Xuong Factory Park",
+    "Nam Xuong"
+   ],
+   "Khu nhà xưởng Ngân Giang": [
+    "Ngan Giang Factory Park",
+    "Ngan Giang"
+   ],
+   "Khu công nghiệp Quang Minh 2": [
+    "Quang Minh 2 Industrial Park",
+    "Quang Minh 2",
+    "Quang Minh II Industrial Park",
+    "Quang Minh II"
+   ],
+   "Khu công nghiệp Phụng Hiệp": [
+    "Phung Hiep Industrial Park",
+    "Phung Hiep"
+   ],
+   "Khu công nghiệp Hỗ trợ Nam Hà Nội (Hanssip)": [
+    "Ho tro Nam Ha Noi (Hanssip) Industrial Park",
+    "Ho tro Nam Ha Noi (Hanssip)",
+    "Ho tro Nam Ha Noi Industrial Park",
+    "Ho tro Nam Ha Noi"
+   ],
+   "Khu công nghiệp Bắc Thường Tín": [
+    "Bac Thuong Tin Industrial Park",
+    "Bac Thuong Tin"
+   ],
+   "Khu công nghiệp sạch DĐK Sóc Sơn": [
+    "sach DDK Soc Son Industrial Park",
+    "sach DDK Soc Son"
+   ],
+   "Khu công nghệ cao sinh học Hà Nội (Habiotech)": [
+    "Ha Noi (Habiotech) Biotechnology Hi-Tech Park",
+    "Ha Noi (Habiotech)"
+   ],
+   "Khu công viên công nghệ phần mềm Hà Nội (Hanel)": [
+    "Khu cong vien cong nghe phan mem Ha Noi (Hanel)",
+    "Khu cong vien cong nghe phan mem Ha Noi"
+   ],
+   "Khu công nghiệp Văn Minh": [
+    "Van Minh Industrial Park",
+    "Van Minh"
+   ],
+   "Khu công nghệ cao Hòa Lạc": [
+    "Hoa Lac Hi-Tech Park",
+    "Hoa Lac"
+   ],
+   "Khu công nghiệp Đông Anh": [
+    "Dong Anh Industrial Park",
+    "Dong Anh"
+   ]
+  },
+  "Thành phố Huế": {
+   "Khu công nghiệp Phú Bài (giai đoạn 1 và 2)": [
+    "Phu Bai (giai doan 1 va 2) Industrial Park",
+    "Phu Bai (giai doan 1 va 2)",
+    "Phu Bai Industrial Park",
+    "Phu Bai"
+   ],
+   "Khu công nghiệp Phú Bài giai đoạn 3": [
+    "Phu Bai giai doan 3 Industrial Park",
+    "Phu Bai giai doan 3",
+    "Phu Bai giai doan III Industrial Park",
+    "Phu Bai giai doan III"
+   ],
+   "Khu công nghiệp Phú Bài giai đoạn 4": [
+    "Phu Bai giai doan 4 Industrial Park",
+    "Phu Bai giai doan 4",
+    "Phu Bai giai doan IV Industrial Park",
+    "Phu Bai giai doan IV"
+   ],
+   "Khu công nghiệp Phong Điền A": [
+    "Phong Dien A Industrial Park",
+    "Phong Dien A"
+   ],
+   "Khu công nghiệp Phong Điền B": [
+    "Phong Dien B Industrial Park",
+    "Phong Dien B"
+   ],
+   "Khu công nghiệp Phong Điền C (Hàn Quốc)": [
+    "Phong Dien C (Han Quoc) Industrial Park",
+    "Phong Dien C (Han Quoc)",
+    "Phong Dien C Industrial Park",
+    "Phong Dien C"
+   ],
+   "Khu công nghiệp Phong Điền mở rộng": [
+    "Phong Dien mo rong Industrial Park",
+    "Phong Dien mo rong"
+   ],
+   "Khu công nghiệp Tứ Hạ": [
+    "Tu Ha Industrial Park",
+    "Tu Ha"
+   ],
+   "Khu công nghiệp La Sơn": [
+    "La Son Industrial Park",
+    "La Son"
+   ],
+   "Khu công nghiệp số 1 phía Tây và khu phi thuế quan Sài Gòn - Chân Mây": [
+    "so 1 phia Tay va khu phi thue quan Sai Gon - Chan May Industrial Park",
+    "so 1 phia Tay va khu phi thue quan Sai Gon - Chan May",
+    "so I phia Tay va khu phi thue quan Sai Gon - Chan May Industrial Park",
+    "so I phia Tay va khu phi thue quan Sai Gon - Chan May"
+   ],
+   "Khu công nghiệp số 1 phía Đông Chân Mây - Lăng Cô": [
+    "so 1 phia Dong Chan May - Lang Co Industrial Park",
+    "so 1 phia Dong Chan May - Lang Co",
+    "so I phia Dong Chan May - Lang Co Industrial Park",
+    "so I phia Dong Chan May - Lang Co"
+   ],
+   "Khu công nghiệp số 2 Chân Mây - Lăng Cô": [
+    "so 2 Chan May - Lang Co Industrial Park",
+    "so 2 Chan May - Lang Co",
+    "so II Chan May - Lang Co Industrial Park",
+    "so II Chan May - Lang Co"
+   ],
+   "Khu công nghệ cao Chân Mây - Lăng Cô": [
+    "Chan May - Lang Co Hi-Tech Park",
+    "Chan May - Lang Co"
+   ],
+   "Khu công nghiệp Quảng Vinh": [
+    "Quang Vinh Industrial Park",
+    "Quang Vinh"
+   ],
+   "Khu công nghiệp Phú Đa": [
+    "Phu Da Industrial Park",
+    "Phu Da"
+   ]
+  }
+ }
+}

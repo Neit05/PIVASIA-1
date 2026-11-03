@@ -1,0 +1,14 @@
+source_reliability:
+  OFFICIAL_GOVERNMENT: 0.95
+  OFFICIAL_PARK_WEBSITE: 0.90
+  NEWS: 0.75
+  UNKNOWN: 0.40
+confidence_weights:
+  extraction: 0.30
+  evidence: 0.20
+  source: 0.20
+  completeness: 0.15
+  entity_match: 0.15
+thresholds:
+  high: 0.85
+  medium: 0.65

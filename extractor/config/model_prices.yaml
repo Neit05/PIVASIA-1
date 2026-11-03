@@ -1,0 +1,28 @@
+# Giá OpenAI (USD / 1 triệu token) dùng để ƯỚC TÍNH chi phí trong response `usage.estimated_cost_usd`.
+# Đây là giá niêm yết theo hiểu biết lúc viết — CẦN ĐỐI CHIẾU với https://openai.com/api/pricing
+# và sửa lại khi giá thay đổi. Model không có trong bảng -> estimated_cost_usd = null.
+model_prices:
+  gpt-4o-mini:
+    input: 0.15
+    cached_input: 0.075  # đối chiếu developers.openai.com/api/docs/models/gpt-4o-mini 2026-10-16
+    output: 0.60
+  # Đối chiếu developers.openai.com/api/docs/pricing 2026-10-17 (request ≤ 272K token). Model suy luận: token suy luận
+  # tính giá output. Giá ghi cache (Luna 0.125, Sol 2.50) chưa tính trong ước tính.
+  gpt-6-luna:
+    input: 0.10
+    cached_input: 0.01
+    output: 0.50
+  gpt-6.1-sol:
+    input: 2.00
+    cached_input: 0.10
+    output: 10.00
+  gpt-6-astra:
+    input: 10.00
+    cached_input: 1.00
+    output: 50.00
+  gpt-4.1-mini:
+    input: 0.40
+    output: 1.60
+  gpt-4.1:
+    input: 2.00
+    output: 8.00
