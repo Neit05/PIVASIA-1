@@ -75,6 +75,8 @@ class IndustrialExtractionResult(BaseModel):
     input_filter: InputFilterStats | None = None
     # Nhật ký các ảnh đã đọc khi tìm bản đồ quy hoạch (loại ảnh, tên khu trên ảnh, có phải KCN đích).
     map_images: list[dict[str, Any]] = Field(default_factory=list)
+    # Trang qua cổng tên nhờ khớp TỪNG CHỮ (không nhắc nguyên cụm tên đích): {method, ratio, target, page_name, source}.
+    target_match: dict[str, Any] | None = None
 class ProvinceExtractionResult(BaseModel):
     document_id: str
     entity_type: Literal["province"] = "province"

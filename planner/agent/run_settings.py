@@ -36,8 +36,13 @@ class Layer1Settings(BaseModel):
     """Tìm chính."""
 
     link_store: bool = Field(True, description="Dùng link trong kho link trước kết quả Tavily")
+    link_save: bool = Field(True, description="Tự lưu trang có giá trị nguồn ≥ ngưỡng vào kho link (source_value.py)")
+    link_save_min_pct: float = Field(5.0, ge=0, le=100, description="Ngưỡng giá trị nguồn (% trường hợp lệ) để tự lưu")
     max_sources: int = Field(5, ge=1, le=15, description="Số URL Tavily đầu tiên đem scrape + extract")
-    search_max_results: int = Field(5, ge=1, le=20, description="Số kết quả tìm tự do mỗi truy vấn")
+    search_max_results: int = Field(10, ge=1, le=20, description="Số kết quả Tavily lấy về mỗi lần tìm; lớp 2, 3 lọc URL "
+                                    "trùng / đã dùng / hỏng rồi mới cắt (lớp 1: cắt max_sources trước rồi mới lọc); "
+                                    "Tavily không tính thêm credit")
+    skip_broken: bool = Field(True, description="Lọc URL trong kho URL hỏng ở mọi lớp (agent/broken_urls.py)")
     # loại thực thể -> pass trích xuất; None = mọi pass (không gửi `passes` cho extractor)
     passes: dict[str, Optional[list[str]]] = Field(default_factory=lambda: {k: None for k in KINDS})
 
@@ -81,6 +86,9 @@ class IgnoreSettings(BaseModel):
 class GeneralSettings(BaseModel):
     # có trong kho là dùng lại (mọi phiên bản / tuổi / cài đặt); chạy lại = nút "Chạy lại" hoặc tắt ô này
     use_store: bool = Field(True, description="Dùng lại kết quả đã có trong kho")
+    # Số hồ sơ chạy cùng lúc (job web, agent/jobs.py). Mặc định 4 (người dùng chọn 2026-11-13). Giới hạn Tavily / trích
+    # xuất ở dưới tính CHUNG cho mọi hồ sơ đang chạy (agent/limits.py) nên tăng số này không vượt hạn mức dịch vụ.
+    parallel_jobs: int = Field(4, ge=1, le=8, description="Số hồ sơ chạy cùng lúc")
     extract_concurrency: int = Field(6, ge=1, le=20)
     extract_timeout_seconds: float = Field(300, ge=30, le=900)
     tavily_rpm: int = Field(90, ge=10, le=1000)
@@ -139,8 +147,11 @@ def defaults() -> RunSettings:
     return RunSettings(
         layer1=Layer1Settings(
             link_store=_env_bool("LINK_STORE", True),
+            link_save=_env_bool("LINK_SAVE", True),
+            link_save_min_pct=_clamp(_env_num("LINK_SAVE_MIN_PCT", 5.0), 0, 100),
             max_sources=int(_clamp(_env_num("MAX_SOURCES", 5), 1, 15)),
-            search_max_results=int(_clamp(_env_num("SEARCH_MAX_RESULTS", 5), 1, 20)),
+            search_max_results=int(_clamp(_env_num("SEARCH_MAX_RESULTS", 10), 1, 20)),
+            skip_broken=_env_bool("SKIP_BROKEN_URLS", True),
         ),
         layer2=Layer2Settings(
             enabled=_env("VALIDATOR_SUPPLEMENT", "true").lower() in {"1", "true", "yes", "on"},
@@ -161,6 +172,7 @@ def defaults() -> RunSettings:
         ignore=IgnoreSettings(fields={k: supplement_priority.default_ignored(k) for k in KINDS}),
         general=GeneralSettings(
             use_store=True,
+            parallel_jobs=int(_clamp(_env_num("PARALLEL_JOBS", 4), 1, 8)),
             extract_concurrency=int(_clamp(_env_num("EXTRACT_CONCURRENCY", 6), 1, 20)),
             extract_timeout_seconds=_clamp(_env_num("EXTRACT_TIMEOUT_SECONDS", 300), 30, 900),
             tavily_rpm=int(_clamp(_env_num("TAVILY_RPM", 90), 10, 1000)),

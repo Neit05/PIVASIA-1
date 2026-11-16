@@ -14,7 +14,7 @@ from typing import Any
 
 import yaml
 
-from app.normalization.units import convert, parse_quantity, parse_vn_number, same_unit
+from app.normalization.units import convert, number_path, parse_quantity, parse_vn_number, same_unit
 
 SPEC_PATH = Path(__file__).resolve().parents[2] / "config" / "field_units.yaml"
 
@@ -44,7 +44,8 @@ def normalize_units(kind: str, data: dict[str, Any]) -> list[str]:
         group, _, name = path.partition(".")
         container = data.get(group)
         if isinstance(container, dict) and container.get(name) not in (None, "", [], {}):
-            container[name] = _normalize_field(path, container[name], spec, notes)
+            with number_path(path):
+                container[name] = _normalize_field(path, container[name], spec, notes)
     return notes
 
 

@@ -18,9 +18,11 @@ from typing import Any
 
 import httpx
 
+from .. import limits, progress
 from ..clients.extractor_client import ExtractorClient
 from ..clients.tools_client import ToolsClient
 from ..page_images import filter_page_images
+from ..source_value import url_key
 from ..run_settings import RunSettings, for_state
 from ..state import AgentState
 from ..tavily_budget import extract_credits
@@ -108,15 +110,18 @@ _DEFAULT_OUTPUT_DIR = os.path.join(
 )
 
 
-def _link_store_items(task: dict[str, Any], enabled: bool = True) -> list[dict[str, Any]]:
+def _link_store_items(task: dict[str, Any], enabled: bool = True,
+                      min_pct: float | None = None) -> list[dict[str, Any]]:
     """TOÀN BỘ URL trong kho link (bảng entity_links, khớp chắc) của thực thể — dùng TRƯỚC kết quả Tavily, KHÔNG
-    tính vào MAX_SOURCES. Tắt bằng cài đặt lớp 1 / LINK_STORE=false. Lỗi kho -> [] (không chặn pipeline)."""
+    tính vào MAX_SOURCES. Tắt bằng cài đặt lớp 1 / LINK_STORE=false. Lỗi kho -> [] (không chặn pipeline). Thứ tự theo
+    giá trị nguồn (`min_pct` = ngưỡng, store.links_for)."""
     if not enabled:
         return []
     from .. import store
 
     try:
-        links = store.links_for(task["entity_type"], target_name_for(task))
+        links = store.links_for(task["entity_type"], target_name_for(task),
+                                min_pct=store.LINK_VALUE_MIN_PCT if min_pct is None else min_pct)
     except Exception:  # noqa: BLE001
         logger.exception("Lỗi đọc kho link")
         return []
@@ -126,6 +131,20 @@ def _link_store_items(task: dict[str, Any], enabled: bool = True) -> list[dict[s
          "query": f"kho link ({link.get('root_url') or link.get('source')})", "score": link.get("score") or 0}
         for link in links
     ]
+
+
+def broken_url_keys(task: dict[str, Any], enabled: bool = True, global_only: bool = False) -> set[str]:
+    """Khóa URL trong kho URL hỏng (agent/broken_urls.py) của thực thể — lớp 1, 2: hỏng chung + riêng thực thể; lớp 3:
+    `global_only` (chỉ lỗi trang). Tắt / lỗi kho -> rỗng."""
+    if not enabled:
+        return set()
+    from .. import store
+
+    try:
+        return store.broken_keys(task["entity_type"], target_name_for(task), global_only=global_only)
+    except Exception:  # noqa: BLE001
+        logger.exception("Lỗi đọc kho URL hỏng")
+        return set()
 
 
 def extract_passes(cfg: RunSettings, entity_type: str) -> list[str] | None:
@@ -155,11 +174,20 @@ async def executor_node(state: AgentState) -> AgentState:
     # -------------------------------------------------------------------
     queries = search_queries_for(task)
     state["search_plan"] = {"entity_type": entity_type, "queries": queries}
-    store_items = _link_store_items(task, cfg.layer1.link_store)
+    store_items = _link_store_items(task, cfg.layer1.link_store, cfg.layer1.link_save_min_pct)
+    broken = broken_url_keys(task, cfg.layer1.skip_broken)
+    state["broken_urls"] = sorted(broken)  # validator: lớp 2 lọc theo danh sách này
+    # lớp 3 chỉ lọc hỏng CHUNG: trang không nhắc tên thực thể vẫn dùng cho suy luận phạm vi (số toàn quốc / toàn tỉnh)
+    state["broken_urls_global"] = sorted(broken_url_keys(task, cfg.layer1.skip_broken, global_only=True))
+    skipped_broken = [item["url"] for item in store_items if url_key(item["url"]) in broken]
+    store_items = [item for item in store_items if url_key(item["url"]) not in broken]
     state["search_plan"]["link_store"] = [item["url"] for item in store_items]
     if store_items:
         logger.info("Kho link: %d URL cho %s", len(store_items), target_name_for(task))
+    progress.report("search", "Đang tìm nguồn")
 
+    # tìm chính = 2 request Tavily, qua bộ đếm chung với lớp 2 / 3 và mọi hồ sơ đang chạy song song (agent/limits.py)
+    await limits.tavily_limiter(cfg.general.tavily_rpm).acquire(limits.TAVILY_REQUESTS_MAIN_SEARCH)
     try:
         search_response = await tools_client.search(
             entity_type, queries, max_results=cfg.layer1.search_max_results
@@ -182,11 +210,16 @@ async def executor_node(state: AgentState) -> AgentState:
     url_items = search_response.get("urls") or []
     state["search_plan"]["preferred_domains"] = search_response.get("preferred_domains", [])
 
-    # Toàn bộ link trong kho đứng đầu (ngoại lệ, không tính vào MAX_SOURCES), rồi MAX_SOURCES URL đầu của tìm kiếm tự
-    # do (Tavily, đã bỏ URL trùng với kho) — GIỮ NGUYÊN thứ tự tools trả về (URL domain ưu tiên đứng đầu).
-    store_urls = {item["url"].rstrip("/").casefold() for item in store_items}
-    search_items = [u for u in url_items if (u.get("url") or "").rstrip("/").casefold() not in store_urls]
-    top_url_items = store_items + search_items[:max_sources]
+    # Toàn bộ link trong kho đứng đầu (ngoại lệ, không tính vào MAX_SOURCES), rồi tìm kiếm tự do: lớp 1 CẮT
+    # MAX_SOURCES kết quả đầu TRƯỚC rồi mới bỏ URL trùng kho / hỏng (so theo url_key), KHÔNG lấy bù (người dùng chốt
+    # 2026-11-13 — lớp 2 / 3 thì lấy nhiều rồi mới lọc); GIỮ NGUYÊN thứ tự tools trả về (URL domain ưu tiên đứng đầu).
+    store_keys = {url_key(item["url"]) for item in store_items}
+    head = [u for u in url_items if u.get("url")][:max_sources]
+    skipped_broken += [u["url"] for u in head if url_key(u["url"]) in broken]
+    search_items = [u for u in head if url_key(u["url"]) not in store_keys | broken]
+    if skipped_broken:
+        state["search_plan"]["skipped_broken"] = skipped_broken
+    top_url_items = store_items + search_items
     selected_urls = [item["url"] for item in top_url_items if item.get("url")]
 
     state["urls"] = top_url_items
@@ -198,6 +231,7 @@ async def executor_node(state: AgentState) -> AgentState:
     # -------------------------------------------------------------------
     scraped_docs: list[dict[str, Any]] = []
     phase_started = time.monotonic()
+    progress.report("scrape", "Đang đọc trang nguồn")
     if selected_urls:
         try:
             scraped_docs = await tools_client.scrape(selected_urls)
@@ -230,10 +264,17 @@ async def executor_node(state: AgentState) -> AgentState:
     # Bước 3 — Gọi Extractor tương ứng cho từng document
     # -------------------------------------------------------------------
     target_name = target_name_for(task)
-    semaphore = asyncio.Semaphore(cfg.general.extract_concurrency)
+    semaphore = limits.extract_semaphore(cfg.general.extract_concurrency)  # chung mọi hồ sơ đang chạy (agent/limits.py)
     passes = extract_passes(cfg, entity_type)
+    tally = progress.Tally("extract", "Đang trích dữ liệu", len(usable_docs), "trang")
 
     async def extract_one(doc: dict[str, Any]) -> dict[str, Any] | None:
+        try:
+            return await _extract_one(doc)
+        finally:
+            tally.tick()
+
+    async def _extract_one(doc: dict[str, Any]) -> dict[str, Any] | None:
         document_id = doc.get("content_hash") or str(uuid.uuid4())
         fetched_at = doc.get("fetched_at")
         extract_request = {

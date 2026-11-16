@@ -1,0 +1,1674 @@
+{
+ "_rule": "Thực thể KCN tạm bỏ khỏi web_static/provinces.json (thêm từ nguồn link 2026-11-13, kiểm tra bằng tìm kiếm web 2026-11-14). label: chua-xu-ly = chưa kiểm tra | chi-quy-hoach = mới trong quy hoạch, chưa chủ trương | trung-kcn-da-co = trùng KCN đã có (same_as) | cum-cong-nghiep = cụm công nghiệp, không phải KCN | khong-tim-thay = không thấy bằng chứng. Link trong kho giữ nguyên với match_status = 'held' (không dùng khi chạy); khôi phục = thêm lại tên vào provinces.json + đổi 'held' -> 'matched'.",
+ "updated": "2026-11-14",
+ "count": 163,
+ "entities": [
+  {
+   "name": "Khu công nghiệp Thạnh Đức",
+   "province": "Tây Ninh",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "iipvietnam",
+    "kland"
+   ],
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Trần Anh Tân Phú",
+   "province": "Tây Ninh",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "tttfic"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Tân Bửu",
+   "province": "Tây Ninh",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "iipvietnam",
+    "kland"
+   ],
+   "links": 3
+  },
+  {
+   "name": "Khu công nghiệp Tân Tập",
+   "province": "Tây Ninh",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "iipvietnam"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Đức Thuận",
+   "province": "Tây Ninh",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Đức Hòa 1 - Hạnh Phúc",
+   "province": "Tây Ninh",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "idpvn",
+    "kland"
+   ],
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Đức Hòa 3 - Amic",
+   "province": "Tây Ninh",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "tttfic"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Đức Hòa 3 - Đông Phương",
+   "province": "Tây Ninh",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "kland"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Giao Hòa",
+   "province": "Vĩnh Long",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "idpvn",
+    "kland"
+   ],
+   "links": 3
+  },
+  {
+   "name": "Khu công nghiệp Phước Long",
+   "province": "Vĩnh Long",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 3
+  },
+  {
+   "name": "Khu công nghiệp Thanh Tân",
+   "province": "Vĩnh Long",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Tây Lòng Chảo Điện Biên",
+   "province": "Điện Biên",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Đông Nam TP Điện Biên",
+   "province": "Điện Biên",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Cảng Hậu Cần",
+   "province": "Đà Nẵng",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Tam Thăng mở rộng",
+   "province": "Đà Nẵng",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "investvietnam"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Thương Tín 1",
+   "province": "Đà Nẵng",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Trường Xuân",
+   "province": "Đà Nẵng",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "idpvn",
+    "iipvietnam",
+    "kland"
+   ],
+   "links": 3
+  },
+  {
+   "name": "Khu công nghiệp Trảng Nhật",
+   "province": "Đà Nẵng",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "iipvietnam",
+    "kland"
+   ],
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Trảng Nhật 1",
+   "province": "Đà Nẵng",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Trảng Nhật 2",
+   "province": "Đà Nẵng",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Tây An",
+   "province": "Đà Nẵng",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "iipvietnam",
+    "kland"
+   ],
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Đông Thăng Bình",
+   "province": "Đà Nẵng",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "kland"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Đại Hiệp",
+   "province": "Đà Nẵng",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "idpvn",
+    "iipvietnam",
+    "kland"
+   ],
+   "links": 3
+  },
+  {
+   "name": "Khu công nghiệp Ea Đar",
+   "province": "Đắk Lắk",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Hòa Hiệp 3",
+   "province": "Đắk Lắk",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "investvietnam"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Tân An",
+   "province": "Đắk Lắk",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Đông Bắc Sông Cầu 3",
+   "province": "Đắk Lắk",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "investvietnam"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Ledana",
+   "province": "Đồng Nai",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "iipvietnam"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Nam Long Thành (KNIC)",
+   "province": "Đồng Nai",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "tttfic"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Phước An",
+   "province": "Đồng Nai",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "iipvietnam"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Phước Bình",
+   "province": "Đồng Nai",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "tttfic"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Thanh Bình - Đồng Nai",
+   "province": "Đồng Nai",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "iipvietnam",
+    "kland"
+   ],
+   "links": 3
+  },
+  {
+   "name": "Khu công nghiệp Tân Khai 1",
+   "province": "Đồng Nai",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "idpvn",
+    "kland",
+    "tttfic"
+   ],
+   "links": 3
+  },
+  {
+   "name": "Khu công nghiệp Đồng Xoài 4",
+   "province": "Đồng Nai",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "kland"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Tân Phước 2",
+   "province": "Đồng Tháp",
+   "label": "chua-xu-ly",
+   "note": "",
+   "sources": [
+    "kland"
+   ],
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Đông Phú 2",
+   "province": "Cần Thơ",
+   "label": "chi-quy-hoach",
+   "note": "KCN Đông Phú 2 234 ha: mới quy hoạch phân khu, tỉnh đề nghị chủ trương",
+   "sources": [
+    "kland"
+   ],
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Bến Rừng",
+   "province": "Hải Phòng",
+   "label": "chi-quy-hoach",
+   "note": "chỉ được nhắc khi nói về cầu Bến Rừng; chưa thấy chủ trương / quy mô",
+   "sources": [
+    "iipvietnam"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Bắc Cam Ranh",
+   "province": "Khánh Hòa",
+   "label": "chi-quy-hoach",
+   "note": "KCN Bắc Cam Ranh ~150 ha dự kiến (Cam Phúc Bắc / Nam)",
+   "sources": [
+    "kland"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Kim Thành - Lào Cai",
+   "province": "Lào Cai",
+   "label": "chi-quy-hoach",
+   "note": "chỉ có khu thương mại - công nghiệp Kim Thành ~52 ha đang lập quy hoạch trong KKT cửa khẩu",
+   "sources": [
+    "tttfic"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Đạ Tẻh",
+   "province": "Lâm Đồng",
+   "label": "chi-quy-hoach",
+   "note": "KCN Đạ Tẻh 500 ha trong danh sách dự kiến thành lập mới",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Đại Lào",
+   "province": "Lâm Đồng",
+   "label": "chi-quy-hoach",
+   "note": "KCN Lộc Châu - Đại Lào dự kiến thành lập trước 2030",
+   "sources": [
+    "investvietnam"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu chế xuất Đồng Đăng",
+   "province": "Lạng Sơn",
+   "label": "chi-quy-hoach",
+   "note": "Khu chế xuất 1 trong KKT cửa khẩu Đồng Đăng: đang thẩm định ĐTM",
+   "sources": [
+    "iipvietnam",
+    "kland"
+   ],
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Cửa Lò",
+   "province": "Nghệ An",
+   "label": "chi-quy-hoach",
+   "note": "chỉ có phân khu 178 ha (Nghi Tân, Cửa Lò) có chức năng KCN; chưa có KCN Cửa Lò",
+   "sources": [
+    "investvietnam"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Minh Châu",
+   "province": "Ninh Bình",
+   "label": "chi-quy-hoach",
+   "note": "QĐ 250/QĐ-UBND 2025 quy hoạch phân khu ~296,8 ha, chưa có chủ trương",
+   "sources": [
+    "iipvietnam"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Nghĩa Bình",
+   "province": "Ninh Bình",
+   "label": "chi-quy-hoach",
+   "note": "chỉ được nhắc là KCN tiềm năng theo quy hoạch tỉnh",
+   "sources": [
+    "iipvietnam",
+    "kland"
+   ],
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Dịch vụ Đầm Nhà Mạc",
+   "province": "Quảng Ninh",
+   "label": "chi-quy-hoach",
+   "note": "vùng quy hoạch bao KCN-dịch vụ Đầm Nhà Mạc (3.710–6.899 ha) chứa Deep C QN 1/2, Bạch Đằng, VSIP QN — không phải 1 KCN",
+   "sources": [
+    "kland"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Hà Lĩnh",
+   "province": "Thanh Hóa",
+   "label": "chi-quy-hoach",
+   "note": "KCN Hà Lĩnh dự kiến phát triển sau 2030; hiện chỉ có CCN Hà Lĩnh II 30 ha",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Hà Trung",
+   "province": "Thanh Hóa",
+   "label": "chi-quy-hoach",
+   "note": "không có KCN tên Hà Trung; KCN ở Hà Trung là KCN Hà Long (QH phân khu 1/2000, QĐ 1556/QĐ-UBND 22/5/2025, đang kêu gọi đầu tư)",
+   "sources": [
+    "iipvietnam",
+    "kland"
+   ],
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Bắc Phú Cát",
+   "province": "Thành phố Hà Nội",
+   "label": "chi-quy-hoach",
+   "note": "KCN Bắc Phú Cát ~155 ha trong quy hoạch Hòa Lạc cũ; chỉ có trang rao bán, không có văn bản",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Phú Nghĩa mở rộng",
+   "province": "Thành phố Hà Nội",
+   "label": "chi-quy-hoach",
+   "note": "Phú Nghĩa II ~389 ha dự kiến 2026–2030 (nguồn yếu), chưa có chủ trương",
+   "sources": [
+    "kland"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Cù Bị - Bà Rịa",
+   "province": "Thành phố Hồ Chí Minh",
+   "label": "chi-quy-hoach",
+   "note": "Phát Đạt / AMATA mới được nghiên cứu khảo sát KCN ở xã Cù Bị",
+   "sources": [
+    "kland"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Vĩnh Thạnh",
+   "province": "Cần Thơ",
+   "label": "trung-kcn-da-co",
+   "note": "KCN Vĩnh Thạnh chính là VSIP Cần Thơ",
+   "sources": [
+    "iipvietnam",
+    "investvietnam"
+   ],
+   "same_as": "Khu công nghiệp VSIP Cần Thơ",
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp An Phát Complex",
+   "province": "Hải Phòng",
+   "label": "trung-kcn-da-co",
+   "note": "An Phát Complex = KCN Việt Hòa - Kenmark (đổi tên)",
+   "sources": [
+    "kland"
+   ],
+   "same_as": "Khu công nghiệp An Phát (Việt Hòa - Kenmark)",
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Chế Xuất Hải Phòng 96",
+   "province": "Hải Phòng",
+   "label": "trung-kcn-da-co",
+   "note": "Khu chế xuất HP 96 đổi thành KCN Hải Phòng (Đồ Sơn), GP 1935/GP",
+   "sources": [
+    "idpvn"
+   ],
+   "same_as": "Khu công nghiệp Đồ Sơn",
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Hữu Lũng",
+   "province": "Lạng Sơn",
+   "label": "trung-kcn-da-co",
+   "note": "KCN Hữu Lũng đổi tên thành VSIP Lạng Sơn",
+   "sources": [
+    "idpvn"
+   ],
+   "same_as": "Khu công nghiệp VSIP Lạng Sơn",
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Bình Phú - Phú Thọ",
+   "province": "Phú Thọ",
+   "label": "trung-kcn-da-co",
+   "note": "KCN Bình Phú = tên mới của KCN Mông Hóa (Kỳ Sơn, Hòa Bình cũ), 214,29 ha",
+   "sources": [
+    "iipvietnam"
+   ],
+   "same_as": "Khu công nghiệp Mông Hóa",
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Green Park",
+   "province": "Phú Thọ",
+   "label": "trung-kcn-da-co",
+   "note": "Nam Bình Xuyên Green Park 295,74 ha (YSL), khởi công 20/8/2025",
+   "sources": [
+    "iipvietnam",
+    "tttfic"
+   ],
+   "same_as": "Khu công nghiệp Nam Bình Xuyên",
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Trấn Yên - Phú Thọ",
+   "province": "Phú Thọ",
+   "label": "trung-kcn-da-co",
+   "note": "bản trùng do nhận nhầm tỉnh Phú Thọ",
+   "sources": [
+    "viglacera"
+   ],
+   "same_as": "Khu công nghiệp Trấn Yên",
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Cảng Biển Hải Hà",
+   "province": "Quảng Ninh",
+   "label": "trung-kcn-da-co",
+   "note": "KCN Cảng biển Hải Hà gđ1 (660 ha) do Texhong làm chủ đầu tư",
+   "sources": [
+    "idpvn"
+   ],
+   "same_as": "Khu công nghiệp Texhong Hải Hà",
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Kha Sơn",
+   "province": "Thái Nguyên",
+   "label": "trung-kcn-da-co",
+   "note": "Kha Sơn là 1 xã thuộc KCN Phú Bình",
+   "sources": [
+    "idpvn"
+   ],
+   "same_as": "Khu công nghiệp Phú Bình",
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Cái Sơn Hàng Bàng",
+   "province": "Cần Thơ",
+   "label": "cum-cong-nghiep",
+   "note": "khu tiểu thủ công nghiệp Cái Sơn - Hàng Bàng (QĐ 2000)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Tập Trung Phú Hữu A",
+   "province": "Cần Thơ",
+   "label": "cum-cong-nghiep",
+   "note": "CCN tập trung Phú Hữu A gđ 1, 2 (QĐ 619/QĐ-UBND 2021)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Đông Phú",
+   "province": "Cần Thơ",
+   "label": "cum-cong-nghiep",
+   "note": "CCN tập trung Đông Phú 120 ha",
+   "sources": [
+    "kland"
+   ],
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp An Khê",
+   "province": "Gia Lai",
+   "label": "cum-cong-nghiep",
+   "note": "CCN An Khê (mở rộng)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Thái Yên",
+   "province": "Hà Tĩnh",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Thái Yên (chế biến gỗ), Đức Thọ",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Đức Thọ",
+   "province": "Hà Tĩnh",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Đức Thọ (>290 tỷ) — không phải KCN",
+   "sources": [
+    "investvietnam"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Tân Quang",
+   "province": "Hưng Yên",
+   "label": "cum-cong-nghiep",
+   "note": "Cụm công nghiệp Tân Quang (Văn Lâm)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Cành Hầu",
+   "province": "Hải Phòng",
+   "label": "cum-cong-nghiep",
+   "note": "Cụm CN Cành Hầu (Lãm Hà, Kiến An)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Kiền Bái",
+   "province": "Hải Phòng",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Kiền Bái - Cao Nhân",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Quán Trữ",
+   "province": "Hải Phòng",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Quán Trữ 46 ha (Kiến An)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Tân Liên",
+   "province": "Hải Phòng",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Tân Liên A 68 ha",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Vĩnh Niệm",
+   "province": "Hải Phòng",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Vĩnh Niệm 14 ha (Lê Chân)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Đàm Triều",
+   "province": "Hải Phòng",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Đầm Triều (Quán Trữ, Kiến An)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Diên Phú",
+   "province": "Khánh Hòa",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Diên Phú (VCN)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Đắc Lộc",
+   "province": "Khánh Hòa",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Đắc Lộc (hồ sơ giấy phép môi trường)",
+   "sources": [
+    "idpvn",
+    "iipvietnam",
+    "kland"
+   ],
+   "links": 4
+  },
+  {
+   "name": "Khu công nghiệp Diễn Hồng",
+   "province": "Nghệ An",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Diễn Hồng 10 ha",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Hưng Lộc",
+   "province": "Nghệ An",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Hưng Lộc (Vinh)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Nghĩa Mỹ",
+   "province": "Nghệ An",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Nghĩa Mỹ (Thái Hòa)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Trường Thạch",
+   "province": "Nghệ An",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Trường Thạch 12,5 ha (Nghi Lộc)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Đông Vĩnh",
+   "province": "Nghệ An",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Đông Vĩnh (Vinh)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Hoàng Đông",
+   "province": "Ninh Bình",
+   "label": "cum-cong-nghiep",
+   "note": "Hoàng Đông là cụm công nghiệp / phường thuộc Đồng Văn III",
+   "sources": [
+    "iipvietnam",
+    "kland"
+   ],
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Hợp Thịnh - Phú Thọ",
+   "province": "Phú Thọ",
+   "label": "cum-cong-nghiep",
+   "note": "Cụm công nghiệp Hợp Thịnh ~32 ha (Tam Dương cũ)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Đồng Lạng",
+   "province": "Phú Thọ",
+   "label": "cum-cong-nghiep",
+   "note": "Cụm công nghiệp Đồng Lạng (Phù Ninh)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Đồng Dinh",
+   "province": "Quảng Ngãi",
+   "label": "cum-cong-nghiep",
+   "note": "KCN Đồng Dinh 150 ha đã bị loại khỏi quy hoạch; chỉ còn CCN Đồng Dinh ~30 ha",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Bó Bun",
+   "province": "Sơn La",
+   "label": "cum-cong-nghiep",
+   "note": "Cụm công nghiệp Bó Bun (Mộc Châu)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Chiềng Sinh",
+   "province": "Sơn La",
+   "label": "cum-cong-nghiep",
+   "note": "Cụm công nghiệp Chiềng Sinh (TP Sơn La)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Hà Phong",
+   "province": "Thanh Hóa",
+   "label": "cum-cong-nghiep",
+   "note": "Cụm công nghiệp Hà Phong I",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Vức",
+   "province": "Thanh Hóa",
+   "label": "cum-cong-nghiep",
+   "note": "Cụm công nghiệp Vức (Thanh Hóa)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu Đô thị - Khu công nghiệp Vân Du Thạch Thành",
+   "province": "Thanh Hóa",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Vân Du và CCN Vân Du II 42,6 ha (QĐ 1878/QĐ-UBND), Thạch Thành",
+   "sources": [
+    "kland"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp An Khánh",
+   "province": "Thành phố Hà Nội",
+   "label": "cum-cong-nghiep",
+   "note": "ở xã An Khánh chỉ có CCN Trường An 10,58 ha",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Bát Tràng",
+   "province": "Thành phố Hà Nội",
+   "label": "cum-cong-nghiep",
+   "note": "CCN làng nghề Bát Tràng 16,9 ha (QĐ 8924/QĐ-UBND)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Hapro",
+   "province": "Thành phố Hà Nội",
+   "label": "cum-cong-nghiep",
+   "note": "Cụm CN thực phẩm Hapro 32,7 ha (Lệ Chi, Gia Lâm)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Hà Bình Phương",
+   "province": "Thành phố Hà Nội",
+   "label": "cum-cong-nghiep",
+   "note": "Cụm công nghiệp Hà Bình Phương (Liên Phương, Thường Tín)",
+   "sources": [
+    "idpvn",
+    "tttfic"
+   ],
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Lai Xá",
+   "province": "Thành phố Hà Nội",
+   "label": "cum-cong-nghiep",
+   "note": "Cụm công nghiệp Lai Xá (Hoài Đức)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Lại Yên",
+   "province": "Thành phố Hà Nội",
+   "label": "cum-cong-nghiep",
+   "note": "Cụm công nghiệp Lại Yên 27,2 ha (QĐ 4754–4757 / 2017)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Liên Phương",
+   "province": "Thành phố Hà Nội",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Liên Phương (Thường Tín) — trong danh sách 5 CCN mới",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Ngọc Hồi",
+   "province": "Thành phố Hà Nội",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Ngọc Hồi 56,4 ha (QĐ 8913/2017)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Ninh Hiệp",
+   "province": "Thành phố Hà Nội",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Ninh Hiệp 63,6 ha (Gia Lâm)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Phú Thị",
+   "province": "Thành phố Hà Nội",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Phú Thị ~32,57 ha (Gia Lâm)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Phú Minh",
+   "province": "Thành phố Hà Nội",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Phú Minh (Bắc Từ Liêm) — chỉ có tin rao cho thuê",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Tam Hiệp - Hà Nội",
+   "province": "Thành phố Hà Nội",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Tam Hiệp / Tam Hiệp 2 47 ha (Phúc Thọ cũ, nay xã Hát Môn)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Trường An",
+   "province": "Thành phố Hà Nội",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Trường An 10,58 ha (An Khánh, Hoài Đức)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Trúc Mai",
+   "province": "Thái Nguyên",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Trúc Mai (Võ Nhai) — QĐ thành lập đã bị hủy",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Hoàng Gia",
+   "province": "Tây Ninh",
+   "label": "cum-cong-nghiep",
+   "note": "Cụm công nghiệp Hoàng Gia (Đức Hòa) — chỉ có tin rao",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Long Định",
+   "province": "Tây Ninh",
+   "label": "cum-cong-nghiep",
+   "note": "CCN Long Định - Long Cang; phần KCN ở Long Định thuộc Phúc Long mở rộng",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Sao Mai - An Giang",
+   "province": "An Giang",
+   "label": "khong-tim-thay",
+   "note": "chỉ có 'Sao Mai Industrial Park' = chuỗi cá tra của Tập đoàn Sao Mai, không phải KCN",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Vĩnh Mỹ",
+   "province": "An Giang",
+   "label": "khong-tim-thay",
+   "note": "Vĩnh Mỹ là phường của Châu Đốc; không có KCN",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Từ Sơn",
+   "province": "Bắc Ninh",
+   "label": "khong-tim-thay",
+   "note": "không có KCN tên Từ Sơn; tìm ra VSIP Bắc Ninh / Tiên Sơn — trang investvietnam mâu thuẫn",
+   "sources": [
+    "investvietnam"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Đại Kim - Bắc Ninh",
+   "province": "Bắc Ninh",
+   "label": "khong-tim-thay",
+   "note": "không có KCN Đại Kim ở Bắc Ninh (trang investvietnam mâu thuẫn)",
+   "sources": [
+    "investvietnam"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Đề Thám",
+   "province": "Cao Bằng",
+   "label": "khong-tim-thay",
+   "note": "chỉ có tin kêu gọi đầu tư ~2008; quy hoạch KCN Cao Bằng 2023 không có Đề Thám",
+   "sources": [
+    "idpvn",
+    "investvietnam"
+   ],
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Gành Hào",
+   "province": "Cà Mau",
+   "label": "khong-tim-thay",
+   "note": "Gành Hào là cảng / thị trấn; không có KCN",
+   "sources": [
+    "iipvietnam"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp La Khươi",
+   "province": "Gia Lai",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả nào",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Bắc Quý",
+   "province": "Hà Tĩnh",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả; gần nhất là KCN Bắc Hồng Lĩnh",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Như Quỳnh",
+   "province": "Hưng Yên",
+   "label": "khong-tim-thay",
+   "note": "chỉ có tin rao / việc làm dùng tên; không có KCN Như Quỳnh chính thức",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Thanh Nê",
+   "province": "Hưng Yên",
+   "label": "khong-tim-thay",
+   "note": "Thanh Nê là thị trấn; không có KCN / CCN",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp An Hồng",
+   "province": "Hải Phòng",
+   "label": "khong-tim-thay",
+   "note": "không có KCN / CCN An Hồng",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp An Tràng",
+   "province": "Hải Phòng",
+   "label": "khong-tim-thay",
+   "note": "không có KCN / CCN An Tràng",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp An Đồng",
+   "province": "Hải Phòng",
+   "label": "khong-tim-thay",
+   "note": "An Đồng là xã; không có KCN / CCN riêng",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Bến Kiền",
+   "province": "Hải Phòng",
+   "label": "khong-tim-thay",
+   "note": "Bến Kiền là nhà máy đóng tàu; không có KCN",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Mỹ Đồng",
+   "province": "Hải Phòng",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Tam Quán",
+   "province": "Hải Phòng",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Tràng Cát",
+   "province": "Hải Phòng",
+   "label": "khong-tim-thay",
+   "note": "Tràng Cát là khu đô thị - dịch vụ của KBC; KCN của KBC ở đó là Tràng Duệ 3",
+   "sources": [
+    "tttfic"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Đông Sơn",
+   "province": "Hải Phòng",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Đông Hải",
+   "province": "Hải Phòng",
+   "label": "khong-tim-thay",
+   "note": "Đông Hải là phường (Đình Vũ nằm ở Đông Hải 2) — nhãn địa chỉ",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Bình Tân - Khánh Hòa",
+   "province": "Khánh Hòa",
+   "label": "khong-tim-thay",
+   "note": "không có KCN Bình Tân ở Khánh Hòa (chỉ có KĐT An Bình Tân)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Rù Rì",
+   "province": "Khánh Hòa",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Đầm Hồng",
+   "province": "Lào Cai",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Lộc Phát",
+   "province": "Lâm Đồng",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Thuận An",
+   "province": "Lâm Đồng",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả (đã thử trước đó)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Châu Quang",
+   "province": "Nghệ An",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Diễn Pháp",
+   "province": "Nghệ An",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Nghi Phú",
+   "province": "Nghệ An",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp La Xuyên",
+   "province": "Ninh Bình",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Nhật Tân",
+   "province": "Ninh Bình",
+   "label": "khong-tim-thay",
+   "note": "Nhật Tân là xã; không có KCN / CCN",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Yên Xá",
+   "province": "Ninh Bình",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Hội Hợp",
+   "province": "Phú Thọ",
+   "label": "khong-tim-thay",
+   "note": "Hội Hợp là phường của Vĩnh Yên; không có KCN",
+   "sources": [
+    "iipvietnam",
+    "kland"
+   ],
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Tân Tiến",
+   "province": "Phú Thọ",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả (chỉ có CCN Tiên Tiến)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Vĩnh Thịnh",
+   "province": "Phú Thọ",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "iipvietnam",
+    "kland"
+   ],
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Đồng Văn - Phú Thọ",
+   "province": "Phú Thọ",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Chạp Khê",
+   "province": "Quảng Ninh",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả (Uông Bí chỉ có Green Bay Tech / An Hưng)",
+   "sources": [
+    "iipvietnam"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp phụ trợ ngành than",
+   "province": "Quảng Ninh",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "kland"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Lao Bảo",
+   "province": "Quảng Trị",
+   "label": "khong-tim-thay",
+   "note": "Lao Bảo là Khu kinh tế - thương mại đặc biệt; KCN trong đó là KCN Tân Thành",
+   "sources": [
+    "idpvn",
+    "kland"
+   ],
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Tà Sơn",
+   "province": "Sơn La",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Đông Lĩnh",
+   "province": "Thanh Hóa",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Đồng Tiến",
+   "province": "Thanh Hóa",
+   "label": "khong-tim-thay",
+   "note": "Đồng Tiến là xã (nằm trong KCN phía Tây TP Thanh Hóa / Thăng Long Thanh Hóa)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp An Hòa",
+   "province": "Thành phố Huế",
+   "label": "khong-tim-thay",
+   "note": "không tìm thấy KCN / CCN An Hòa ở Huế",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Hương Sơ",
+   "province": "Thành phố Huế",
+   "label": "khong-tim-thay",
+   "note": "không tìm thấy KCN / CCN Hương Sơ ở Huế",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp An Ninh",
+   "province": "Thành phố Hà Nội",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Bình Phú - Hà Nội",
+   "province": "Thành phố Hà Nội",
+   "label": "khong-tim-thay",
+   "note": "Bình Phú là xã (Thạch Thất); không có KCN",
+   "sources": [
+    "idpvn",
+    "investvietnam"
+   ],
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Cầu Bươu",
+   "province": "Thành phố Hà Nội",
+   "label": "khong-tim-thay",
+   "note": "Cầu Bươu là khu đô thị mới",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Cầu Quây",
+   "province": "Thành phố Hà Nội",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Hoàng Mai - Hà Nội",
+   "province": "Thành phố Hà Nội",
+   "label": "khong-tim-thay",
+   "note": "không có KCN Hoàng Mai ở Hà Nội (KCN Hoàng Mai 1/2 ở Nghệ An)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Minh Khai - Vĩnh Tuy",
+   "province": "Thành phố Hà Nội",
+   "label": "khong-tim-thay",
+   "note": "khu nhà máy cũ nội đô Minh Khai - Vĩnh Tuy, đang di dời; không phải KCN",
+   "sources": [
+    "idpvn",
+    "kland"
+   ],
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Nguyên Khê",
+   "province": "Thành phố Hà Nội",
+   "label": "khong-tim-thay",
+   "note": "Nguyên Khê là xã; không có KCN / CCN",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Phú Diễn",
+   "province": "Thành phố Hà Nội",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Pháp Vân",
+   "province": "Thành phố Hà Nội",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả (Pháp Vân chỉ là tên cao tốc)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Thanh Mỹ",
+   "province": "Thành phố Hà Nội",
+   "label": "khong-tim-thay",
+   "note": "Thanh Mỹ là xã (Sơn Tây); không có KCN",
+   "sources": [
+    "kland"
+   ],
+   "links": 2
+  },
+  {
+   "name": "Khu công nghiệp Thượng Cát",
+   "province": "Thành phố Hà Nội",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Mỹ Xuân A1",
+   "province": "Thành phố Hồ Chí Minh",
+   "label": "khong-tim-thay",
+   "note": "không có KCN Mỹ Xuân A1 (chỉ có A, A2, B1)",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Cao Ngạn",
+   "province": "Thái Nguyên",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Hoàng Long 1 - Tây Ninh",
+   "province": "Tây Ninh",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Liên Hưng",
+   "province": "Tây Ninh",
+   "label": "khong-tim-thay",
+   "note": "không có kết quả",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  },
+  {
+   "name": "Khu công nghiệp Lợi Bình Nhơn",
+   "province": "Tây Ninh",
+   "label": "khong-tim-thay",
+   "note": "chỉ có Khu đô thị Lợi Bình Nhơn + 1 tin rao",
+   "sources": [
+    "idpvn"
+   ],
+   "links": 1
+  }
+ ]
+}

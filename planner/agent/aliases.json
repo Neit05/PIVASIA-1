@@ -197,6 +197,10 @@
    "Khu công nghiệp Tây Lào Cai": [
     "Tay Lao Cai Industrial Park",
     "Tay Lao Cai"
+   ],
+   "Khu công nghiệp Trấn Yên": [
+    "Tran Yen Industrial Park",
+    "Tran Yen"
    ]
   },
   "Thái Nguyên": {
@@ -251,6 +255,10 @@
     "Yen Binh (Samsung)",
     "Yen Binh Industrial Park",
     "Yen Binh"
+   ],
+   "Khu công nghiệp Phú Bình": [
+    "Phu Binh Industrial Park",
+    "Phu Binh"
    ]
   },
   "Phú Thọ": {
@@ -439,6 +447,10 @@
    "Khu công nghiệp Hạ Hòa": [
     "Ha Hoa Industrial Park",
     "Ha Hoa"
+   ],
+   "Khu công nghiệp Đồng Sóc": [
+    "Dong Soc Industrial Park",
+    "Dong Soc"
    ]
   },
   "Bắc Ninh": {
@@ -683,6 +695,44 @@
     "Gia Binh 2",
     "Gia Binh II Industrial Park",
     "Gia Binh II"
+   ],
+   "Khu công nghiệp Hòa Phú mở rộng": [
+    "Hoa Phu mo rong Industrial Park",
+    "Hoa Phu mo rong"
+   ],
+   "Khu công nghiệp Mỹ Thái": [
+    "My Thai Industrial Park",
+    "My Thai"
+   ],
+   "Khu công nghiệp Nghĩa Hưng": [
+    "Nghia Hung Industrial Park",
+    "Nghia Hung"
+   ],
+   "Khu công nghiệp Phúc Sơn - Bắc Ninh": [
+    "Phuc Son - Bac Ninh Industrial Park",
+    "Phuc Son - Bac Ninh"
+   ],
+   "Khu công nghiệp Quang Châu mở rộng": [
+    "Quang Chau mo rong Industrial Park",
+    "Quang Chau mo rong"
+   ],
+   "Khu công nghiệp Tân Hưng": [
+    "Tan Hung Industrial Park",
+    "Tan Hung"
+   ],
+   "Khu công nghiệp Việt Hàn mở rộng": [
+    "Viet Han mo rong Industrial Park",
+    "Viet Han mo rong"
+   ],
+   "Khu công nghiệp Yên Phong 2A (Western Pacific)": [
+    "Yen Phong 2A (Western Pacific) Industrial Park",
+    "Yen Phong 2A (Western Pacific)",
+    "Yen Phong 2A Industrial Park",
+    "Yen Phong 2A"
+   ],
+   "Khu công nghiệp Đồng Phúc": [
+    "Dong Phuc Industrial Park",
+    "Dong Phuc"
    ]
   },
   "Hưng Yên": {
@@ -827,6 +877,34 @@
    "Khu công nghiệp Bãi Sậy": [
     "Bai Say Industrial Park",
     "Bai Say"
+   ],
+   "Khu công nghiệp Green One": [
+    "Green One Industrial Park",
+    "Green One"
+   ],
+   "Khu công nghiệp Hưng Phú - Hưng Yên": [
+    "Hung Phu - Hung Yen Industrial Park",
+    "Hung Phu - Hung Yen"
+   ],
+   "Khu công nghiệp Hải Long": [
+    "Hai Long Industrial Park",
+    "Hai Long"
+   ],
+   "Khu công nghiệp VSIP Thái Bình": [
+    "VSIP Thai Binh Industrial Park",
+    "VSIP Thai Binh"
+   ],
+   "Khu công nghiệp số 3 - Hưng Yên": [
+    "so 3 - Hung Yen Industrial Park",
+    "so 3 - Hung Yen",
+    "so III - Hung Yen Industrial Park",
+    "so III - Hung Yen"
+   ],
+   "Khu công nghiệp số 5 - Hưng Yên": [
+    "so 5 - Hung Yen Industrial Park",
+    "so 5 - Hung Yen",
+    "so V - Hung Yen Industrial Park",
+    "so V - Hung Yen"
    ]
   },
   "Hải Phòng": {
@@ -1028,6 +1106,14 @@
    "Khu công nghiệp Thanh Hà": [
     "Thanh Ha Industrial Park",
     "Thanh Ha"
+   ],
+   "Khu công nghiệp Ngũ Phúc": [
+    "Ngu Phuc Industrial Park",
+    "Ngu Phuc"
+   ],
+   "Khu công nghiệp và Khu phi thuế quan Xuân Cầu": [
+    "va Khu phi thue quan Xuan Cau Industrial Park",
+    "va Khu phi thue quan Xuan Cau"
    ]
   },
   "Ninh Bình": {
@@ -1182,6 +1268,16 @@
    "Khu công nghiệp Sơn Hà": [
     "Son Ha Industrial Park",
     "Son Ha"
+   ],
+   "Khu công nghiệp VSIP Nam Định": [
+    "VSIP Nam Dinh Industrial Park",
+    "VSIP Nam Dinh"
+   ],
+   "Khu công nghiệp Đồng Văn 1 mở rộng": [
+    "Dong Van 1 mo rong Industrial Park",
+    "Dong Van 1 mo rong",
+    "Dong Van I mo rong Industrial Park",
+    "Dong Van I mo rong"
    ]
   },
   "Quảng Trị": {
@@ -1250,6 +1346,12 @@
    "Khu công nghiệp Tây Bắc Hồ Xá B": [
     "Tay Bac Ho Xa B Industrial Park",
     "Tay Bac Ho Xa B"
+   ],
+   "Khu công nghiệp Quốc tế Quảng Trị (QTIP)": [
+    "Quoc te Quang Tri (QTIP) Industrial Park",
+    "Quoc te Quang Tri (QTIP)",
+    "Quoc te Quang Tri Industrial Park",
+    "Quoc te Quang Tri"
    ]
   },
   "Đà Nẵng": {
@@ -1443,7 +1545,10 @@
    ],
    "Khu công nghiệp Đô thị và dịch vụ Becamex - Bình Định": [
     "Do thi va dich vu Becamex - Binh Dinh Industrial Park",
-    "Do thi va dich vu Becamex - Binh Dinh"
+    "Do thi va dich vu Becamex - Binh Dinh",
+    "Becamex VSIP Binh Dinh",
+    "Becamex Binh Dinh",
+    "VSIP Binh Dinh"
    ],
    "Khu công nghiệp Nhơn Hội A": [
     "Nhon Hoi A Industrial Park",
@@ -1468,6 +1573,10 @@
    "Khu công nghiệp Nam Pleiku": [
     "Nam Pleiku Industrial Park",
     "Nam Pleiku"
+   ],
+   "Khu công nghiệp Phù Mỹ": [
+    "Phu My Industrial Park",
+    "Phu My"
    ]
   },
   "Khánh Hòa": {
@@ -1502,6 +1611,14 @@
    "Khu công nghiệp Nam Cam Ranh": [
     "Nam Cam Ranh Industrial Park",
     "Nam Cam Ranh"
+   ],
+   "Khu công nghiệp Dốc Đá Trắng": [
+    "Doc Da Trang Industrial Park",
+    "Doc Da Trang"
+   ],
+   "Khu công nghiệp Ninh Xuân": [
+    "Ninh Xuan Industrial Park",
+    "Ninh Xuan"
    ]
   },
   "Lâm Đồng": {
@@ -2142,6 +2259,12 @@
    "Khu công nghiệp An Lập": [
     "An Lap Industrial Park",
     "An Lap"
+   ],
+   "Khu nhà xưởng Frasers Bình Dương (BDIP)": [
+    "Frasers Binh Duong (BDIP) Factory Park",
+    "Frasers Binh Duong (BDIP)",
+    "Frasers Binh Duong Factory Park",
+    "Frasers Binh Duong"
    ]
   },
   "Đồng Nai": {
@@ -2897,6 +3020,10 @@
    "Khu công nghiệp Thanh Điền": [
     "Thanh Dien Industrial Park",
     "Thanh Dien"
+   ],
+   "Khu công nghiệp Lộc Giang": [
+    "Loc Giang Industrial Park",
+    "Loc Giang"
    ]
   },
   "Cần Thơ": {
@@ -2983,6 +3110,10 @@
    "Khu công nghiệp Tân Phú Thạnh": [
     "Tan Phu Thanh Industrial Park",
     "Tan Phu Thanh"
+   ],
+   "Khu công nghiệp VSIP Cần Thơ": [
+    "VSIP Can Tho Industrial Park",
+    "VSIP Can Tho"
    ]
   },
   "Vĩnh Long": {
@@ -3301,6 +3432,10 @@
    "Khu công nghiệp Hoành Sơn": [
     "Hoanh Son Industrial Park",
     "Hoanh Son"
+   ],
+   "Khu công nghiệp VSIP Hà Tĩnh": [
+    "VSIP Ha Tinh Industrial Park",
+    "VSIP Ha Tinh"
    ]
   },
   "Lai Châu": {
@@ -3321,6 +3456,10 @@
    "Khu công nghiệp Hồng Phong": [
     "Hong Phong Industrial Park",
     "Hong Phong"
+   ],
+   "Khu công nghiệp VSIP Lạng Sơn": [
+    "VSIP Lang Son Industrial Park",
+    "VSIP Lang Son"
    ]
   },
   "Nghệ An": {
@@ -3474,6 +3613,20 @@
    "Khu công nghiệp Song Phương": [
     "Song Phuong Industrial Park",
     "Song Phuong"
+   ],
+   "Khu công nghiệp Bạch Đằng": [
+    "Bach Dang Industrial Park",
+    "Bach Dang"
+   ],
+   "Khu công nghiệp Bạch Đằng 2": [
+    "Bach Dang 2 Industrial Park",
+    "Bach Dang 2",
+    "Bach Dang II Industrial Park",
+    "Bach Dang II"
+   ],
+   "Khu công nghiệp VSIP Quảng Ninh": [
+    "VSIP Quang Ninh Industrial Park",
+    "VSIP Quang Ninh"
    ]
   },
   "Thanh Hóa": {
@@ -3564,6 +3717,16 @@
    "Khu công nghiệp luyện kim Nghi Sơn": [
     "luyen kim Nghi Son Industrial Park",
     "luyen kim Nghi Son"
+   ],
+   "Khu công nghiệp Phú Quý (WHA Thanh Hóa)": [
+    "Phu Quy (WHA Thanh Hoa) Industrial Park",
+    "Phu Quy (WHA Thanh Hoa)",
+    "Phu Quy Industrial Park",
+    "Phu Quy"
+   ],
+   "Khu công nghiệp Đồng Vàng": [
+    "Dong Vang Industrial Park",
+    "Dong Vang"
    ]
   },
   "Sơn La": {

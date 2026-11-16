@@ -15,7 +15,8 @@
     "Khu công nghiệp Đông Phố Mới",
     "Khu công nghiệp Tằng Loỏng",
     "Khu công nghiệp Bắc Duyên Hải",
-    "Khu công nghiệp Tây Lào Cai"
+    "Khu công nghiệp Tây Lào Cai",
+    "Khu công nghiệp Trấn Yên"
   ],
   "Thái Nguyên": [
     "Khu công nghiệp Thanh Bình",
@@ -28,7 +29,8 @@
     "Khu công nghiệp Điềm Thụy - Khu A",
     "Khu công nghiệp Sông Công 2",
     "Khu công nghiệp Quyết Thắng",
-    "Khu công nghiệp Yên Bình (Samsung)"
+    "Khu công nghiệp Yên Bình (Samsung)",
+    "Khu công nghiệp Phú Bình"
   ],
   "Phú Thọ": [
     "Khu công nghiệp Bình Xuyên 1",
@@ -68,7 +70,8 @@
     "Khu công nghiệp Cẩm Khê",
     "Khu công nghiệp Phù Ninh",
     "Khu công nghiệp Tam Nông",
-    "Khu công nghiệp Hạ Hòa"
+    "Khu công nghiệp Hạ Hòa",
+    "Khu công nghiệp Đồng Sóc"
   ],
   "Bắc Ninh": [
     "Khu công nghiệp Đình Trám",
@@ -117,7 +120,16 @@
     "Khu công nghiệp Thuận Thành 2",
     "Khu công nghiệp Quế Võ 3",
     "Khu công nghiệp Gia Bình 1",
-    "Khu công nghiệp Gia Bình 2"
+    "Khu công nghiệp Gia Bình 2",
+    "Khu công nghiệp Hòa Phú mở rộng",
+    "Khu công nghiệp Mỹ Thái",
+    "Khu công nghiệp Nghĩa Hưng",
+    "Khu công nghiệp Phúc Sơn - Bắc Ninh",
+    "Khu công nghiệp Quang Châu mở rộng",
+    "Khu công nghiệp Tân Hưng",
+    "Khu công nghiệp Việt Hàn mở rộng",
+    "Khu công nghiệp Yên Phong 2A (Western Pacific)",
+    "Khu công nghiệp Đồng Phúc"
   ],
   "Hưng Yên": [
     "Khu công nghiệp Nguyễn Đức Cảnh",
@@ -150,7 +162,13 @@
     "Khu công nghiệp Thổ Hoàng",
     "Khu công nghiệp Tân Dân",
     "Khu công nghiệp Tân Phúc",
-    "Khu công nghiệp Bãi Sậy"
+    "Khu công nghiệp Bãi Sậy",
+    "Khu công nghiệp Green One",
+    "Khu công nghiệp Hưng Phú - Hưng Yên",
+    "Khu công nghiệp Hải Long",
+    "Khu công nghiệp VSIP Thái Bình",
+    "Khu công nghiệp số 3 - Hưng Yên",
+    "Khu công nghiệp số 5 - Hưng Yên"
   ],
   "Hải Phòng": [
     "Khu công nghiệp Đồ Sơn",
@@ -196,7 +214,9 @@
     "Khu công nghiệp Kim Thành",
     "Khu công nghiệp VSIP Hải Dương (Lương Điền - Cẩm Điền)",
     "Khu nhà xưởng BW Industrial - VSIP Hải Dương",
-    "Khu công nghiệp Thanh Hà"
+    "Khu công nghiệp Thanh Hà",
+    "Khu công nghiệp Ngũ Phúc",
+    "Khu công nghiệp và Khu phi thuế quan Xuân Cầu"
   ],
   "Ninh Bình": [
     "Khu công nghiệp Đồng Văn 1",
@@ -229,7 +249,9 @@
     "Khu công nghiệp Khánh Cư",
     "Khu công nghiệp Kim Sơn",
     "Khu công nghiệp Xích Thổ",
-    "Khu công nghiệp Sơn Hà"
+    "Khu công nghiệp Sơn Hà",
+    "Khu công nghiệp VSIP Nam Định",
+    "Khu công nghiệp Đồng Văn 1 mở rộng"
   ],
   "Quảng Trị": [
     "Khu công nghiệp Tây Bắc Đồng Hới",
@@ -246,7 +268,8 @@
     "Khu công nghiệp Quán Ngang 1 và 2",
     "Khu công nghiệp Quán Ngang 3",
     "Khu công nghiệp Tây Bắc Hồ Xá A",
-    "Khu công nghiệp Tây Bắc Hồ Xá B"
+    "Khu công nghiệp Tây Bắc Hồ Xá B",
+    "Khu công nghiệp Quốc tế Quảng Trị (QTIP)"
   ],
   "Đà Nẵng": [
     "Khu công nghiệp Hòa Cầm",
@@ -302,7 +325,8 @@
     "Khu công nghiệp Nhơn Hội C",
     "Khu công nghiệp Trà Đa",
     "Khu công nghiệp Lệ Thanh",
-    "Khu công nghiệp Nam Pleiku"
+    "Khu công nghiệp Nam Pleiku",
+    "Khu công nghiệp Phù Mỹ"
   ],
   "Khánh Hòa": [
     "Khu công nghiệp Phước Nam",
@@ -312,7 +336,9 @@
     "Khu công nghiệp Suối Dầu",
     "Khu công nghiệp Ninh Thủy",
     "Khu công nghiệp Vạn Thắng",
-    "Khu công nghiệp Nam Cam Ranh"
+    "Khu công nghiệp Nam Cam Ranh",
+    "Khu công nghiệp Dốc Đá Trắng",
+    "Khu công nghiệp Ninh Xuân"
   ],
   "Lâm Đồng": [
     "Khu công nghiệp Tâm Thắng",
@@ -443,7 +469,8 @@
     "Khu công nghiệp Bình Lập",
     "Khu công nghiệp Thường Tân",
     "Khu công nghiệp Vĩnh Hiệp",
-    "Khu công nghiệp An Lập"
+    "Khu công nghiệp An Lập",
+    "Khu nhà xưởng Frasers Bình Dương (BDIP)"
   ],
   "Đồng Nai": [
     "Khu công nghiệp Chơn Thành 1",
@@ -590,7 +617,8 @@
     "Khu công nghiệp số 1 B",
     "Khu công nghiệp số 3",
     "Khu công nghiệp Hiệp Thạnh",
-    "Khu công nghiệp Thanh Điền"
+    "Khu công nghiệp Thanh Điền",
+    "Khu công nghiệp Lộc Giang"
   ],
   "Cần Thơ": [
     "Khu công nghiệp Trà Nóc 1",
@@ -611,7 +639,8 @@
     "Khu công nghiệp Mỹ Thanh",
     "Khu công nghiệp Ngã Năm",
     "Khu công nghiệp Sông Hậu",
-    "Khu công nghiệp Tân Phú Thạnh"
+    "Khu công nghiệp Tân Phú Thạnh",
+    "Khu công nghiệp VSIP Cần Thơ"
   ],
   "Vĩnh Long": [
     "Khu công nghiệp An Hiệp",
@@ -693,7 +722,8 @@
     "Khu công nghiệp đóng tàu Kỳ Anh",
     "Khu công nghiệp Vũng Áng 1",
     "Khu công nghiệp Phú Vinh",
-    "Khu công nghiệp Hoành Sơn"
+    "Khu công nghiệp Hoành Sơn",
+    "Khu công nghiệp VSIP Hà Tĩnh"
   ],
   "Lai Châu": [
     "Khu công nghiệp Mường So",
@@ -701,7 +731,8 @@
   ],
   "Lạng Sơn": [
     "Khu công nghiệp Đồng Bành",
-    "Khu công nghiệp Hồng Phong"
+    "Khu công nghiệp Hồng Phong",
+    "Khu công nghiệp VSIP Lạng Sơn"
   ],
   "Nghệ An": [
     "Khu công nghiệp Bắc Vinh",
@@ -738,7 +769,10 @@
     "Khu công nghiệp Hoành Bồ",
     "Khu công nghiệp Tiên Yên",
     "Khu công nghiệp Amata Sông Khoai",
-    "Khu công nghiệp Song Phương"
+    "Khu công nghiệp Song Phương",
+    "Khu công nghiệp Bạch Đằng",
+    "Khu công nghiệp Bạch Đằng 2",
+    "Khu công nghiệp VSIP Quảng Ninh"
   ],
   "Thanh Hóa": [
     "Khu công nghiệp Lễ Môn",
@@ -757,7 +791,9 @@
     "Khu công nghiệp số 3 - Nghi Sơn (công nghiệp thép)",
     "Khu công nghiệp số 4 - Nghi Sơn (công nghiệp cơ khí và lắp ráp động cơ)",
     "Khu công nghiệp số 5 - Nghi Sơn",
-    "Khu công nghiệp luyện kim Nghi Sơn"
+    "Khu công nghiệp luyện kim Nghi Sơn",
+    "Khu công nghiệp Phú Quý (WHA Thanh Hóa)",
+    "Khu công nghiệp Đồng Vàng"
   ],
   "Sơn La": [
     "Khu công nghiệp Mai Sơn"

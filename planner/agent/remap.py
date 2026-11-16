@@ -7,6 +7,9 @@ Schema v2 (2026-10-30): extractor tự đổi tầng trung gian v1 sang khóa v2
 đường dẫn đã lưu ngoài tầng trung gian — `field_name` của evidence, `path` của lời model (claims) — để gộp lại khớp khóa.
 Bản đồ quy hoạch (`maps.*`) đến từ ẢNH, không có trong tầng trung gian -> giữ nguyên qua lần ánh xạ lại (kể cả
 derivation / raw_values của maps và bản sao ảnh `local_copy` trong field_sources).
+Lời model lớp 3 (`claims`, 2026-11-13): ánh xạ lại từ đầu vào /map đã lưu (`claim.intermediate`); lời cũ không lưu đầu
+vào thì chỉ dựng lại được cho giá giữ đơn vị gốc (PRICE_QUOTE_PATHS). Chỉ thay giá trị khi phần NGUỒN (bỏ số tính kèm
+`usd_m2_year` / `lease_end_year`) không đổi — giá trị đó là cái model thẩm định đã duyệt; khác / rỗng -> giữ bản cũ.
 """
 
 from __future__ import annotations
@@ -18,13 +21,82 @@ from typing import Any
 import httpx
 
 from .aliases import aliases_for
-from .record_merge import apply_english_name, merge_records, missing_passes
+from .record_merge import apply_english_name, filled, get_path, merge_records, missing_passes
 from .schema_map import KEY_FIELDS, get_schema
 from .supplement_priority import priority_fields
 
 
 def _extractor_url() -> str:
     return os.getenv("EXTRACTOR_BASE_URL", "http://localhost:8001").rstrip("/")
+
+
+# Giá giữ đơn vị gốc (K1 / K2): mỗi mục còn nguyên value / unit / year / period / note của nguồn, chỉ thêm số tính kèm ->
+# dựng lại được đầu vào /map cho lời lớp 3 cũ (không lưu `intermediate`).
+PRICE_QUOTE_PATHS = {"rental_and_infrastructure_fees.serviced_land_rent", "rental_and_infrastructure_fees.state_land_rent",
+                     "rental_and_infrastructure_fees.infrastructure_usage_fee"}
+COMPUTED_KEYS = {"usd_m2_year", "lease_end_year"}  # số mapping tính kèm, không phải số nguồn
+
+
+def _without_computed(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {k: _without_computed(v) for k, v in value.items() if k not in COMPUTED_KEYS and v is not None}
+    if isinstance(value, list):
+        return [_without_computed(v) for v in value]
+    return value
+
+
+def _claim_input(claim: dict[str, Any]) -> Any:
+    if claim.get("intermediate") is not None:
+        return claim["intermediate"]
+    value = claim.get("value")
+    if claim.get("path") in PRICE_QUOTE_PATHS and isinstance(value, list) and all(isinstance(q, dict) for q in value):
+        return [{k: q.get(k) for k in ("value", "unit", "year", "period", "note")} for q in value]
+    return None
+
+
+def _collected_year(payload: dict[str, Any], claim: dict[str, Any]) -> int | None:
+    """Năm thu thập của lời: lưu trong lời > `_meta` tầng trung gian các trang cùng lần chạy > `generated_at` (payload
+    trong kho không có trường này)."""
+    if isinstance(claim.get("collected_year"), int):
+        return claim["collected_year"]
+    for result in payload.get("extraction_results") or []:
+        inter = ((result.get("entity") or {}).get("entity") or {}).get("intermediate") or {}
+        year = (inter.get("_meta") or {}).get("collected_year")
+        if isinstance(year, int):
+            return year
+    stamp = str(payload.get("generated_at") or "")[:4]
+    return int(stamp) if stamp.isdigit() else None
+
+
+def _remap_claims(kind: str, payload: dict[str, Any], target: str, http: httpx.Client) -> list[dict[str, Any]]:
+    """Ánh xạ lại giá trị lời lớp 3 theo luật hiện tại. Trả nhật ký (mỗi lời có đầu vào 1 dòng)."""
+    log: list[dict[str, Any]] = []
+    for claim in payload.get("claims") or []:
+        path, inter = claim.get("path"), _claim_input(claim)
+        if not path or inter is None:
+            continue
+        year = _collected_year(payload, claim)
+        meta = {"schema": 2, **({"collected_year": year} if year else {})}
+        try:
+            response = http.post(f"{_extractor_url()}/map/{kind}",
+                                 json={"target_name": target, "intermediate": {path: inter, "_meta": meta}})
+            response.raise_for_status()
+            entity = response.json()["entity"]
+        except (httpx.HTTPError, KeyError, ValueError) as exc:
+            log.append({"path": path, "status": "error", "error": f"{type(exc).__name__}: {exc}"[:200]})
+            continue
+        value = get_path(entity, path)
+        if not filled(value):
+            log.append({"path": path, "status": "kept: mapping gave no value"})
+        elif _without_computed(value) != _without_computed(claim.get("value")):
+            log.append({"path": path, "status": "kept: source value would change (verified value)", "new": value})
+        elif value == claim.get("value"):
+            log.append({"path": path, "status": "unchanged"})
+        else:
+            log.append({"path": path, "status": "updated", "old": claim.get("value"), "new": value})
+            claim["value"] = value
+            claim["map_derivation"] = (entity.get("derivations") or {}).get(path)
+    return log
 
 
 def remap_payload(kind: str, payload: dict[str, Any], *, client: httpx.Client | None = None) -> dict[str, Any]:
@@ -59,6 +131,7 @@ def remap_payload(kind: str, payload: dict[str, Any], *, client: httpx.Client | 
                 inner["maps"] = old_maps
                 inner.setdefault("derivations", {}).update(old_map_derivations)
                 inner.setdefault("raw_values", {}).update(old_map_raw)
+        claims_log = _remap_claims(kind, payload, target, http)
     finally:
         if own:
             http.close()
@@ -85,4 +158,6 @@ def remap_payload(kind: str, payload: dict[str, Any], *, client: httpx.Client | 
     feedback["missing_key_fields_after"] = missing_passes(merged["merged_entity"], kind,
                                                        priority_fields(kind) or KEY_FIELDS[kind])
     feedback["remapped"] = True
+    if claims_log:
+        feedback["claims_remap"] = claims_log
     return payload

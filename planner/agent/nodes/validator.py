@@ -32,7 +32,6 @@ Luồng:
 from __future__ import annotations
 
 import asyncio
-import collections
 import logging
 import os
 import time
@@ -41,7 +40,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from .. import limits, progress, source_value, url_extractions
 from ..advanced_search import run_layer3
+# bộ đếm Tavily + hằng số request ở agent/limits.py (dùng chung mọi hồ sơ chạy song song); giữ tên cũ ở module này
+from ..limits import TAVILY_REQUESTS_MAIN_SEARCH, TAVILY_REQUESTS_PER_SUPPLEMENT, RateLimiter  # noqa: F401
 from ..page_images import filter_page_images, save_map_copies
 from ..partial import partial_summary
 from ..record_merge import apply_english_name, filled, get_path, merge_records, missing_passes
@@ -72,30 +74,6 @@ def _env_int(name: str, default: int) -> int:
         return default
 
 
-class RateLimiter:
-    """Tối đa `per_minute` đơn vị trong mọi cửa sổ 60 giây (Tavily key dev: 100 request/phút)."""
-
-    def __init__(self, per_minute: int, window: float = 60.0) -> None:
-        self.per_minute, self.window = per_minute, window
-        self._sent: collections.deque[tuple[float, int]] = collections.deque()
-        self._lock = asyncio.Lock()
-
-    async def acquire(self, units: int = 1) -> None:
-        async with self._lock:
-            while True:
-                now = time.monotonic()
-                while self._sent and now - self._sent[0][0] >= self.window:
-                    self._sent.popleft()
-                if sum(n for _, n in self._sent) + units <= self.per_minute or not self._sent:
-                    self._sent.append((now, units))
-                    return
-                await asyncio.sleep(self.window - (now - self._sent[0][0]) + 0.01)
-
-
-# Request Tavily của 1 lần tìm: tìm chính = 2 (1 kết quả domain ưu tiên + tìm tự do); tìm bổ sung = 1 (preferred=False —
-# kết quả domain ưu tiên bị xếp cuối, gần như không dùng: 6/187 URL bổ sung, đo 2026-10-17).
-TAVILY_REQUESTS_MAIN_SEARCH = 2
-TAVILY_REQUESTS_PER_SUPPLEMENT = 1
 
 
 def _field_label(field: str, labels: dict[str, str]) -> str:
@@ -157,14 +135,16 @@ def _subject(task: dict[str, Any], entity_type: str) -> str:
     return subject_for(entity_type, target_name_for(task))
 
 
-def select_supplement_urls(items: list[dict[str, Any]], used_urls: set[str], limit: int) -> list[str]:
+def select_supplement_urls(items: list[dict[str, Any]], used_urls: set[str], limit: int,
+                           broken: set[str] | None = None) -> list[str]:
     """URL cho 1 lần tìm bổ sung: bỏ URL đã dùng; ưu tiên kết quả TỰ DO (`preferred=false`).
 
     Kết quả "domain ưu tiên" (wiki/kland) do tools đặt đầu danh sách rất hữu ích cho truy vấn
     chính, nhưng với truy vấn bổ sung thì thường là trang chung chung (vd "Lương tối thiểu tại
     Việt Nam", "Bình Dương (tỉnh)") — chỉ dùng khi không đủ kết quả tự do.
     """
-    fresh = [item for item in items if item.get("url") and item["url"] not in used_urls]
+    used = {source_value.url_key(u) for u in used_urls if u} | (broken or set())  # broken: kho URL hỏng (url_key)
+    fresh = [item for item in items if item.get("url") and source_value.url_key(item["url"]) not in used]
     ordered = [i for i in fresh if not i.get("preferred")] + [i for i in fresh if i.get("preferred")]
     return [item["url"] for item in ordered[:limit]]
 
@@ -181,6 +161,7 @@ async def _supplement_search(
     limiter: RateLimiter | None = None,
     max_results: int = 5,
     extract_timeout: float | None = None,
+    broken: set[str] | None = None,
 ) -> tuple[list[dict], list[dict], dict[str, Any]]:
     """1 lần tìm -> tối đa unit["max_urls"] URL mới -> scrape -> extract CHỈ pass của unit (các document song song,
     `semaphore` giới hạn số document extract cùng lúc của CẢ vòng bổ sung). Không retry ở mức nghiệp vụ."""
@@ -197,8 +178,12 @@ async def _supplement_search(
         return [], [], log
 
     # Chọn + đánh dấu đã dùng liền nhau (không có await ở giữa) -> các lần tìm chạy song song không lấy trùng URL.
-    urls = select_supplement_urls(response.get("urls") or [], used_urls, unit["max_urls"])
+    found = response.get("urls") or []
+    urls = select_supplement_urls(found, used_urls, unit["max_urls"], broken)
     log["urls"] = urls
+    skipped = [i["url"] for i in found if i.get("url") and source_value.url_key(i["url"]) in (broken or set())]
+    if skipped:
+        log["skipped_broken"] = skipped
     if not urls:
         errors.append(f"Validator bổ sung '{label}': không có URL mới")
         return [], [], log
@@ -256,6 +241,8 @@ async def validator_node(state: AgentState) -> AgentState:
     cfg = for_state(state)
     l2, l3 = cfg.layer2, cfg.layer3
     store_urls = link_store_urls(state.get("urls", []))
+    broken = set(state.get("broken_urls") or [])  # kho URL hỏng: executor / web (tìm kiếm một phần) đặt — lớp 2
+    broken_global = set(state.get("broken_urls_global") or [])  # lớp 3: chỉ hỏng chung (lỗi trang)
     claims: list[dict] = list(state.get("claims") or [])  # lời của model (record_merge.collect_claims)
     first = merge_records(_records(extracted, scraped, store_urls), entity_type, target_name, claims)
     version = 2 if l2.province_queries else 1
@@ -274,8 +261,10 @@ async def validator_node(state: AgentState) -> AgentState:
     used_urls = {doc.get("url") for doc in scraped} | {u.get("url") for u in state.get("urls", [])}
     partial = state.get("partial")  # tìm kiếm một phần: bản cũ là đầu vào gộp (agent/partial.py)
     used_urls |= set((partial or {}).get("used_urls") or [])
-    semaphore = asyncio.Semaphore(cfg.general.extract_concurrency)  # chung cho lớp 2 + lớp 3
-    limiter = RateLimiter(max(1, cfg.general.tavily_rpm - TAVILY_REQUESTS_MAIN_SEARCH))  # chừa lần tìm chính
+    # Chung cho lớp 2 + lớp 3 VÀ mọi hồ sơ đang chạy song song (agent/limits.py); tìm chính của executor cũng đi qua
+    # cùng bộ đếm Tavily nên không phải chừa phần cho nó nữa.
+    semaphore = limits.extract_semaphore(cfg.general.extract_concurrency)
+    limiter = limits.tavily_limiter(cfg.general.tavily_rpm)
     # Trần Tavily cả task (mọi lớp): lớp 1 đã tiêu `tavily_requests` của executor
     task_limit = cfg.general.max_tavily_per_task
     budget_log: dict[str, Any] = {"limit": task_limit, "layer1": timings.get("tavily_requests", 0), "layer2": 0,
@@ -301,17 +290,22 @@ async def validator_node(state: AgentState) -> AgentState:
             budget_log["layer2_cut"] = [unit["field"] or unit["pass"] for unit in plan[left:]]
             plan = plan[:left]
         started = time.monotonic()
+        tally = progress.Tally("layer2", "Đang tìm bổ sung trường còn thiếu", len(plan), "lượt tìm")
 
-        async def run_units(units: list[dict[str, Any]]) -> None:
-            # Các lần tìm trong 1 lượt chạy song song; gather giữ thứ tự -> kết quả / log theo đúng thứ tự kế hoạch.
-            outcomes = await asyncio.gather(*(
-                _supplement_search(
+        async def counted(unit: dict[str, Any]) -> tuple[list[dict], list[dict], dict[str, Any]]:
+            try:
+                return await _supplement_search(
                     entity_type=entity_type, unit=unit, target_name=target_name, used_urls=used_urls,
                     errors=errors, semaphore=semaphore, aliases=aliases_for_task(task), limiter=limiter,
                     max_results=cfg.layer1.search_max_results, extract_timeout=cfg.general.extract_timeout_seconds,
+                    broken=broken,
                 )
-                for unit in units
-            ))
+            finally:
+                tally.tick()
+
+        async def run_units(units: list[dict[str, Any]]) -> None:
+            # Các lần tìm trong 1 lượt chạy song song; gather giữ thứ tự -> kết quả / log theo đúng thứ tự kế hoạch.
+            outcomes = await asyncio.gather(*(counted(unit) for unit in units))
             spent = TAVILY_REQUESTS_PER_SUPPLEMENT * len(units) + sum(extract_credits(s) for _r, s, _l in outcomes)
             budget_log["layer2"] += spent
             timings["tavily_requests"] = timings.get("tavily_requests", 0) + spent
@@ -378,6 +372,9 @@ async def validator_node(state: AgentState) -> AgentState:
                 concurrency=l3.concurrency, tools_client=_get_tools_client(),
                 extractor_client=_get_extractor_client(cfg.general.extract_timeout_seconds), limiter=limiter,
                 extract_semaphore=semaphore, max_tavily_per_task=layer3_budget, early_stop=l3.early_stop,
+                # tìm kiếm một phần: trang đã trích ở lần trước -> lớp 3 không mở lại (agent/partial.py)
+                skip_urls=set((partial or {}).get("used_urls") or []),
+                broken_urls=broken_global, fetch_results=cfg.layer1.search_max_results,
             )
         except Exception as exc:  # noqa: BLE001 - lớp 3 lỗi không được làm mất kết quả lớp 1 + 2
             logger.exception("Tìm nâng cao thất bại")
@@ -403,6 +400,7 @@ async def validator_node(state: AgentState) -> AgentState:
             for agent in advanced_log["agents"]:
                 agent["filled_after"] = filled(get_path(final["merged_entity"], agent["field"]))
                 agent["filled_level"] = (final["field_sources"].get(agent["field"]) or {}).get("verification_level")
+    progress.report("save", "Đang gộp các nguồn")
     apply_english_name(final, entity_type, aliases_for_task(task))
     # Thư mục output của thực thể (KCN: "<tên> - <tỉnh>") — mọi kết quả của lần chạy ghi vào đây.
     state["output_name"] = output_name(entity_type, target_name, final["merged_entity"])
@@ -438,6 +436,14 @@ async def validator_node(state: AgentState) -> AgentState:
         "validator_version": version,
         **({"advanced_search": advanced_log} if advanced_log is not None else {}),
         **({"partial_search": partial_summary(partial, final)} if partial else {}),
+        # giá trị nguồn của lần chạy -> web ghi vào kho link (agent/source_value.py)
+        "source_value": source_value.evaluate(
+            final["valid_fields_by_url"], final["coverage"]["total"], extracted, scraped, state.get("urls", []),
+            supplements, min_pct=cfg.layer1.link_save_min_pct, save=cfg.layer1.link_save,
+        ),
+        # URL lớp 1 / 2 không có kết quả trích -> bảng url_extractions (agent/url_extractions.py)
+        "url_failures": url_extractions.failures(state.get("urls", []), supplements, scraped, extracted, errors,
+                                                 partial=bool(partial)),
     }
     state["field_sources"] = final["field_sources"]
     state["timings"] = timings

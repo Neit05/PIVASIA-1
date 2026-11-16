@@ -59,8 +59,14 @@ _VALUE_RULES = """VALUES
 - Do NOT convert units or scale (keep "người", "nghìn người", "triệu người", VNĐ, USD exactly as written).
 - A range ("19,4 - 50 triệu/m²", "từ 100 đến 120 ha", "44-48 USD") -> `value` is the range text exactly as written
   ("19,4 - 50"); never pick one end. The system computes the midpoint afterwards.
-- Vietnamese number format: "." separates thousands and "," is the decimal mark.
-  "1.632.784 người" → value 1632784, unit "người"; "5.994,45 km2" → value 5994.45, unit "km2".
+- Number format: read numbers the way THIS DOCUMENT writes them. Vietnamese text: "." separates thousands and ","
+  is the decimal mark ("1.632.784 người" → value 1632784, unit "người"; "5.994,45 km2" → value 5994.45, unit "km2").
+  English text: "," separates thousands and "." is the decimal mark ("capacity of 6,500 m³/day" → 6500).
+- NUMBER READINGS: whenever a field value you output contains a number written as TEXT (a string value such as
+  "6,500 m³/day", a range "1.400 – 1.700", a list "1.685; 3.075", a rank "16/63", a table cell or price kept as text),
+  add one entry PER NUMBER to `number_readings`: {"text": the number exactly as written (digits and separators only,
+  e.g. "6,500"), "number": the number you understand, as a JSON number (e.g. 6500)}. Numbers you output as JSON
+  numbers, years, and numbers inside evidence / note / description / name : text excerpts need no entry.
 - Year: when the value has a date/year next to it, fill `year` (and `period` with the exact date
   text), e.g. "Dân số (01/03/2025) 1.632.784 người" → year 2025, period "01/03/2025". Never guess a year.
 """

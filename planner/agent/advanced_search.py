@@ -24,9 +24,11 @@ import unicodedata
 import uuid
 from typing import Any
 
+from . import progress
 from .claim_verifier import verify_claim
 from .record_merge import INFERENCE_TYPES, filled, get_path
 from .schema_map import pass_of
+from .source_value import url_key
 from .supplement_v2 import _plain, industrial_query, industrial_subject, province_query
 
 logger = logging.getLogger(__name__)
@@ -224,8 +226,15 @@ class TaskBudget:
 
 class Toolbox:
     def __init__(self, tools_client: Any, entity_type: str, limiter: Any, max_searches: int, max_opens: int,
-                 budget: TaskBudget | None = None) -> None:
+                 budget: TaskBudget | None = None, skip_urls: set[str] | None = None,
+                 broken_urls: set[str] | None = None, fetch_results: int = SEARCH_RESULTS) -> None:
         self.tools_client, self.entity_type, self.limiter = tools_client, entity_type, limiter
+        # tìm kiếm một phần: URL đã trích ở lần chạy trước -> không đưa cho agent, không mở (khóa source_value.url_key)
+        self.skip = {url_key(u) for u in skip_urls or ()}
+        # kho URL hỏng CHUNG (lỗi trang, đã là url_key) — lọc cả khi tìm toàn bộ. Không nhận hỏng riêng thực thể:
+        # trang không nhắc tên thực thể vẫn cho suy luận phạm vi
+        self.broken = set(broken_urls or ())
+        self.fetch_results = max(SEARCH_RESULTS, fetch_results)  # lấy nhiều hơn, lọc rồi mới cắt còn SEARCH_RESULTS
         self.max_searches, self.max_opens = max_searches, max_opens
         self.budget = budget or TaskBudget(0)
         self.pages: dict[str, dict[str, Any]] = {}   # url -> trang đã scrape (đủ trường như tools trả)
@@ -243,15 +252,31 @@ class Toolbox:
         self.searches += 1
         if self.limiter is not None:
             await self.limiter.acquire(1)
-        response = await self.tools_client.search(self.entity_type, [query], max_results=SEARCH_RESULTS, preferred=False)
+        response = await self.tools_client.search(self.entity_type, [query], max_results=self.fetch_results,
+                                                  preferred=False)
+        found = response.get("urls") or []
+        known = [u["url"] for u in found if url_key(u["url"]) in self.skip]
+        broken = [u["url"] for u in found if url_key(u["url"]) in self.broken]
         results = [{"url": u["url"], "title": u.get("title", ""), "snippet": (u.get("snippet") or "")[:300],
-                    "score": round(u.get("score") or 0, 3)} for u in response.get("urls") or []]
-        self.trace.append({"tool": "web_search", "n": self.searches, "query": query, "urls": [r["url"] for r in results]})
+                    "score": round(u.get("score") or 0, 3)} for u in found
+                   if url_key(u["url"]) not in self.skip | self.broken][:SEARCH_RESULTS]
+        entry = {"tool": "web_search", "n": self.searches, "query": query, "urls": [r["url"] for r in results]}
+        if known:
+            entry["skipped_known"] = known
+        if broken:
+            entry["skipped_broken"] = broken
+        self.trace.append(entry)
         return {"results": results}
 
     async def open_page(self, url: str, keyword: str | None) -> dict[str, Any]:
         if self.opens >= self.max_opens:
             return {"error": f"open_page limit ({self.max_opens}) reached, answer with what you have"}
+        if url_key(url) in self.skip:  # không tính lượt mở
+            self.trace.append({"tool": "open_page", "url": url, "keyword": keyword, "error": "skipped: already extracted"})
+            return {"url": url, "error": "this page was already extracted in an earlier run, open another page"}
+        if url_key(url) in self.broken:
+            self.trace.append({"tool": "open_page", "url": url, "keyword": keyword, "error": "skipped: broken url"})
+            return {"url": url, "error": "this page could not be read before (dead / unsupported), open another page"}
         self.opens += 1
         page = self.pages.get(url)
         if page is None:
@@ -342,10 +367,12 @@ async def advanced_search(
     *, client: Any, model: str, effort: str | None, tools_client: Any, limiter: Any, entity_type: str,
     entity_label: str, names: list[str], field: str, pass_name: str, field_label: str, unit: str | None,
     question: str, max_searches: int, max_opens: int, budget: TaskBudget | None = None, early_stop: bool = False,
-    definition: str | None = None, shape: str | None = None,
+    definition: str | None = None, shape: str | None = None, skip_urls: set[str] | None = None,
+    broken_urls: set[str] | None = None, fetch_results: int = SEARCH_RESULTS,
 ) -> dict[str, Any]:
     """1 agent cho 1 trường. Trả log + `documents` (trang có câu trích thật, văn bản đã thu gọn) để extract."""
-    toolbox = Toolbox(tools_client, entity_type, limiter, max_searches, max_opens, budget)
+    toolbox = Toolbox(tools_client, entity_type, limiter, max_searches, max_opens, budget, skip_urls, broken_urls,
+                      fetch_results)
     instructions = INSTRUCTIONS.format(max_searches=max_searches, max_opens=max_opens) + (EARLY_STOP if early_stop else "")
     common: dict[str, Any] = {
         "model": model, "instructions": instructions, "tools": TOOLS,
@@ -525,8 +552,11 @@ async def luna_claim(*, entity_type: str, target_name: str, field: str, spec: di
     if inter is None:
         info["skip"] = f"cannot build intermediate for shape {shape}"
         return None, info
+    # `_meta` như tầng trung gian của extractor (2026-11-13): thiếu năm thu thập thì giá trọn kỳ không chia được số năm
+    # còn lại (90 USD/m2 đến 2058 không ra USD/m2/năm); thiếu `schema` 2 thì mapping coi là khóa v1 và đổi khóa.
+    meta = {"collected_year": time.gmtime().tm_year, "schema": 2}
     try:
-        mapped = await extractor_client.map_intermediate(entity_type, target_name, {field: inter})
+        mapped = await extractor_client.map_intermediate(entity_type, target_name, {field: inter, "_meta": meta})
     except Exception as exc:  # noqa: BLE001
         info["skip"] = f"map failed: {type(exc).__name__}: {exc}"[:300]
         return None, info
@@ -554,6 +584,8 @@ async def luna_claim(*, entity_type: str, target_name: str, field: str, spec: di
         "semantic_check": verdict["semantic_check"], "confidence": verdict.get("confidence"),
         "semantic_note": f"{verdict.get('model')}: {verdict.get('verdict')} {verdict.get('confidence')} — {verdict.get('note')}",
         "require_check": True, "map_derivation": info["derivation"], "source": "advanced_search:agent",
+        # đầu vào /map — để `remap.remap_payload` ánh xạ lại lời này khi luật quy đổi đổi (2026-11-13)
+        "intermediate": inter, "collected_year": meta["collected_year"],
     }
     if itype == "estimate":  # record_merge.check_claim tính lại formula trên số THÔ của agent (trước quy đổi đơn vị)
         items = (final.get("result") or {}).get("items") or []
@@ -621,7 +653,8 @@ async def run_layer3(
     *, entity_type: str, subject: str, target_name: str, aliases: list[str], merged: dict[str, Any],
     wanted: list[str], schema_fields: dict[str, dict[str, Any]], max_searches: int, max_opens: int, concurrency: int,
     tools_client: Any, extractor_client: Any, limiter: Any, extract_semaphore: asyncio.Semaphore,
-    max_tavily_per_task: int = 0, early_stop: bool = False,
+    max_tavily_per_task: int = 0, early_stop: bool = False, skip_urls: set[str] | None = None,
+    broken_urls: set[str] | None = None, fetch_results: int = SEARCH_RESULTS,
 ) -> dict[str, Any]:
     """Chạy agent cho mọi trường cấp 2 còn thiếu (song song, tối đa `concurrency`), extract các trang có câu trích
     thật. Mọi agent chung 1 ngân sách Tavily (`max_tavily_per_task`, 0 = không giới hạn; trường theo thứ tự `wanted` vào
@@ -644,6 +677,7 @@ async def run_layer3(
     entity_label = industrial_subject(subject, province) if entity_type == "industrial" else subject
     names = [target_name, *aliases]
     agent_sem = asyncio.Semaphore(concurrency)
+    tally = progress.Tally("layer3", "Đang tìm nâng cao", len(targets), "trường")
 
     async def extract_doc(unit: dict[str, Any], doc: dict[str, Any]) -> dict[str, Any] | None:
         page = doc["page"]
@@ -680,6 +714,7 @@ async def run_layer3(
                 pass_name=unit["pass"], field_label=label, unit=spec.get("unit"), question=unit["question"],
                 definition=spec.get("definition"), shape=spec.get("shape"),
                 max_searches=max_searches, max_opens=max_opens, budget=budget, early_stop=early_stop,
+                skip_urls=skip_urls, broken_urls=broken_urls, fetch_results=fetch_results,
             )
         unit["log"] = {**outcome["log"], "label": label}
         final = unit["log"]["final"] or {}
@@ -755,7 +790,13 @@ async def run_layer3(
                     len(outcome["documents"]), unit["log"]["stop_reason"])
         return unit
 
-    units = await asyncio.gather(*(one(dict(t)) for t in targets))
+    async def counted(unit: dict[str, Any]) -> dict[str, Any]:
+        try:
+            return await one(unit)
+        finally:
+            tally.tick()
+
+    units = await asyncio.gather(*(counted(dict(t)) for t in targets))
     usages = [{"model": f"advanced-agent:{model}", "calls": u["log"]["usage"]["rounds"],
                "input_tokens": u["log"]["usage"]["input_tokens"], "output_tokens": u["log"]["usage"]["output_tokens"],
                "cached_input_tokens": u["log"]["usage"]["cached_input_tokens"],

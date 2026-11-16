@@ -7,7 +7,9 @@ Khác "tìm kiếm toàn bộ" (chạy cả pipeline từ đầu, bỏ bản cũ
     lớp 2 / lớp 3 chỉ tìm trường còn thiếu theo cài đặt (danh sách ưu tiên, danh sách bỏ qua) như lần chạy thường.
   - Văn bản trang cũ đọc lại từ <thực thể>/scrape/ (lưu khi SAVE_SCRAPED bật) để kiểm lại evidence; trang không còn
     file -> page_text None, bước "evidence có trong trang" không chạy cho trang đó (giới hạn giống remap).
-  - URL đã dùng ở lần trước (lớp 1, lớp 2, lớp 3) không mở lại ở lớp 2.
+  - URL đã dùng ở lần trước (lớp 1, lớp 2, lớp 3) + URL đã trích ở MỌI lần chạy trước (bảng url_extractions, trạng
+    thái ok / no_entity) KHÔNG mở lại ở lớp 2 và lớp 3 (người dùng chốt 2026-11-13; chỉ "tìm kiếm toàn bộ" trích lại
+    trang đã trích). Trong cùng lần chạy, lớp 3 vẫn được mở trang lớp 2 vừa trích (như tìm toàn bộ).
   - Chi phí / số lần gọi Tavily của lần chạy chỉ tính phần MỚI (document cũ gắn `from_base`).
 """
 
@@ -56,8 +58,9 @@ def previous_urls(payload: dict[str, Any]) -> set[str]:
 
 
 def seed_state(entity_type: str, name: str, payload: dict[str, Any], stored_at: str | None,
-               output_dir: str) -> dict[str, Any]:
-    """Phần state graph cho tìm kiếm một phần, dựng từ payload đã lưu (đã ánh xạ theo MAPPING hiện tại)."""
+               output_dir: str, extracted_urls: set[str] | None = None) -> dict[str, Any]:
+    """Phần state graph cho tìm kiếm một phần, dựng từ payload đã lưu (đã ánh xạ theo MAPPING hiện tại).
+    `extracted_urls`: URL đã trích ở các lần chạy trước (store.extracted_urls) -> bỏ qua ở lớp 2 + 3."""
     merged = payload.get("merged_entity") or {}
     extracted = [{**r, "from_base": True} for r in payload.get("extraction_results") or []]
     pages = load_saved_pages(output_dir, entity_type, name, merged)
@@ -79,7 +82,8 @@ def seed_state(entity_type: str, name: str, payload: dict[str, Any], stored_at: 
             "base_pages_without_text": len([u for u in doc_urls if u not in pages]),
             "base_fields": sorted(payload.get("field_sources") or {}),
             "base_entity": merged,
-            "used_urls": sorted(previous_urls(payload)),
+            "used_urls": sorted(previous_urls(payload) | set(extracted_urls or ())),
+            "skipped_known_urls": len(previous_urls(payload) | set(extracted_urls or ())),
         },
     }
 

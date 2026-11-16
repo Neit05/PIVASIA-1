@@ -23,7 +23,9 @@ from typing import Any, Callable
 
 import yaml
 
-from app.normalization.units import _SCALE_WORDS, convert, parse_quantity, parse_unit, parse_vn_number
+from app.normalization.units import (
+    _SCALE_WORDS, convert, number_path, number_readings, parse_quantity, parse_unit, parse_vn_number,
+)
 
 RATES_PATH = Path(__file__).resolve().parents[2] / "config" / "exchange_rates.yaml"
 
@@ -117,6 +119,8 @@ class MapResult:
     data: dict[str, dict[str, Any]]
     derivations: dict[str, dict[str, Any]]
     raw_values: dict[str, Any]
+    # Sự kiện đọc số theo bảng của LLM (units.number_readings): số mơ hồ đọc theo LLM / số lệch với LLM.
+    number_events: list[dict[str, Any]] = field(default_factory=list)
 
 
 class _Ctx:
@@ -269,8 +273,12 @@ def _leased_from_occupancy(ctx: _Ctx) -> None:
         base = ctx.get(base_path)
         if isinstance(base, (int, float)) and not isinstance(base, bool):
             rate = float(occupancy["value"])
+            assumption = "tính từ tỷ lệ lấp đầy (trang không ghi số ha đã cho thuê)"
+            if base_path == "land_scale.total_area_ha":  # người dùng chọn 2026-11-13: giữ cách tính, ghi rõ giả định
+                assumption += ("; trang không ghi diện tích đất công nghiệp -> nhân với tổng diện tích (tỷ lệ lấp đầy "
+                               "thường tính trên đất công nghiệp nên số này có thể cao hơn thực tế)")
             ctx.set(LEASED_PATH, round(rate / 100 * base, 4), f"{_fmt(rate)}% × {_fmt(base)} ha ({base_name})",
-                    [rate, base], "tính từ tỷ lệ lấp đầy (trang không ghi số ha đã cho thuê)")
+                    [rate, base], assumption)
             return
 
 
@@ -292,6 +300,7 @@ class _Price:
     year: int | None
     computed: bool  # True khi giá đã qua phép tính (trung bình khoảng, quy VND, đổi theo ha, hệ số)
     assumed: str | None = None  # giả định kỳ hạn khi nguồn KHÔNG ghi kỳ (phương án a)
+    end_year: int | None = None  # năm hết hạn ghi ngay trong câu giá ("đến năm 2056") — chưa lọc năm quá khứ
 
 
 # Phương án (a) — người dùng chọn 2026-10-10: giá KHÔNG ghi kỳ ("100 USD/m2") -> kỳ mặc định theo loại giá.
@@ -309,10 +318,33 @@ _NOTE_PERIOD = [("lease_term", re.compile(r"chu k[ỳì]|(?:toàn bộ|cả|su�
                 ("month", re.compile(r"hằng tháng|hàng tháng|mỗi tháng|/\s*tháng|monthly|per month|/\s*month", re.I))]
 
 
+# Vế loại trừ "chưa bao gồm … tiền thuê đất hàng năm" nói về khoản KHÁC -> bỏ trước khi đọc kỳ / năm hết hạn (2026-11-13:
+# Quang Châu "65 USD/m2 … chưa bao gồm … tiền thuê đất hàng năm" bị đọc thành giá theo năm).
+_EXCLUSION_CLAUSE = re.compile(r"(?:chưa|không)\s+(?:bao\s+)?gồm[^;\n]*|(?:excluding|not including|exclusive of)[^;\n]*",
+                               re.I)
+# Năm hết hạn ghi ngay trong câu giá ("đến năm 2056", "(đến năm 2058)", "until 2058", "hết hạn 12/2058")
+_QUOTE_END_YEAR = re.compile(r"(?:đến|tới|hết hạn|until|till|through)\b[^0-9;\n]{0,20}?(?:\d{1,2}/){0,2}((?:20|21)\d\d)\b",
+                             re.I)
+
+
+def _quote_text(value: Any) -> str:
+    """note + period của 1 mức giá, đã bỏ vế loại trừ — chỗ đọc kỳ (khi đơn vị thiếu kỳ) và năm hết hạn."""
+    if not isinstance(value, dict):
+        return ""
+    text = " ; ".join(str(value.get(k)) for k in ("note", "period") if value.get(k) not in (None, ""))
+    return _EXCLUSION_CLAUSE.sub(" ", text)
+
+
 def _note_period(value: Any) -> str | None:
-    note = value.get("note") if isinstance(value, dict) else None
-    found = {period for period, pattern in _NOTE_PERIOD if note and pattern.search(str(note))}
+    """Kỳ ghi trong note / period (2026-11-13: đọc cả `period` — "toàn bộ thời hạn thuê (đến năm 2058)")."""
+    text = _quote_text(value)
+    found = {period for period, pattern in _NOTE_PERIOD if text and pattern.search(text)}
     return found.pop() if len(found) == 1 else None
+
+
+def _quote_end_year(value: Any) -> int | None:
+    match = _QUOTE_END_YEAR.search(_quote_text(value))
+    return int(match.group(1)) if match else None
 
 
 def _price(value: Any, default_period: str | None = None) -> tuple[_Price | None, str | None]:
@@ -354,7 +386,8 @@ def _price(value: Any, default_period: str | None = None) -> tuple[_Price | None
         found = _years(value.get("period"))
         year = found[0] if found else None
     computed = bool(num.formula) or money == "vnd" or money_f != 1 or area_f != 1 or assumed is not None
-    return _Price(amount, period, f"{_fmt(num.value)} {unit}", num.inputs, parts_txt, year, computed, assumed), None
+    return _Price(amount, period, f"{_fmt(num.value)} {unit}", num.inputs, parts_txt, year, computed, assumed,
+                  _quote_end_year(value)), None
 
 
 def _water_fee_target(path: str, item: Any) -> str | None:
@@ -371,6 +404,12 @@ def _water_fee_target(path: str, item: Any) -> str | None:
     if re.search(r"nước|water", note):
         return "investment_costs.water"
     return None
+
+
+def _own_end_year(ctx: _Ctx, price: _Price) -> int | None:
+    """Năm hết hạn ghi trong chính câu giá, chỉ nhận năm SAU năm thu thập (năm cũ = mốc khác, không phải hết hạn)."""
+    end = price.end_year
+    return end if end and (not ctx.collected_year or end > ctx.collected_year) else None
 
 
 def _lease_end_year(ctx: _Ctx) -> tuple[int | None, list[float], str | None]:
@@ -441,26 +480,32 @@ def _rent(ctx: _Ctx, path: str, value: Any) -> None:
         for p in cycle:
             if p.year in future:
                 p.year = None
-    if end_year is None:
-        for i, price in enumerate(cycle):
+    values, texts, inputs, assumption, used_shared_end = [], [], [], None, False
+    for i, price in enumerate(cycle):
+        # năm hết hạn ghi ngay trong câu giá ("đến năm 2056") > năm hết hạn suy từ thời hạn dự án (2026-11-13)
+        own_end = _own_end_year(ctx, price)
+        price_end = own_end or end_year
+        if price_end is None:
             ctx.raw[f"{path}.lease_term[{i}]"] = {"value": price.text, "reason": "lease-term price without a lease end year"}
-        return
-    values, texts, inputs, assumption = [], [], list(end_inputs), None
-    for price in cycle:
+            continue
         quote_year = price.year or ctx.collected_year
         if price.year is None:
             assumption = f"năm báo giá = năm thu thập ({ctx.collected_year})"
-        remaining = end_year - quote_year if quote_year else 0
+        remaining = price_end - quote_year if quote_year else 0
         if remaining <= 0:
-            ctx.raw[path] = {"value": price.text, "reason": f"no remaining lease years ({end_year} − {quote_year})"}
+            ctx.raw[path] = {"value": price.text, "reason": f"no remaining lease years ({price_end} − {quote_year})"}
             continue
         values.append(price.usd_per_m2 / remaining)
-        texts.append(f"{' '.join(price.formula_parts)} ÷ {remaining} năm còn lại ({end_year} − {quote_year})")
+        texts.append(f"{' '.join(price.formula_parts)} ÷ {remaining} năm còn lại ({price_end} − {quote_year})")
+        for x in ([own_end] if own_end else end_inputs):
+            if x not in inputs:
+                inputs.append(x)
         inputs += price.inputs
+        used_shared_end = used_shared_end or not own_end
     if values:
         formula = texts[0] if len(texts) == 1 else f"trung bình ({'; '.join(texts)})"
         notes = [n for n in [*[a for a in assumptions if "chu kỳ" in a or "tiền tệ" in a or "diện tích" in a],
-                             end_assumption, assumption] if n]
+                             end_assumption if used_shared_end else None, assumption] if n]
         ctx.set(path, round(sum(values) / len(values), 4), "ước tính: " + formula, inputs, "; ".join(notes) or None)
 
 
@@ -627,8 +672,9 @@ def _price_quotes(ctx: _Ctx, path: str, value: Any) -> None:
         price, _ = _price(item, DEFAULT_PERIOD.get(name))
         if isinstance(usd, (int, float)):
             quote["usd_m2_year"] = usd
-        if price is not None and price.period == "lease_term" and end_year:
-            quote["lease_end_year"] = end_year
+        own_end = _own_end_year(ctx, price) if price is not None else None
+        if price is not None and price.period == "lease_term" and (own_end or end_year):
+            quote["lease_end_year"] = own_end or end_year
         is_state = path == SERVICED_RENT_PATH and (
             (isinstance(usd, (int, float)) and usd < 1)
             or _STATE_RENT.search(" ".join(str(item.get(k) or "") for k in ("note", "unit"))))
@@ -641,7 +687,7 @@ def _price_quotes(ctx: _Ctx, path: str, value: Any) -> None:
             if is_state:
                 assumption = "; ".join(filter(None, [assumption, "giá thuê đất < 1 USD/m2/năm hoặc ghi 'nộp Nhà nước' "
                                                                   "-> tiền thuê đất nộp Nhà nước"]))
-            if quote.get("lease_end_year") and end_assumption and end_assumption not in (assumption or ""):
+            if quote.get("lease_end_year") and not own_end and end_assumption and end_assumption not in (assumption or ""):
                 assumption = "; ".join(filter(None, [assumption, end_assumption]))
             index = len(ctx.get(bucket_path) or []) + len(bucket)  # vị trí trong danh sách cuối (đã có mục của pass khác)
             ctx.derivations[f"{bucket_path}[{index}].usd_m2_year"] = {**derivation, "assumption": assumption}
@@ -1366,14 +1412,22 @@ def upgrade_intermediate(kind: str, inter: dict[str, Any]) -> dict[str, Any]:
 
 def map_intermediate(kind: str, inter: dict[str, Any]) -> MapResult:
     """Tầng trung gian -> dữ liệu schema v2 theo nhóm ({group: {field: value}}) + derivations + raw_values. Tầng trung gian
-    schema v1 (kho cũ) được đổi khóa trước (upgrade_intermediate)."""
+    schema v1 (kho cũ) được đổi khóa trước (upgrade_intermediate). Số mơ hồ đọc theo `_number_readings` của LLM (nếu có)."""
+    with number_readings(inter.get("_number_readings")) as events:
+        result = _map_intermediate(kind, inter)
+    result.number_events = events
+    return result
+
+
+def _map_intermediate(kind: str, inter: dict[str, Any]) -> MapResult:
     inter = upgrade_intermediate(kind, inter)
     ctx = _Ctx(inter)
     rules = _rules_industrial() if kind == "industrial" else _rules_province()
     paths = [p for p in inter if not p.startswith("_") and inter[p] not in (None, "", [], {})]
     paths.sort(key=lambda p: _ORDER.index(p) if p in _ORDER else len(_ORDER))
     for path in paths:
-        rules.get(path, _generic)(ctx, path, inter[path])
+        with number_path(path):
+            rules.get(path, _generic)(ctx, path, inter[path])
     if kind == "industrial":
         _leased_from_occupancy(ctx)
     for target, name, item, origin in ctx.moved:  # mục chuyển trường: quy đổi theo luật của trường đích, gộp vào dict

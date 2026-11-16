@@ -25,6 +25,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator
+from urllib.parse import urlsplit
 
 logger = logging.getLogger(__name__)
 
@@ -77,6 +78,39 @@ CREATE TABLE IF NOT EXISTS field_values (
     PRIMARY KEY (entity_id, path)
 );
 CREATE INDEX IF NOT EXISTS field_values_field ON field_values(field);
+CREATE TABLE IF NOT EXISTS url_extractions (    -- kết quả trích từng URL cho từng thực thể (agent/url_extractions.py)
+    id                 INTEGER PRIMARY KEY,
+    entity_id          INTEGER NOT NULL REFERENCES entities(id),
+    url                TEXT NOT NULL,
+    content_hash       TEXT NOT NULL DEFAULT '',  -- '' khi không đọc được trang
+    extraction_version TEXT NOT NULL DEFAULT '',  -- EXTRACTION_VERSION; '' = không rõ (nạp từ output cũ)
+    scope              TEXT NOT NULL,             -- all | pass:a,b | field:<nhóm.trường> (lớp 3)
+    layer              TEXT,                      -- link_store | layer1 | layer2 | layer3
+    status             TEXT NOT NULL,             -- ok | no_entity | extract_error | scrape_error
+    error              TEXT,
+    fields_valid       INTEGER,                   -- giá trị nguồn của URL trong lần chạy (source_value.py)
+    value_pct          REAL,
+    result             TEXT,                      -- JSON: response extractor (entity, match, validation, usage...)
+    run_id             INTEGER REFERENCES runs(id),
+    first_extracted_at TEXT NOT NULL,
+    extracted_at       TEXT NOT NULL,
+    times              INTEGER NOT NULL DEFAULT 1, -- số lần trích ra đúng dòng này
+    UNIQUE (entity_id, url, content_hash, extraction_version, scope)
+);
+CREATE INDEX IF NOT EXISTS url_extractions_url ON url_extractions(url);
+CREATE TABLE IF NOT EXISTS broken_urls (        -- kho URL hỏng: không cho dữ liệu (agent/broken_urls.py)
+    id         INTEGER PRIMARY KEY,
+    url        TEXT NOT NULL,
+    url_key    TEXT NOT NULL,                   -- source_value.url_key (bỏ utm_*, "/" cuối, hoa thường)
+    entity_id  INTEGER NOT NULL DEFAULT 0,      -- 0 = hỏng CHUNG (lỗi trang); > 0 = hỏng riêng thực thể đó
+    reason     TEXT NOT NULL,                   -- http_gone | unsupported | empty | fetch_error | not_mentioned | no_fields
+    detail     TEXT,
+    hits       INTEGER NOT NULL DEFAULT 1,      -- số lần chạy gặp lỗi này
+    broken     INTEGER NOT NULL DEFAULT 0,      -- 1 = bị lọc (lỗi cố định: ngay; lỗi tạm fetch_error: từ lần thứ 2)
+    first_at   TEXT NOT NULL,
+    last_at    TEXT NOT NULL,
+    UNIQUE (url_key, entity_id)
+);
 """
 # 1 URL có thể gắn nhiều thực thể (trang "KCN Sông Mây" -> giai đoạn 1 và 2) -> khóa (url, entity_id).
 _LINKS_DDL = """
@@ -99,6 +133,11 @@ CREATE TABLE IF NOT EXISTS entity_links (           -- kho link (agent/link_disc
     discovered_at TEXT,
     last_seen_at  TEXT,
     reviewed      INTEGER NOT NULL DEFAULT 0,       -- 1: người đã duyệt -> chạy lại không ghi đè việc gán
+    value_pct     REAL,                             -- giá trị nguồn: TB % trường hợp lệ qua các lần chạy (source_value.py)
+    value_last_pct REAL,                            -- % của lần chạy gần nhất
+    value_fields  INTEGER,                          -- số trường hợp lệ của lần chạy gần nhất
+    value_runs    INTEGER,                          -- số lần chạy đã chấm (NULL = chưa chấm)
+    value_at      TEXT,                             -- lần chấm gần nhất
     UNIQUE (url, entity_id)
 );
 CREATE INDEX IF NOT EXISTS entity_links_entity ON entity_links(entity_id, match_status);
@@ -149,19 +188,30 @@ def connect(path: Path | str | None = None) -> sqlite3.Connection:
     _migrate_links(conn)
     if "verification_level" not in {row["name"] for row in conn.execute("PRAGMA table_info(field_values)")}:
         conn.execute("ALTER TABLE field_values ADD COLUMN verification_level TEXT")  # kho tạo trước 2026-10-23
+    link_columns = {row["name"] for row in conn.execute("PRAGMA table_info(entity_links)")}
+    for column, kind in _LINK_VALUE_COLUMNS.items():  # kho tạo trước 2026-11-03 (giá trị nguồn)
+        if column not in link_columns:
+            conn.execute(f"ALTER TABLE entity_links ADD COLUMN {column} {kind}")
     return conn
 
 
+_LINK_VALUE_COLUMNS = {"value_pct": "REAL", "value_last_pct": "REAL", "value_fields": "INTEGER",
+                       "value_runs": "INTEGER", "value_at": "TEXT"}
 _SOURCE_RANK = {"investor": 0, "government": 1, "directory": 2}
+LINK_VALUE_SOURCE = "pipeline"  # nguồn của link do pipeline tự lưu (record_link_values)
+LINK_VALUE_MIN_PCT = 5.0  # ngưỡng mặc định (người dùng chọn 2026-11-03); cài đặt: layer1.link_save_min_pct
 
 
-def links_for(entity_type: str, name: str, limit: int | None = None,
+def links_for(entity_type: str, name: str, limit: int | None = None, min_pct: float = LINK_VALUE_MIN_PCT,
               conn: sqlite3.Connection | None = None) -> list[dict[str, Any]]:
-    """Link KHỚP CHẮC của 1 thực thể trong kho link (bảng entity_links; mặc định lấy hết, `limit` để cắt) — mỗi nguồn
-    1 link trước, ưu tiên chủ đầu tư > cơ quan nhà nước > danh bạ > khác, rồi điểm khớp cao."""
+    """Link KHỚP CHẮC của 1 thực thể trong kho link (bảng entity_links; mặc định lấy hết, `limit` để cắt).
+
+    Thứ tự (người dùng chọn 2026-11-03): link đã chấm giá trị ≥ `min_pct` (điểm cao trước) -> link chưa chấm (mỗi nguồn
+    1 link trước, chủ đầu tư > cơ quan nhà nước > danh bạ > khác, rồi điểm khớp cao) -> link đã chấm dưới ngưỡng."""
     with _db(conn) as db:
         rows = db.execute(
-            """SELECT l.url, l.title, l.source, l.source_type, l.root_url, l.score FROM entity_links l
+            """SELECT l.url, l.title, l.source, l.source_type, l.root_url, l.score, l.value_pct, l.value_runs
+               FROM entity_links l
                JOIN entities e ON e.id = l.entity_id
                WHERE e.entity_type = ? AND e.norm_key = ? AND l.match_status = 'matched'""",
             (entity_type, norm_key(entity_type, name)),
@@ -175,7 +225,187 @@ def links_for(entity_type: str, name: str, limit: int | None = None,
     for row in ranked:
         (rest if row["source"] in seen else first).append(row)
         seen.add(row["source"])
-    return (first + rest)[:limit] if limit is not None else first + rest
+
+    def by_value(row: dict[str, Any]) -> tuple:
+        value = row["value_pct"]
+        if value is None:
+            return (1, 0.0)
+        return (0 if value >= min_pct else 2, -value)
+
+    ordered = sorted(first + rest, key=by_value)  # sort ổn định: link chưa chấm giữ thứ tự luật cũ
+    return ordered[:limit] if limit is not None else ordered
+
+
+def save_url_extractions(
+    entity_type: str,
+    name: str,
+    rows: list[dict[str, Any]],
+    *,
+    extraction_version: str | None,
+    run_id: int | None = None,
+    extracted_at: str | None = None,
+    province: str | None = None,
+    conn: sqlite3.Connection | None = None,
+) -> int:
+    """Ghi dòng url_extractions của 1 lần chạy (agent/url_extractions.py). Cùng (thực thể, URL, nội dung, phiên bản,
+    phạm vi) -> cập nhật, `times` + 1 (cùng `extracted_at` = nạp lại cùng lần chạy -> không đếm). Trả số dòng ghi."""
+    at = extracted_at or _now()
+    with _db(conn) as db, db:
+        entity_id = _entity_id(db, entity_type, name, province)
+        for row in rows:
+            db.execute(
+                """INSERT INTO url_extractions (entity_id, url, content_hash, extraction_version, scope, layer, status,
+                       error, fields_valid, value_pct, result, run_id, first_extracted_at, extracted_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                   ON CONFLICT(entity_id, url, content_hash, extraction_version, scope) DO UPDATE SET
+                     layer = excluded.layer, status = excluded.status, error = excluded.error,
+                     fields_valid = excluded.fields_valid, value_pct = excluded.value_pct, result = excluded.result,
+                     run_id = excluded.run_id,
+                     times = url_extractions.times + (excluded.extracted_at != url_extractions.extracted_at),
+                     extracted_at = excluded.extracted_at""",
+                (entity_id, row["url"], row.get("content_hash") or "", extraction_version or "", row["scope"],
+                 row.get("layer"), row["status"], row.get("error"), row.get("fields_valid"), row.get("value_pct"),
+                 json.dumps(row["result"], ensure_ascii=False, default=str) if row.get("result") is not None else None,
+                 run_id, at, at),
+            )
+    return len(rows)
+
+
+def record_broken(entity_type: str, name: str, marks: list[dict[str, Any]], *, province: str | None = None,
+                  at: str | None = None, conn: sqlite3.Connection | None = None) -> dict[str, list[str]]:
+    """Ghi kho URL hỏng theo kết quả 1 lần chạy (`marks` do agent/broken_urls.py tính: {url, key, action, scope,
+    reason, detail, permanent}). action "mark": thêm / tăng `hits` (lỗi tạm thành hỏng khi hits ≥ 2); "heal": trang đã cho
+    dữ liệu / đọc được -> xóa dòng (scope "entity" xóa dòng của thực thể + dòng chung, "global" chỉ dòng chung).
+    `at` trùng `last_at` (nạp lại cùng lần chạy) -> không tăng hits. Trả {"broken": [url...], "healed": [url...]}."""
+    now = at or _now()
+    broken: list[str] = []
+    healed: list[str] = []
+    with _db(conn) as db, db:
+        entity_id = _entity_id(db, entity_type, name, province)
+        for m in marks:
+            if m["action"] == "heal":
+                ids = (0, entity_id) if m["scope"] == "entity" else (0,)
+                cur = db.execute(f"DELETE FROM broken_urls WHERE url_key = ? AND entity_id IN "
+                                 f"({', '.join('?' for _ in ids)})", (m["key"], *ids))
+                if cur.rowcount:
+                    healed.append(m["url"])
+                continue
+            target = entity_id if m["scope"] == "entity" else 0
+            permanent = 1 if m["permanent"] else 0
+            db.execute(
+                """INSERT INTO broken_urls (url, url_key, entity_id, reason, detail, hits, broken, first_at, last_at)
+                   VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?)
+                   ON CONFLICT(url_key, entity_id) DO UPDATE SET
+                     reason = excluded.reason, detail = excluded.detail,
+                     hits = broken_urls.hits + (excluded.last_at != broken_urls.last_at),
+                     broken = MAX(excluded.broken,
+                                  broken_urls.hits + (excluded.last_at != broken_urls.last_at) >= 2),
+                     last_at = excluded.last_at""",
+                (m["url"], m["key"], target, m["reason"], (m.get("detail") or "")[:500] or None, permanent, now, now),
+            )
+            row = db.execute("SELECT broken FROM broken_urls WHERE url_key = ? AND entity_id = ?",
+                             (m["key"], target)).fetchone()
+            if row["broken"]:
+                broken.append(m["url"])
+    return {"broken": broken, "healed": healed}
+
+
+def broken_keys(entity_type: str, name: str, *, global_only: bool = False,
+                conn: sqlite3.Connection | None = None) -> set[str]:
+    """Khóa URL (source_value.url_key) bị lọc cho thực thể, `broken = 1`: hỏng chung + hỏng riêng thực thể;
+    `global_only`: chỉ hỏng chung (lỗi trang) — lớp 3 (trang không nhắc tên thực thể vẫn dùng cho suy luận phạm vi)."""
+    with _db(conn) as db:
+        rows = db.execute(
+            f"""SELECT b.url_key FROM broken_urls b WHERE b.broken = 1 AND (b.entity_id = 0
+                {'' if global_only else 'OR b.entity_id IN (SELECT id FROM entities WHERE entity_type = ? AND norm_key = ?)'})""",
+            () if global_only else (entity_type, norm_key(entity_type, name)),
+        ).fetchall()
+    return {row["url_key"] for row in rows}
+
+
+def extracted_urls(entity_type: str, name: str, conn: sqlite3.Connection | None = None) -> set[str]:
+    """URL ĐÃ TRÍCH cho thực thể (url_extractions, trạng thái ok / no_entity — mọi phiên bản, mọi phạm vi). URL chỉ có
+    lỗi scrape / extract không tính (chưa trích được)."""
+    with _db(conn) as db:
+        rows = db.execute(
+            """SELECT DISTINCT u.url FROM url_extractions u JOIN entities e ON e.id = u.entity_id
+               WHERE e.entity_type = ? AND e.norm_key = ? AND u.status IN ('ok', 'no_entity')""",
+            (entity_type, norm_key(entity_type, name)),
+        ).fetchall()
+    return {row["url"] for row in rows}
+
+
+def url_extractions_for(entity_type: str, name: str,
+                        conn: sqlite3.Connection | None = None) -> list[dict[str, Any]]:
+    """Dòng url_extractions MỚI NHẤT của mỗi (URL, phạm vi) của 1 thực thể (không kèm `result`), mới trước."""
+    with _db(conn) as db:
+        rows = db.execute(
+            """SELECT u.url, u.content_hash, u.extraction_version, u.scope, u.layer, u.status, u.error, u.fields_valid,
+                      u.value_pct, u.run_id, u.first_extracted_at, u.extracted_at, u.times
+               FROM url_extractions u JOIN entities e ON e.id = u.entity_id
+               WHERE e.entity_type = ? AND e.norm_key = ?
+               ORDER BY u.extracted_at DESC, u.id DESC""",
+            (entity_type, norm_key(entity_type, name)),
+        ).fetchall()
+    latest: dict[tuple[str, str], dict[str, Any]] = {}
+    for row in rows:
+        latest.setdefault((row["url"], row["scope"]), dict(row))
+    return list(latest.values())
+
+
+def record_link_values(
+    entity_type: str,
+    name: str,
+    pages: dict[str, dict[str, Any]],
+    *,
+    min_pct: float = LINK_VALUE_MIN_PCT,
+    save_new: bool = True,
+    province: str | None = None,
+    conn: sqlite3.Connection | None = None,
+) -> dict[str, list[str]]:
+    """Ghi giá trị nguồn của 1 lần chạy vào kho link (`pages` do agent/source_value.py tính: url -> {fields, pct,
+    title, source_type, query}).
+
+    - URL đã có trong kho cho thực thể (mọi nguồn, mọi trạng thái): cập nhật điểm — `value_pct` = trung bình các lần.
+    - URL chưa có, `pct` ≥ `min_pct` và `save_new`: thêm dòng `source = "pipeline"`, `match_status = matched` (dùng ngay ở
+      lần chạy sau). Dưới ngưỡng: không lưu.
+    Trả {"scored": [...], "added": [...]}."""
+    now = _now()
+    scored: list[str] = []
+    added: list[str] = []
+    with _db(conn) as db, db:
+        entity_id = _entity_id(db, entity_type, name, province)
+        for url, page in pages.items():
+            pct, fields = float(page.get("pct") or 0), int(page.get("fields") or 0)
+            rows = db.execute("SELECT id, value_pct, value_runs FROM entity_links WHERE url = ? AND entity_id = ?",
+                              (url, entity_id)).fetchall()
+            for row in rows:
+                runs = row["value_runs"] or 0
+                mean = ((row["value_pct"] or 0) * runs + pct) / (runs + 1)
+                db.execute(
+                    """UPDATE entity_links SET value_pct = ?, value_last_pct = ?, value_fields = ?, value_runs = ?,
+                         value_at = ? WHERE id = ?""",
+                    (round(mean, 2), pct, fields, runs + 1, now, row["id"]),
+                )
+            if rows:
+                scored.append(url)
+                continue
+            if not save_new or pct < min_pct:
+                continue
+            parts = urlsplit(url)
+            db.execute(
+                """INSERT INTO entity_links (url, entity_id, entity_type, entity_name, province, source, root_url,
+                       source_type, method, match_status, title, path, discovered_at, last_seen_at, reviewed,
+                       value_pct, value_last_pct, value_fields, value_runs, value_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'matched', ?, ?, ?, ?, 0, ?, ?, ?, 1, ?)""",
+                (url, entity_id, entity_type, name, province, LINK_VALUE_SOURCE,
+                 f"{parts.scheme}://{parts.netloc}/" if parts.netloc else None, page.get("source_type") or "other",
+                 LINK_VALUE_SOURCE, page.get("title") or None,
+                 json.dumps([page["query"]], ensure_ascii=False) if page.get("query") else None,
+                 now, now, pct, pct, fields, now),
+            )
+            added.append(url)
+    return {"scored": scored, "added": added}
 
 
 @contextmanager
@@ -478,7 +708,8 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     imp = sub.add_parser("import-output", help="Nạp các file output JSON có sẵn vào kho")
     imp.add_argument("directory", nargs="?", default=None)
-    sub.add_parser("remap", help="Ánh xạ lại mọi kết quả có MAPPING_VERSION cũ (không gọi LLM; cần extractor chạy)")
+    remap = sub.add_parser("remap", help="Ánh xạ lại mọi kết quả có MAPPING_VERSION cũ (không gọi LLM; cần extractor chạy)")
+    remap.add_argument("--force", action="store_true", help="Ánh xạ lại cả kết quả đã cùng MAPPING_VERSION")
     for name, help_text in (("export-links", "Ghi kho link ra file JSON (mặc định agent/link_store.json)"),
                             ("import-links", "Nạp file JSON vào kho link (URL đã có giữ nguyên)")):
         cmd = sub.add_parser(name, help=help_text)
@@ -495,7 +726,7 @@ def main(argv: list[str] | None = None) -> int:
         n = import_output_dir(directory, versions)
         print(f"Đã nạp {n} file từ {directory} vào {store_path()}")
     if args.command == "remap":
-        print(f"Đã ánh xạ lại {remap_all()} kết quả trong {store_path()}")
+        print(f"Đã ánh xạ lại {remap_all(force=args.force)} kết quả trong {store_path()}")
     if args.command == "export-links":
         print(f"Đã ghi {export_links(args.path)} link từ {store_path()} ra {args.path}")
     if args.command == "import-links":
@@ -516,9 +747,10 @@ def _is_schema_v2(version: str | None) -> bool:
     return str(version or "").isdigit() and int(version) >= 16
 
 
-def remap_all(conn: sqlite3.Connection | None = None) -> int:
+def remap_all(conn: sqlite3.Connection | None = None, *, force: bool = False) -> int:
     """Ánh xạ lại mọi record có mapping_version khác MAPPING_VERSION hiện tại của extractor (kể cả record schema v1
-    / v2 có tầng trung gian, khác EXTRACTION_VERSION)."""
+    / v2 có tầng trung gian, khác EXTRACTION_VERSION). `force`: cả record đã cùng phiên bản (vd khi `remap_payload` học
+    thêm phần ánh xạ lại — lời lớp 3, 2026-11-13)."""
     from .remap import remap_payload
     from .schema_map import get_schema
 
@@ -531,7 +763,7 @@ def remap_all(conn: sqlite3.Connection | None = None) -> int:
     for row in rows:
         schema = get_schema(row["entity_type"])
         current = schema.get("mapping_version")
-        if row["mapping_version"] == current:
+        if row["mapping_version"] == current and not force:
             continue  # đã mới
         payload = json.loads(row["payload"])
         if row["schema_version"] != schema.get("extraction_version", schema.get("version")) and not _has_intermediate(payload)                 and not _is_schema_v2(row["schema_version"]):
@@ -549,7 +781,8 @@ def remap_all(conn: sqlite3.Connection | None = None) -> int:
 
 LINK_SEED_PATH = Path(__file__).resolve().parent / "link_store.json"
 _LINK_COLUMNS = ("url", "entity_type", "entity_name", "province", "source", "root_url", "source_type", "method",
-                 "match_status", "score", "candidates", "title", "path", "discovered_at", "last_seen_at", "reviewed")
+                 "match_status", "score", "candidates", "title", "path", "discovered_at", "last_seen_at", "reviewed",
+                 *_LINK_VALUE_COLUMNS)
 _LINK_JSON_COLUMNS = ("candidates", "path")  # cột lưu chuỗi JSON trong SQLite -> ghi ra file dạng JSON thật
 
 

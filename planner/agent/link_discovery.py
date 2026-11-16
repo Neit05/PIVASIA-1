@@ -724,7 +724,10 @@ def run_source(source: dict[str, Any], fetcher: Fetcher | None = None) -> tuple[
     for c in {c.url: c for c in cands}.values():
         if not fetcher.allowed(c.url):  # link lấy từ sitemap / danh sách cũng phải được robots.txt cho phép
             continue
-        slug = urlparse(c.url).path.rstrip("/").rsplit("/", 1)[-1].replace("-", " ").replace("_", " ")
+        # bỏ đuôi tệp (2026-11-13: "kcn-hoa-khanh-mo-rong.html" -> khóa "... html" chỉ đạt 0,785; đuôi "html" còn chặn
+        # bước bỏ mã số cuối của iipvietnam "-895031.html" -> 0 / 529 trang KCN khớp)
+        slug = re.sub(r"\.(?:html?|php|aspx?)$", "", urlparse(c.url).path.rstrip("/").rsplit("/", 1)[-1], flags=re.I)
+        slug = slug.replace("-", " ").replace("_", " ")
         title = ""
         if not c.anchor and not _KCN_PATH.search(urlparse(c.url).path):
             title = title_of(fetcher.get(c.url) or "")  # trang dự án không lộ tên trong URL -> đọc tiêu đề
@@ -781,8 +784,9 @@ def save_links(results: list[LinkResult], conn=None, replace_sources: Iterable[s
                            (*page.values(), r.url))
                 continue
             ids = [store._entity_id(db, e.entity_type, e.name, e.province) for e in r.match.entities]
-            db.execute(f"DELETE FROM entity_links WHERE url = ? AND entity_id NOT IN ({', '.join('?' for _ in ids)})",
-                       (r.url, *ids))
+            # link pipeline tự lưu (agent/source_value.py) của thực thể khác: giữ — gán theo kết quả chạy thật
+            db.execute(f"DELETE FROM entity_links WHERE url = ? AND source != ? "
+                       f"AND entity_id NOT IN ({', '.join('?' for _ in ids)})", (r.url, store.LINK_VALUE_SOURCE, *ids))
             for e, entity_id in zip(r.match.entities, ids):
                 db.execute(
                     f"""INSERT INTO entity_links (url, entity_id, entity_type, entity_name, province, match_status, score,

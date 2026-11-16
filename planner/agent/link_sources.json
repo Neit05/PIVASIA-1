@@ -27,6 +27,41 @@
    }
   },
   {
+   "name": "tttfic",
+   "url": "https://tttfic.com/",
+   "entity_type": "industrial",
+   "source_type": "directory",
+   "hints": {
+    "delay_seconds": 2,
+    "follow_external": false,
+    "_note": "Danh bạ KCN tiếng Anh, 477 trang (kcn-sitemap.xml), 34 tỉnh; tên không dấu -> duyệt tay link mơ hồ (người dùng 2026-11-13)."
+   }
+  },
+  {
+   "name": "kland",
+   "url": "https://kland.vn/",
+   "entity_type": "industrial",
+   "source_type": "directory",
+   "hints": {
+    "delay_seconds": 2,
+    "follow_external": false,
+    "detail_url_pattern": "^/IndustrialPark/[^/]+\\.html$",
+    "_note": "Danh bạ KCN tiếng Việt, sitemap ~900 trang /IndustrialPark/*.html (bỏ bản en/jp/ko/zh). Trước đó chỉ là domain ưu tiên khi tìm (tools preferred). Người dùng 2026-11-13."
+   }
+  },
+  {
+   "name": "investvietnam",
+   "url": "https://investvietnam.gov.vn/",
+   "entity_type": "industrial",
+   "source_type": "government",
+   "hints": {
+    "delay_seconds": 2,
+    "follow_external": false,
+    "detail_url_pattern": "^/vi/kcn\\.pd/[^/]+\\.html$",
+    "_note": "Cổng Đầu tư Việt Nam. sitemap.xml bị cắt ở 500 URL (công cụ miễn phí) -> chỉ thấy 255 trang /vi/kcn.pd/; danh sách phân trang bằng ASP.NET postback. Người dùng 2026-11-13."
+   }
+  },
+  {
    "name": "vsip",
    "url": "https://www.vsip.com.vn/",
    "entity_type": "industrial",

@@ -6,7 +6,8 @@
     "chỉ số TTHC công, chính phủ điện tử, số DN trong KCN); KCN = 16 trường chi phí pass 4 + số DN trong nước / FDI, ngành khác,",
     "cung cấp nhiên liệu, ngành đào tạo chính, chi phí xây dựng khác (bỏ địa chỉ, tọa độ, bản đồ). Sửa file này để đổi phạm vi.",
     "2026-10-24 (người dùng): KCN thêm social_infrastructure.facilities, workforce.nearby_labour (experiments/2026-10-24_layer3-real-run: thường có trên trang chủ đầu tư, chưa lớp nào tìm riêng).",
-    "2026-10-24 (người dùng): tỉnh cấp 1 thêm PAPI, kiểm soát tham nhũng, chính phủ điện tử (lớp 3 thử trên trường thiếu: PAPI tìm ra ngay — chỉ do ngoài danh sách)."
+    "2026-10-24 (người dùng): tỉnh cấp 1 thêm PAPI, kiểm soát tham nhũng, chính phủ điện tử (lớp 3 thử trên trường thiếu: PAPI tìm ra ngay — chỉ do ngoài danh sách).",
+    "2026-11-13 (người dùng): KCN max_urls 1 -> 2 (Trà Kha run 146: 6/6 trường lớp 2 nhận 1 trang không liên quan — danh sách KCN cả nước, tin tuyển dụng...)."
   ],
   "province": {
     "max_urls": 2,
@@ -59,7 +60,7 @@
     ]
   },
   "industrial": {
-    "max_urls": 1,
+    "max_urls": 2,
     "level_1": [
       "rental_and_infrastructure_fees.serviced_land_rent",
       "rental_and_infrastructure_fees.state_land_rent",

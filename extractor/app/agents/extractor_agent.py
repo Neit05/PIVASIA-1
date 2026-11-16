@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 from concurrent.futures import ThreadPoolExecutor
 from app.config import Settings
-from app.extraction.entity_detector import mentions_target
+from app.extraction.entity_detector import match_target_words, mentions_target
 from app.extraction.relevance import filter_document, load_config
 from app.extraction.multipass import PASS_ENTITIES, entity_from_intermediate
 from app.extraction.maps import MapFindings, VisionClient, find_maps
@@ -18,6 +18,7 @@ from app.matching.entity_resolver import EntityResolver
 from app.validation.validator import validate_entity
 from app.scoring.confidence import calculate_confidence
 from app.normalization.field_units import normalize_units
+from app.normalization.units import event_messages, number_readings
 
 log=logging.getLogger(__name__)
 
@@ -25,8 +26,9 @@ log=logging.getLogger(__name__)
 PASS_NAMES={kind: set(passes) for kind, passes in PASS_ENTITIES.items()}
 
 
-def finalize_data(kind: str, data: dict) -> list[str]:
-    """Bước cuối (tại chỗ) sau ánh xạ: chuẩn hóa tên tỉnh, trạng thái, đơn vị. Trả ghi chú đơn vị giữ nguyên."""
+def finalize_data(kind: str, data: dict, intermediate: dict | None = None) -> list[str]:
+    """Bước cuối (tại chỗ) sau ánh xạ: chuẩn hóa tên tỉnh, trạng thái, đơn vị. Trả ghi chú cho document: đơn vị giữ
+    nguyên + đọc số theo bảng của LLM (`_number_readings` của tầng trung gian; sự kiện bước ánh xạ ở `_number_checks`)."""
     if kind == "industrial":
         if data.get("location"):
             data["location"]["province"] = normalize_province(data["location"].get("province")) or data["location"].get("province")
@@ -34,18 +36,22 @@ def finalize_data(kind: str, data: dict) -> list[str]:
             data["operating_period"]["status"] = normalize_status(data["operating_period"].get("status")) or data["operating_period"].get("status")
     else:
         data["province"] = normalize_province(data.get("province")) or data.get("province")
+    inter = intermediate if intermediate is not None else (data.get("intermediate") or {})
+    events = list(inter.get("_number_checks") or [])
     # Đơn vị chuẩn của từng trường (config/field_units.yaml); không đổi được -> giữ đơn vị gốc + ghi chú.
-    return normalize_units(kind, data)
+    with number_readings(inter.get("_number_readings"), events):
+        notes = normalize_units(kind, data)
+    return [f"unit not normalized: {n}" for n in notes] + event_messages(events)
 
 def remap_intermediate(kind: str, target_name: str, intermediate: dict) -> dict:
     """Ánh xạ lại tầng trung gian -> schema cũ (không gọi LLM). Trả dữ liệu entity (nhóm + raw_values + derivations)."""
     entity=entity_from_intermediate(kind, target_name, intermediate)
     data=entity.model_dump(exclude={"field_evidence","intermediate","extraction_confidence","source_url"})
-    notes=finalize_data(kind, data)
+    notes=finalize_data(kind, data, entity.intermediate)
     model=IndustrialEntity if kind=="industrial" else ExtractedProvince
     extra={"source_url":"n/a","extraction_confidence":0.5} if kind=="industrial" else {}
     checked=model(**data, **extra).model_dump(exclude={"field_evidence","intermediate","extraction_confidence","source_url","evidence","entity_id","source_title","published_at"})
-    return {"entity": checked, "notes": [f"unit not normalized: {n}" for n in notes]}
+    return {"entity": checked, "notes": notes}
 
 
 class ExtractorAgent:
@@ -121,7 +127,13 @@ class ExtractorAgent:
         # Cổng: tài liệu không nhắc tới thực thể đích -> không tốn lượt gọi LLM. Có scope_hint (số của phạm vi khác,
         # planner gắn nhãn suy luận phạm vi) -> bỏ cổng: trang toàn quốc / toàn tỉnh thường không nhắc tên KCN.
         if document.scope_hint is None and not mentions_target(document.full_text, document.target_name, document.target_aliases):
-            return result_type(**base, processing_errors=[f"target '{document.target_name}' is not mentioned in the document"])
+            # KCN: dự phòng khớp từng chữ tên đích với tên trang (tiêu đề / tiêu đề lớn / đuôi URL), >= 60% + chặn số /
+            # tỉnh / loại khu (entity_detector.match_target_words, 2026-11-14). Tỉnh: chỉ khớp nguyên cụm như cũ.
+            word_match=(match_target_words(document.title, document.content, document.url, document.target_name,
+                                           document.target_aliases) if kind=="industrial" else None)
+            if word_match is None:
+                return result_type(**base, processing_errors=[f"target '{document.target_name}' is not mentioned in the document"])
+            base["target_match"]=word_match
         if document.passes:
             unknown=sorted(set(document.passes)-PASS_NAMES[kind])
             if unknown:
@@ -155,7 +167,7 @@ class ExtractorAgent:
         if raw is None:
             return result_type(**base, processing_errors=errors+map_errors, retry_count=retries, usage=usage)
         entity, unit_notes=self._normalize(kind, raw, document)
-        errors.extend(f"unit not normalized: {note}" for note in unit_notes)
+        errors.extend(unit_notes)
         if want_maps:
             errors.extend(map_errors)
             base["map_images"]=self._merge_maps(entity, document, found) if found is not None else []

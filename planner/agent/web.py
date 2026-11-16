@@ -8,6 +8,7 @@ Chạy trong Docker: xem Dockerfile ở thư mục gốc dự án.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
@@ -20,13 +21,14 @@ from typing import Any, Literal, Optional
 import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import run_settings, store
+from . import broken_urls, progress, run_settings, source_value, store, url_extractions
 from .graph import build_graph
-from .nodes.executor import _get_output_dir
+from .jobs import Job, JobManager
+from .nodes.executor import _get_output_dir, broken_url_keys
 from .page_images import find_map_copy
 from .partial import seed_state
 from .remap import remap_payload
@@ -231,15 +233,30 @@ def _save_to_store(
     if entity_type not in {"province", "industrial"} or not name:
         return
     payload = {k: v for k, v in payload.items() if k not in {"from_store", "stored_at"}}
+    run_id = version = None
     try:
         schema = get_schema(entity_type)
-        store.save_result(
-            entity_type, name, payload, schema.get("extraction_version", schema.get("version")),
+        version = schema.get("extraction_version", schema.get("version"))
+        run_id = store.save_result(
+            entity_type, name, payload, version,
             mapping_version=schema.get("mapping_version"), started_at=started_at,
             units=store.units_from_schema(schema),
         )
     except Exception:  # noqa: BLE001 - kho lỗi không được làm hỏng response
         logger.exception("Lỗi ghi kho kết quả")
+    try:  # kết quả trích từng URL (agent/url_extractions.py) + kho URL hỏng (agent/broken_urls.py)
+        url_extractions.save(entity_type, name, payload, extraction_version=version, run_id=run_id)
+        marked = broken_urls.save(entity_type, name, payload)
+        if marked["broken"] or marked["healed"]:
+            logger.info("Kho URL hỏng: +%d, gỡ %d (%s)", len(marked["broken"]), len(marked["healed"]), name)
+    except Exception:  # noqa: BLE001
+        logger.exception("Lỗi ghi url_extractions / kho URL hỏng")
+    try:  # giá trị nguồn -> kho link: chấm lại link đã có, tự lưu trang mới đạt ngưỡng (agent/source_value.py)
+        saved = source_value.save(entity_type, name, payload)
+        if saved and saved["added"]:
+            logger.info("Kho link: tự lưu %d nguồn mới cho %s", len(saved["added"]), name)
+    except Exception:  # noqa: BLE001
+        logger.exception("Lỗi ghi giá trị nguồn vào kho link")
 
 
 # ---------------------------------------------------------------------------
@@ -476,10 +493,65 @@ async def ask(payload: AskRequest) -> AskResponse:
     return response
 
 
+def _cached_item(item: ManualSelectionItem, settings: RunSettings) -> Optional[AskManualResultItem]:
+    """Mục không có cờ tìm lại + kho có bản ghi (và cài đặt cho dùng kho) -> kết quả lấy từ kho (0 USD)."""
+    if item.force_refresh or item.partial:
+        return None
+    name = item.name.strip()
+    cached = _load_from_store(item.entity_type, name, settings)
+    if cached is None:
+        return None
+    label = build_fixed_task(item.entity_type, name)["raw_question"]
+    logger.info("Lấy kết quả từ kho (%s): %s", cached["updated_at"], label)
+    return AskManualResultItem(
+        **{**cached["payload"], "label": label, "from_store": True, "stored_at": cached["updated_at"]}
+    )
+
+
+def _manual_state(item: ManualSelectionItem, settings: RunSettings) -> tuple[dict[str, Any], str, dict[str, Any]]:
+    """1 mục -> (task, nhãn, state đầu vào graph). `partial` + kho có bản ghi -> state dựng từ bản lưu (agent/partial.py)."""
+    name = item.name.strip()
+    task = build_fixed_task(item.entity_type, name)
+    label = task["raw_question"]
+    state: dict[str, Any] = {"raw_question": label, "task": task, "settings": settings.model_dump()}
+    if item.partial and not item.force_refresh:
+        base = _stored_record(item.entity_type, name)
+        if base is not None:
+            try:  # URL đã trích ở các lần trước (bảng url_extractions) -> lớp 2 + 3 bỏ qua
+                known = store.extracted_urls(item.entity_type, name)
+            except Exception:  # noqa: BLE001 - kho lỗi: chỉ bỏ qua URL của bản ghi cũ như trước
+                logger.exception("Lỗi đọc url_extractions")
+                known = set()
+            state.update(seed_state(item.entity_type, name, base["payload"], base["updated_at"],
+                                    _get_output_dir(), extracted_urls=known))
+            # executor không chạy -> web đặt kho URL hỏng cho lớp 2 + 3
+            state["broken_urls"] = sorted(broken_url_keys(task, settings.layer1.skip_broken))
+            state["broken_urls_global"] = sorted(broken_url_keys(task, settings.layer1.skip_broken, global_only=True))
+            logger.info("Tìm kiếm một phần trên bản lưu %s: %s", base["updated_at"], label)
+        else:
+            logger.info("Kho không có bản ghi -> tìm kiếm toàn bộ: %s", label)
+    return task, label, state
+
+
+async def _run_manual(item: ManualSelectionItem, task: dict[str, Any], label: str,
+                      state: dict[str, Any]) -> AskManualResultItem:
+    """Chạy graph thủ công cho 1 mục + lưu kho. Lỗi graph -> raise (người gọi quyết định cách báo)."""
+    logger.info("Chạy task thủ công: %s", task)
+    started_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    result = await _get_manual_graph().ainvoke(state)
+    item_result = AskManualResultItem(label=label, **_result_fields(result, task))
+    progress.report("save", "Đang lưu vào kho")
+    await asyncio.to_thread(_save_to_store, item.entity_type, item.name.strip(), item_result.model_dump(),
+                            started_at=started_at)
+    return item_result
+
+
 @app.post("/api/ask-manual", response_model=AskManualResponse)
 async def ask_manual(payload: AskManualRequest) -> AskManualResponse:
-    """Nhận danh sách tỉnh/khu công nghiệp đã được tick (hoặc gõ tay theo đúng
-    định dạng) từ giao diện, tự tạo Task thủ công cho từng mục (không gọi LLM
+    """Chạy ĐỒNG BỘ (request giữ tới khi xong cả lô) — giữ cho script / client cũ; giao diện web dùng /api/jobs.
+
+    Nhận danh sách tỉnh/khu công nghiệp đã được tick (hoặc gõ tay theo đúng
+    định dạng), tự tạo Task thủ công cho từng mục (không gọi LLM
     planner) rồi chạy pipeline executor -> validator tuần tự cho từng task.
 
     Mỗi item sinh đúng 1 task (xem `task_builder.build_fixed_task`):
@@ -488,54 +560,154 @@ async def ask_manual(payload: AskManualRequest) -> AskManualResponse:
         entity_type    = "province" | "industrial" (lấy từ loại được tick)
         raw_question   = nhãn gốc, vd "province: Thái Nguyên" / "KCN: Khu công nghiệp Sông Công 1"
     """
-    graph = _get_manual_graph()
     settings = run_settings.load()  # đọc 1 lần cho cả lô
     results: list[AskManualResultItem] = []
 
     for item in payload.items:
+        if not item.name.strip():
+            continue
+        cached = _cached_item(item, settings)
+        if cached is not None:
+            results.append(cached)
+            continue
+        task, label, state = _manual_state(item, settings)
+        try:
+            results.append(await _run_manual(item, task, label, state))
+        except Exception as exc:  # noqa: BLE001 - lỗi 1 task không được làm hỏng cả batch
+            logger.exception("Lỗi khi chạy task thủ công: %s", task)
+            results.append(AskManualResultItem(label=label, task=task, errors=[f"Lỗi hệ thống: {exc}"]))
+
+    return AskManualResponse(results=results)
+
+
+# ---------------------------------------------------------------------------
+# Job chạy nền + tiến độ qua SSE (agent/jobs.py) — giao diện web dùng nhóm này
+# ---------------------------------------------------------------------------
+
+# 1 kết nối SSE sống tối đa ngần này rồi đóng, trình duyệt tự nối lại (Last-Event-ID) -> tắt uvicorn bằng Ctrl+C không
+# phải chờ 1 luồng vô hạn.
+JOB_STREAM_SECONDS = 30.0
+JOB_PING_SECONDS = 15.0
+_job_manager: Optional[JobManager] = None
+
+
+def _jobs() -> JobManager:
+    """1 JobManager cho event loop hiện tại (planner chạy 1 worker; test: mỗi TestClient 1 loop riêng)."""
+    global _job_manager
+    loop = asyncio.get_running_loop()
+    if _job_manager is None or _job_manager.loop is not loop:
+        _job_manager = JobManager(_run_job, max_parallel=lambda: run_settings.load().general.parallel_jobs)
+    return _job_manager
+
+
+async def _run_job(job: Job) -> dict[str, Any]:
+    item = ManualSelectionItem(**job.item)
+    settings = run_settings.load()  # cài đặt lúc job BẮT ĐẦU chạy (không phải lúc bấm)
+    task, label, state = await asyncio.to_thread(_manual_state, item, settings)
+    return (await _run_manual(item, task, label, state)).model_dump()
+
+
+class JobsRequest(BaseModel):
+    items: list[ManualSelectionItem] = Field(..., min_length=1)
+    batch: Optional[str] = Field(default=None, description="Lô đang hiển thị (tìm lại 1 hồ sơ); trống -> lô mới.")
+    slot: Optional[int] = Field(default=None, description="Vị trí hồ sơ trong lô cần thay (chỉ dùng khi có `batch`).")
+
+
+def _job_mode(item: ManualSelectionItem) -> str:
+    return "full" if item.force_refresh else "partial" if item.partial else "run"
+
+
+@app.post("/api/jobs", status_code=202)
+async def create_jobs(payload: JobsRequest) -> dict[str, Any]:
+    """Tạo job cho từng mục (theo thứ tự), trả ngay. Mục có trong kho (không cờ tìm lại) -> job xong ngay. Cùng thực
+    thể đang chờ / chạy -> trả job đó (`duplicate`). `batch` còn trong bộ nhớ -> thêm / thay ở `slot` của lô đó."""
+    manager = _jobs()
+    settings = run_settings.load()
+    batch_id, slot = payload.batch, payload.slot
+    if batch_id not in manager.batches:
+        batch_id, slot = manager.new_batch().id, None
+    created = []
+    for item in payload.items:
         name = item.name.strip()
         if not name:
             continue
+        item = item.model_copy(update={"name": name})
+        cached = await asyncio.to_thread(_cached_item, item, settings)
+        job, duplicate = manager.submit(
+            item.model_dump(), "store" if cached is not None else _job_mode(item),
+            result=cached.model_dump() if cached is not None else None, batch=batch_id, slot=slot,
+        )
+        slots = manager.batches[batch_id].slots
+        created.append((job, duplicate, len(slots) - 1 - slots[::-1].index(job.id)))  # vị trí của job trong lô
+    # Tóm tắt + seq chụp CÙNG LÚC ở cuối (không await ở giữa): job đầu có thể đã chạy trong lúc đọc kho cho mục sau ->
+    # sự kiện "running" của nó phát ra trước khi trang có khung để nhận; trạng thái ở đây đã gồm sự kiện đó.
+    out = [{**manager.summary(job), "duplicate": duplicate, "slot": slot_no} for job, duplicate, slot_no in created]
+    return {"batch": batch_id, "seq": manager.seq, "jobs": out}
 
-        task = build_fixed_task(item.entity_type, name)
-        label = task["raw_question"]
 
-        state: dict[str, Any] = {"raw_question": label, "task": task, "settings": settings.model_dump()}
-        if item.partial and not item.force_refresh:
-            base = _stored_record(item.entity_type, name)
-            if base is not None:
-                state.update(seed_state(item.entity_type, name, base["payload"], base["updated_at"],
-                                        _get_output_dir()))
-                logger.info("Tìm kiếm một phần trên bản lưu %s: %s", base["updated_at"], label)
-            else:
-                logger.info("Kho không có bản ghi -> tìm kiếm toàn bộ: %s", label)
-        cached = None if item.force_refresh or item.partial else _load_from_store(item.entity_type, name, settings)
-        if cached is not None:
-            logger.info("Lấy kết quả từ kho (%s): %s", cached["updated_at"], label)
-            results.append(
-                AskManualResultItem(
-                    **{**cached["payload"], "label": label, "from_store": True, "stored_at": cached["updated_at"]}
-                )
-            )
-            continue
+@app.get("/api/jobs")
+async def list_jobs() -> dict[str, Any]:
+    """Lô gần nhất (theo thứ tự slot) + mọi job đang chờ / chạy + `seq` sự kiện hiện tại (nghe tiếp từ đây)."""
+    return _jobs().snapshot()
 
-        logger.info("Chạy task thủ công: %s", task)
-        started_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+def _sse(event: dict[str, Any]) -> str:
+    return f"id: {event['seq']}\nevent: job\ndata: {json.dumps(event, ensure_ascii=False)}\n\n"
+
+
+@app.get("/api/jobs/events")
+async def job_events(request: Request, since: Optional[int] = None) -> StreamingResponse:
+    """Luồng SSE chung cho mọi job: `event: job` (data = {seq, job: tóm tắt}); `event: reset` = không phát lại đủ ->
+    đọc lại GET /api/jobs. Nối lại: header Last-Event-ID (trình duyệt tự gửi) hoặc ?since=."""
+    manager = _jobs()
+    last_id = request.headers.get("last-event-id")
+    if last_id and last_id.isdigit():
+        since = int(last_id)
+
+    async def stream():
+        yield "retry: 2000\n\n"
+        queue = manager.subscribe()  # đăng ký TRƯỚC khi phát lại -> không lọt sự kiện ở giữa
         try:
-            result = await graph.ainvoke(state)
-        except Exception as exc:  # noqa: BLE001 - lỗi 1 task không được làm hỏng cả batch
-            logger.exception("Lỗi khi chạy task thủ công: %s", task)
-            results.append(
-                AskManualResultItem(
-                    label=label,
-                    task=task,
-                    errors=[f"Lỗi hệ thống: {exc}"],
-                )
-            )
-            continue
+            sent = manager.seq
+            if since is not None:
+                events = manager.replay(since)
+                if events is None:
+                    yield f"event: reset\ndata: {json.dumps({'seq': manager.seq})}\n\n"
+                else:
+                    for event in events:
+                        yield _sse(event)
+            loop = asyncio.get_running_loop()
+            deadline = loop.time() + JOB_STREAM_SECONDS
+            while (remaining := deadline - loop.time()) > 0:
+                try:
+                    event = await asyncio.wait_for(queue.get(), timeout=min(JOB_PING_SECONDS, remaining))
+                except asyncio.TimeoutError:
+                    yield ": ping\n\n"
+                    continue
+                if event["seq"] > sent:  # sự kiện đã phát lại ở trên thì bỏ
+                    yield _sse(event)
+        finally:
+            manager.unsubscribe(queue)
 
-        item_result = AskManualResultItem(label=label, **_result_fields(result, task))
-        _save_to_store(item.entity_type, name, item_result.model_dump(), started_at=started_at)
-        results.append(item_result)
+    return StreamingResponse(stream(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
-    return AskManualResponse(results=results)
+
+@app.get("/api/jobs/{job_id}")
+async def get_job(job_id: str) -> dict[str, Any]:
+    """Tóm tắt + kết quả (khi xong). 404: không có job (planner đã khởi động lại, hoặc job cũ đã dọn)."""
+    manager = _jobs()
+    job = manager.jobs.get(job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail="Không có job này (planner có thể đã khởi động lại)")
+    return {**manager.summary(job), "result": job.result}
+
+
+@app.delete("/api/jobs/{job_id}")
+async def cancel_job(job_id: str) -> dict[str, Any]:
+    """Hủy job đang chờ / đang chạy. Đang chạy: trạng thái "cancelled" tới qua luồng sự kiện khi task dừng hẳn."""
+    manager = _jobs()
+    job = manager.cancel(job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail="Không có job này")
+    return manager.summary(job)

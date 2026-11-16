@@ -110,6 +110,8 @@ def save_scraped_pages(output_dir: str, name: str, scraped: list[dict[str, Any]]
         entry: dict[str, Any] = {"url": doc.get("url"), "file": None, "chars": len(text),
                                  "status_code": doc.get("status_code"), "error": doc.get("error"),
                                  "via": doc.get("via") or "direct", "fallback_reason": doc.get("fallback_reason")}
+        if doc.get("requested_url"):  # bị chuyển hướng: URL đã gửi (url = URL đích)
+            entry["requested_url"] = doc["requested_url"]
         if not entry["error"] and not text.strip():
             entry["error"] = "empty text after cleaning"
         if text.strip():

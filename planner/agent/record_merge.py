@@ -206,6 +206,33 @@ def evidence_in_page(evidence: str, page_text: str) -> bool:
     return len(parts) >= 2 and all(p in page for p in parts)
 
 
+_NUMBER_TOKEN = re.compile(r"\d+(?:[.,]\d+)*")
+TABLE_MIN_LINES = 3  # câu trích ít dòng hơn -> không coi là bảng
+TABLE_LINE_RATIO = 0.8  # tỷ lệ dòng tối thiểu phải có nguyên văn trong trang
+
+
+def table_evidence_in_page(evidence: str, page_text: str) -> bool:
+    """Câu trích nhiều dòng từ BẢNG (PDF vỡ tiêu đề nhiều dòng: LLM chép lại có bỏ / gộp mảnh tiêu đề — Hà Tĩnh CSG
+    Q1/2023, 2026-11-13): coi là có trong trang khi MỌI con số của câu trích có trong trang (so nguyên con số, vd
+    "114,15") và >= 80% số dòng (>= 3 dòng) có nguyên văn — từng dòng hoặc mọi ô " | " của dòng."""
+    lines = [line for line in (evidence or "").splitlines() if len(_norm(line)) >= 3]
+    if len(lines) < TABLE_MIN_LINES:
+        return False
+    numbers = set(_NUMBER_TOKEN.findall(evidence))
+    page_numbers = set(_NUMBER_TOKEN.findall(page_text or ""))
+    if len(numbers) < 2 or not numbers <= page_numbers:
+        return False
+    page = _norm(page_text)
+
+    def seen(line: str) -> bool:
+        if _norm(line) in page:
+            return True
+        cells = [_norm(p) for p in re.split(r"\s\|\s", line) if len(_norm(p)) >= 3]
+        return len(cells) >= 2 and all(cell in page for cell in cells)
+
+    return sum(1 for line in lines if seen(line)) >= TABLE_LINE_RATIO * len(lines)
+
+
 def _check_plausibility(c: Candidate) -> None:
     """Luật giá trị hợp lý, không cần evidence (dùng cho cả ứng viên extractor lẫn lời của model)."""
     name = c.path.split(".")[-1]
@@ -405,6 +432,12 @@ def named_text_fields(kind: str) -> set[str]:
             if f.get("shape") == "named_text"}
 
 
+def ranking_fields(kind: str) -> set[str]:
+    """Trường dạng xếp hạng (shape `ranking` từ /schema): PCI, PAPI, PAR Index, SIPAS, DTI... — công bố mỗi năm 1 lần."""
+    return {f["path"] for g in get_schema(kind).get("groups") or [] for f in g.get("fields") or []
+            if f.get("shape") == "ranking"}
+
+
 def _drop_unseen_excerpts(c: Candidate, page_text: str) -> None:
     """`tên : text`: trích đoạn không có trong văn bản trang (evidence_in_page) -> bỏ mục đó (ghi lý do); dữ liệu cũ
     (from_legacy) giữ."""
@@ -460,7 +493,8 @@ def check_candidate(c: Candidate, page_text: str | None, kind: str, image_urls: 
     if not c.evidence:
         c.status = "unverified"
         c.reasons.append("no evidence")
-    elif page_text is not None and not evidence_in_page(ev_text, page_text):
+    elif page_text is not None and not (evidence_in_page(ev_text, page_text)
+                                        or table_evidence_in_page(ev_text, page_text)):
         c.status = "unverified"
         c.reasons.append("evidence not found in source text")
 
@@ -491,6 +525,14 @@ def _rank(c: Candidate) -> tuple:
     investor = c.from_link_store and c.link_source_type == "investor"
     priority = max(source_priority(c.url), 2) if c.from_link_store else source_priority(c.url)
     return (_LEVEL_TIER.get(c.level, 0), investor, priority, c.year, c.confidence, -c.order)
+
+
+def _rank_newest_first(c: Candidate) -> tuple:
+    """Như `_rank` nhưng năm đứng TRƯỚC loại nguồn — cho trường xếp hạng: bảng xếp hạng năm mới thay hẳn năm cũ, không có
+    số "một phần năm" (vd PCI 2024 trên báo tỉnh thắng PCI 2021 trên trang .gov.vn; Hà Tĩnh 2026-11-13). Trường khác GIỮ
+    loại nguồn trước năm: năm mới ở đó hay là số 6 / 9 tháng, số ước, số tăng trưởng (mô phỏng trên output: Hưng Yên)."""
+    tier, investor, priority, year, confidence, order = _rank(c)
+    return (tier, investor, year, priority, confidence, order)
 
 
 def _usable(cands: list[Candidate]) -> list[Candidate]:
@@ -705,6 +747,8 @@ def merge_records(
         usable = _usable(cands)
         if not usable:
             continue
+        if path in ranking_fields(kind):  # xếp hạng: năm mới hơn thắng trước loại nguồn (_rank_newest_first)
+            usable.sort(key=_rank_newest_first, reverse=True)
         if path in LISTING_FIELDS:  # cùng tầng tin cậy: nguồn chỉ có tin rao xếp dưới (sort ổn định giữ thứ tự _rank)
             usable.sort(key=lambda c: (-_LEVEL_TIER.get(c.level, 0), _is_listing(c)))
         best = usable[0]
@@ -774,7 +818,21 @@ def merge_records(
         "coverage": {"filled": got, "total": total, "ratio": round(got / total, 3) if total else 0,
                      "by_pass": coverage, "by_level": by_level,
                      "held": sum(1 for path in held if path in counted and path not in sources)},
+        "valid_fields_by_url": valid_fields_by_url(candidates, counted),
     }
+
+
+def valid_fields_by_url(candidates: dict[str, list[Candidate]], counted: set[str]) -> dict[str, list[str]]:
+    """url -> trường schema mà trang trích được giá trị QUA KIỂM TRA (evidence / derived), kể cả khi giá trị thua nguồn
+    khác lúc gộp — "giá trị nguồn" (agent/source_value.py). Lời model (lớp 3) không tính: không phải trang tự có."""
+    by_url: dict[str, set[str]] = {}
+    for path, cands in candidates.items():
+        if path not in counted:
+            continue
+        for c in cands:
+            if c.origin == "extraction" and c.level in {"evidence", "derived"} and not c.held and c.url:
+                by_url.setdefault(c.url, set()).add(path)
+    return {url: sorted(paths) for url, paths in by_url.items()}
 
 
 def apply_english_name(merged: dict[str, Any], kind: str, aliases: list[str]) -> None:

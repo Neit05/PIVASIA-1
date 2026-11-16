@@ -81,6 +81,7 @@ window.IDA_APPEARANCE = (function () {
     --rail-ink-2: color-mix(in srgb, var(--rail-ink) 74%, var(--rail));
     --rail-hover: color-mix(in srgb, var(--rail-ink) 10%, transparent);
     --rail-active: color-mix(in srgb, var(--rail-ink) 17%, transparent);
+    --progress: #4f5d55;  /* Run Progress: tiến độ lần thu thập đang chạy (thanh + 3 chấm); trung tính, khác --solid */
     --mark-ok: #b3261e;
     --mark-open: #8a5700;
     --mark-off: #627068;
@@ -105,7 +106,7 @@ window.IDA_APPEARANCE = (function () {
       --accent: #7db5a1; --accent-dark: #a3cebf; --on-accent: #0b1511;
       --rail: color-mix(in srgb, var(--accent) 20%, #0b120f); --rail-ink: #e1ebe6;
       --mark-ok: #f0877b; --mark-open: #e0b45a; --mark-off: #8f9e96; --link: #8fb4f0;
-      --error: #f39bc4; --error-bg: #2c1622; --warn: #e0b45a; --solid: #b9c7bf;
+      --error: #f39bc4; --error-bg: #2c1622; --warn: #e0b45a; --solid: #b9c7bf; --progress: #a4b3ab;
       --disabled-bg: #2f3b35; --disabled-ink: #93a29a; --code-bg: #0a0f0d;
       --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.35); color-scheme: dark;
     }
@@ -116,7 +117,7 @@ window.IDA_APPEARANCE = (function () {
     --accent: #7db5a1; --accent-dark: #a3cebf; --on-accent: #0b1511;
     --rail: color-mix(in srgb, var(--accent) 20%, #0b120f); --rail-ink: #e1ebe6;
     --mark-ok: #f0877b; --mark-open: #e0b45a; --mark-off: #8f9e96; --link: #8fb4f0;
-    --error: #f39bc4; --error-bg: #2c1622; --warn: #e0b45a; --solid: #b9c7bf;
+    --error: #f39bc4; --error-bg: #2c1622; --warn: #e0b45a; --solid: #b9c7bf; --progress: #a4b3ab;
     --disabled-bg: #2f3b35; --disabled-ink: #93a29a; --code-bg: #0a0f0d;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.35); color-scheme: dark;
   }
@@ -236,7 +237,8 @@ window.IDA_APPEARANCE = (function () {
     background: var(--paper); color: var(--ink); border-color: var(--field-border); padding: 8px 14px; font-size: 0.85rem;
   }
   button.secondary:hover { background: var(--hover); border-color: var(--ink-2); }
-  button.secondary:disabled { background: transparent; color: var(--ink-3); opacity: 0.6; }
+  button.secondary:disabled, button.secondary[aria-disabled="true"] { background: transparent; color: var(--ink-3); opacity: 0.6; }
+  button.secondary[aria-disabled="true"] { cursor: not-allowed; }  /* vô hiệu nhưng giữ focus bàn phím (nút dừng thu thập) */
   button.link-btn {
     background: none; border: 0; padding: 0; color: var(--link); font-weight: 600; font-size: inherit;
     text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;
@@ -493,6 +495,23 @@ window.IDA_APPEARANCE = (function () {
   .loading-line b { color: var(--ink); font-variant-numeric: tabular-nums; }
   .skeleton { display: grid; gap: 10px; margin-top: 16px; }
   .skeleton i { display: block; height: 12px; border-radius: 3px; background: var(--hover); }
+  /* Khung đang thu thập (job SSE): việc đang làm + thanh tiến độ (đếm được) hoặc dấu ... (không đếm được); kiểu tìm,
+     thời gian, nút Hủy ở record-ref */
+  .record-ref b { color: var(--ink); font-weight: 600; }
+  .job-progress { margin-top: 14px; max-width: 72ch; }
+  .job-now { margin: 0; font-size: 0.88rem; font-weight: 600; color: var(--ink); }  /* Body Table, đậm 600 */
+  .job-meter { height: 4px; margin-top: 8px; border-radius: 2px; background: var(--hover); overflow: hidden; }
+  .job-meter i { display: block; height: 100%; background: var(--progress); }
+  /* Việc không đếm được: 3 chấm tròn ở chỗ thanh tiến độ, lần lượt trái -> phải bật sáng + nở nhanh rồi mờ dần (vòng
+     1,2 s, opacity + transform, đường cong ease-out của nét bút chì); giảm chuyển động -> 3 chấm đứng yên */
+  .job-dots { display: flex; align-items: center; gap: 6px; height: 8px; margin-top: 8px; }
+  .job-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--progress); opacity: 0.25;
+    animation: job-dot 1.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+  .job-dots i:nth-child(2) { animation-delay: 0.15s; }
+  .job-dots i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes job-dot { 0%, 70%, 100% { opacity: 0.25; transform: scale(0.75); } 15% { opacity: 1; transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .job-dots i { animation: none; opacity: 0.6; } }
+  .job-meta { margin: 8px 0 0; font-size: 0.74rem; line-height: 1.35; color: var(--ink-2); }  /* Caption */
 
   @media (max-width: 1360px) {
     .record-body { grid-template-columns: minmax(0, 1fr); gap: 14px; }
@@ -1194,73 +1213,257 @@ async function submitSelections() {
     return;
   }
 
-  // Mỗi mục 1 request, LẦN LƯỢT: mục nào xong (hoặc lấy từ kho) hiện ngay, không chờ cả lô; mục sau "đang chờ".
+  // Cả lô gửi 1 lần -> máy chủ xếp hàng và chạy LẦN LƯỢT ở nền (đóng tab vẫn chạy); tiến độ tới qua SSE (onJob).
   submitBtn.disabled = true;
-  freeSubmitBtn.disabled = true;  // câu hỏi tự do chèn hồ sơ lên đầu -> lệch chỉ số các mục đang chạy
+  freeSubmitBtn.disabled = true;  // câu hỏi tự do chèn hồ sơ lên đầu danh sách
   statusEl.className = "status";
-  renderAllResults(items.map((it) => pendingResult(it.type, it.name)));
-  const schemasReady = ensureSchemas();  // tải schema song song với request đầu, chỉ cần trước khi vẽ hồ sơ
-
-  let fromStore = 0;
-  let failed = 0;
-  for (let i = 0; i < items.length; i++) {
-    const it = items[i];
-    statusEl.textContent = `Đang thu thập ${i + 1}/${items.length}: ${it.name}…`;
-    placeResult(i, pendingResult(it.type, it.name, "running"));
-    let result;
-    try {
-      result = await askOne({ entity_type: it.type, name: it.name });
-    } catch (err) {
-      result = { task: { entity_type: it.type, entity_name: it.name }, errors: [err.message] };
-    }
-    if (result.from_store) fromStore++;
-    if (!hasValue(result.merged_entity || {}) && (result.errors || []).length) failed++;
-    await schemasReady;
-    placeResult(i, result);
+  statusEl.textContent = "Đang gửi…";
+  let data;
+  try {
+    data = await postJobs({ items: items.map((it) => ({ entity_type: it.type, name: it.name })) });
+  } catch (err) {
+    statusEl.className = "status error";
+    statusEl.textContent = `Không gửi được: ${err.message}`;
+    submitBtn.disabled = false;
+    freeSubmitBtn.disabled = false;
+    return;
   }
-  loadStored();
-  statusEl.className = failed ? "status error" : "status";
-  statusEl.textContent = `Xong ${items.length} hồ sơ${fromStore ? ` · ${fromStore} lấy từ kho` : ""}`
-    + `${failed ? ` · ${failed} lỗi (kiểm tra tools :8000, extractor :8001 rồi bấm “Tìm kiếm toàn bộ”)` : ""}.`;
-  submitBtn.disabled = false;
-  freeSubmitBtn.disabled = false;
+  currentBatch = data.batch;
+  batchOpen = true;
+  ensureJobStream(data.seq);
+  renderAllResults(data.jobs.map((job) => jobPending(job, { _slot: job.slot })));
+  data.jobs.forEach((job) => onJob(freshest(job, data.seq)));  // mục lấy từ kho đã xong -> tải kết quả ngay
+  updateBatchStatus();
 }
 
 submitBtn.addEventListener("click", submitSelections);
 
-// 1 mục -> /api/ask-manual (có trong kho thì trả ngay, không thì chạy pipeline). Lỗi HTTP / mạng -> throw.
-async function askOne(item) {
-  const res = await fetch("/api/ask-manual", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ items: [item] }),
+// ---------------------------------------------------------------------
+// Job chạy nền: POST /api/jobs (trả ngay) -> sự kiện qua 1 luồng SSE chung GET /api/jobs/events -> job xong thì
+// GET /api/jobs/{id} lấy kết quả. Mở lại trang: GET /api/jobs -> vẽ lại lô gần nhất + nghe tiếp (restoreJobs).
+// ---------------------------------------------------------------------
+const RESTORE_MINUTES = 30;  // mở lại trang: vẽ lại lô gần nhất nếu còn chạy hoặc xong trong ngần này phút
+let currentBatch = null;     // lô đang hiển thị (tìm lại 1 hồ sơ -> thay đúng slot của lô)
+let batchOpen = false;       // lô còn job chưa xong (khóa "Thu thập"); chuyển sang false -> dòng tóm tắt
+let jobStream = null;
+
+async function postJobs(body) {
+  const res = await fetch("/api/jobs", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.detail || `Lỗi HTTP ${res.status}`);
-  const result = (data.results || [])[0];
-  if (!result) throw new Error("Máy chủ không trả về kết quả");
-  return result;
+  return data;
 }
 
-// Mục chưa có kết quả: "waiting" (chưa tới lượt) | "running" (đang thu thập).
-function pendingResult(type, name, state = "waiting") {
-  return { _pending: state, _t0: Date.now(), task: { entity_type: type, entity_name: name } };
+// Khung giữ chỗ của 1 job: "waiting" (đang chờ trong hàng) | "running"; `_jobInfo` = tóm tắt mới nhất của máy chủ.
+function jobPending(job, extra = {}) {
+  return {
+    _pending: job.status === "running" ? "running" : "waiting", _job: job.id, _jobInfo: job,
+    _t0: job.started_at ? Date.parse(job.started_at) : Date.now(),
+    task: { entity_type: job.entity_type, entity_name: job.name }, ...extra,
+  };
 }
 
-// Khung hồ sơ giữ chỗ: đang chờ, hoặc đang thu thập + đồng hồ riêng (tính từ lúc mục bắt đầu chạy).
+// Sự kiện SSE mới nhất của từng job: sự kiện tới TRƯỚC khi khung của job được vẽ (lúc đang đọc phản hồi POST) không
+// bị mất — vẽ xong thì dùng bản mới hơn giữa tóm tắt (chụp ở `seq`) và sự kiện đã nhận.
+const latestJobEvents = new Map();
+
+function freshest(job, seq) {
+  const event = latestJobEvents.get(job.id);
+  return event && event.seq > seq ? event.job : job;
+}
+
+function jobIndexes(id) {
+  return currentResults.flatMap((r, idx) => (r && r._job === id ? [idx] : []));
+}
+
+function jobErrorResult(r, message) {
+  return { task: { ...(r.task || {}) }, errors: [message] };
+}
+
+// 1 sự kiện / tóm tắt job -> cập nhật khung giữ chỗ, hoặc vẽ kết quả khi job kết thúc.
+async function onJob(job) {
+  const idxs = jobIndexes(job.id);
+  if (!idxs.length) return;
+  const cur = currentResults[idxs[0]];
+  if (!cur._pending || cur._finishing) return;
+  const keep = { _slot: cur._slot, _prev: cur._prev, _cancelling: cur._cancelling };
+  if (job.status === "queued" || job.status === "running") {
+    const next = jobPending(job, keep);
+    idxs.forEach((idx) => (cur._pending === next._pending ? updateLoadingCard(idx, next) : placeResult(idx, next)));
+    updateBatchStatus();
+    return;
+  }
+  cur._finishing = true;
+  let result;
+  if (job.status === "done") {
+    try {
+      const res = await fetch(`/api/jobs/${job.id}`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.result) throw new Error(data.detail || `Lỗi HTTP ${res.status}`);
+      result = data.result;
+    } catch (err) {
+      result = jobErrorResult(cur, `Không tải được kết quả: ${err.message}`);
+    }
+    await ensureSchemas();
+  } else if (cur._prev) {  // tìm lại bị hủy / lỗi -> giữ hồ sơ cũ
+    result = cur._prev;
+    statusEl.className = job.status === "error" ? "status error" : "status";
+    statusEl.textContent = job.status === "cancelled"
+      ? `Đã hủy tìm kiếm lại ${cur.task.entity_name}; giữ kết quả cũ.`
+      : `Lỗi khi tìm kiếm lại ${cur.task.entity_name}: ${job.error || ""}`;
+  } else {
+    result = jobErrorResult(cur, job.status === "cancelled" ? "Đã hủy lần thu thập (kết quả dở dang không lưu)."
+      : `Lỗi hệ thống: ${job.error || "không rõ"}`);
+  }
+  const cancelled = job.status === "cancelled" && !cur._prev;
+  jobIndexes(job.id).forEach((idx) => placeResult(idx, { ...result, _job: job.id, _slot: currentResults[idx]._slot,
+    ...(cancelled ? { _cancelled: true } : {}) }));
+  if (job.status === "done" && !job.from_store) loadStored();
+  updateBatchStatus();
+}
+
+// Cùng trạng thái (chạy -> chạy): chỉ thay phần tiến độ, giữ nguyên khung (không mất focus nút Hủy).
+function updateLoadingCard(idx, r) {
+  currentResults[idx] = r;
+  const box = document.querySelector(`#rec-${idx} .job-progress`);
+  if (box) box.innerHTML = jobProgressHtml(r);
+}
+
+// Dòng trạng thái dưới nút "Thu thập" + khóa nút trong lúc lô còn job chưa xong.
+function updateBatchStatus() {
+  const jobRecs = currentResults.filter((r) => r && r._job);
+  const pending = jobRecs.filter((r) => r._pending);
+  if (pending.length) {
+    batchOpen = true;
+    submitBtn.disabled = true;
+    freeSubmitBtn.disabled = true;
+    // Chỉ đổi khi 1 hồ sơ bắt đầu / xong (vùng role=status: không đọc lại mỗi trang xong); việc chi tiết nằm trong khung
+    // hồ sơ. Nhiều hồ sơ chạy cùng lúc (Cài đặt > Chung) -> đếm số đang chạy / đang chờ / đã xong.
+    const running = pending.filter((r) => r._pending === "running");
+    const done = jobRecs.length - pending.length;
+    const waiting = pending.length - running.length;
+    const text = running.length === 1 && pending.length === 1
+      ? `Đang thu thập ${running[0].task.entity_name} · xong ${done}/${jobRecs.length}…`
+      : running.length
+        ? `Đang thu thập ${running.length} hồ sơ${waiting ? `, ${waiting} đang chờ` : ""} · xong ${done}/${jobRecs.length}…`
+        : `Đang chờ ${pending.length} hồ sơ…`;
+    statusEl.className = "status";
+    if (statusEl.textContent !== text) statusEl.textContent = text;
+    return;
+  }
+  if (!batchOpen) return;
+  batchOpen = false;
+  submitBtn.disabled = false;
+  freeSubmitBtn.disabled = false;
+  const fromStore = jobRecs.filter((r) => r.from_store).length;
+  const cancelled = jobRecs.filter((r) => r._cancelled).length;
+  const failed = jobRecs.filter((r) => !r._cancelled && !hasValue(r.merged_entity || {}) && (r.errors || []).length).length;
+  statusEl.className = failed ? "status error" : "status";
+  statusEl.textContent = `Xong ${jobRecs.length} hồ sơ${fromStore ? ` · ${fromStore} lấy từ kho` : ""}`
+    + `${cancelled ? ` · ${cancelled} đã hủy` : ""}`
+    + `${failed ? ` · ${failed} lỗi (kiểm tra tools :8000, extractor :8001 rồi bấm “Tìm kiếm toàn bộ”)` : ""}.`;
+  loadStored();
+}
+
+// 1 luồng SSE chung cho mọi job (trình duyệt giới hạn ~6 kết nối / máy chủ). Máy chủ đóng luồng mỗi 30 s, trình
+// duyệt tự nối lại kèm Last-Event-ID -> nhận lại sự kiện bị lỡ; "reset" (planner khởi động lại) -> resyncJobs.
+function ensureJobStream(since) {
+  if (jobStream || typeof EventSource === "undefined") return;
+  jobStream = new EventSource(`/api/jobs/events${since != null ? `?since=${since}` : ""}`);
+  jobStream.addEventListener("job", (e) => {
+    try {
+      const event = JSON.parse(e.data);
+      latestJobEvents.set(event.job.id, event);
+      onJob(event.job);
+    } catch (err) { console.error(err); }
+  });
+  jobStream.addEventListener("reset", resyncJobs);
+}
+
+async function resyncJobs() {
+  for (const r of currentResults.filter((x) => x && x._job && x._pending)) {
+    try {
+      const res = await fetch(`/api/jobs/${r._job}`);
+      if (res.status === 404) {
+        onJob({ id: r._job, status: "error", error: "planner đã khởi động lại, lần thu thập bị dừng (chưa lưu kết quả)." });
+      } else if (res.ok) {
+        onJob(await res.json());
+      }
+    } catch (err) { /* máy chủ chưa lên lại: luồng SSE tự nối lại rồi gửi reset lần nữa */ }
+  }
+}
+
+// Mở trang: lô gần nhất còn chạy (hoặc vừa xong) -> vẽ lại đúng thứ tự, kết quả đã xong tải ngay, nghe tiếp tiến độ.
+async function restoreJobs() {
+  let snap;
+  try {
+    const res = await fetch("/api/jobs");
+    if (!res.ok) return;
+    snap = await res.json();
+  } catch (err) { return; }
+  ensureJobStream(snap.seq);
+  const batch = snap.batch;
+  if (!batch || !batch.jobs.length || currentResults.length) return;
+  const recent = batch.finished_at && Date.now() - Date.parse(batch.finished_at) < RESTORE_MINUTES * 60000;
+  if (!batch.active && !recent) return;
+  currentBatch = batch.id;
+  batchOpen = batch.active;
+  renderAllResults(batch.jobs.map((job, slot) => jobPending(job, { _slot: slot })));
+  batch.jobs.forEach((job) => onJob(freshest(job, snap.seq)));
+  if (!batch.active) {
+    statusEl.className = "status";
+    statusEl.textContent = `Lần thu thập gần nhất (xong lúc ${fmtStoredAt(batch.finished_at)}) · ${batch.jobs.length} hồ sơ.`;
+  }
+}
+
+// Khung hồ sơ giữ chỗ: đang chờ (vị trí trong hàng), hoặc việc đang làm + số đếm + đồng hồ (jobProgressHtml).
 let loadingTimer = null;
 
 function loadingRecordHtml(r, idx) {
   const task = r.task || {};
-  const body = r._pending === "waiting"
-    ? '<p class="loading-line">Đang chờ · các hồ sơ được thu thập lần lượt</p>'
-    : `<p class="loading-line">${r._partial ? "Đang tìm phần còn thiếu" : "Đang thu thập"} · <b data-elapsed="${r._t0}">${elapsedText(r._t0)}</b> · ${r._partial ? "giữ dữ liệu đã có → tìm các trường còn trống → trích xuất → gộp" : "tìm nguồn → đọc trang → trích xuất → kiểm tra"}</p>
-       <div class="skeleton" aria-hidden="true"><i style="width:58%"></i><i style="width:86%"></i><i style="width:72%"></i><i style="width:80%"></i></div>`;
+  const info = r._jobInfo || {};
+  // Góc phải như hồ sơ đã xong ("Hồ sơ Tỉnh · thu thập lúc …" + nút): kiểu tìm · thời gian đã chạy + nút Hủy.
+  const when = r._pending === "running"
+    ? `<div>${JOB_MODE_LABELS[info.mode] || "Thu thập mới"} · đã chạy <b data-elapsed="${r._t0}">${elapsedText(r._t0)}</b></div>` : "";
+  const cancel = r._job
+    ? (r._pending === "running"
+      ? `<div class="actions"><button type="button" class="secondary job-cancel" data-job="${escapeHtml(r._job)}"${r._cancelling ? ' aria-disabled="true"' : ""}
+          title="Dừng lần thu thập này (phần đã chạy vẫn tính phí, kết quả dở dang không lưu)">${r._cancelling ? "Đang dừng…" : "Dừng thu thập"}</button></div>`
+      : `<div class="actions"><button type="button" class="secondary job-cancel" data-job="${escapeHtml(r._job)}"${r._cancelling ? ' aria-disabled="true"' : ""}
+          title="Bỏ hồ sơ này khỏi hàng chờ (chưa chạy, chưa tốn phí)">Bỏ khỏi hàng</button></div>`)
+    : "";
   return `<article class="record is-loading" id="rec-${idx}" aria-busy="true">
     <header class="record-head"><div><h3 class="record-title">${escapeHtml(task.entity_name || "")}</h3>
-      <div class="record-sub">${escapeHtml(ENTITY_TYPE_LABELS[task.entity_type] || "")}</div></div></header>
-    ${body}
+      <div class="record-sub">${escapeHtml(ENTITY_TYPE_LABELS[task.entity_type] || "")}</div></div>
+      ${when || cancel ? `<div class="record-ref">${when}${cancel}</div>` : ""}</header>
+    <div class="job-progress">${jobProgressHtml(r)}</div>
+    ${r._pending === "running" ? '<div class="skeleton" aria-hidden="true"><i style="width:58%"></i><i style="width:86%"></i><i style="width:72%"></i><i style="width:80%"></i></div>' : ""}
   </article>`;
+}
+
+// Người dùng chỉ cần biết việc gì đang làm và đã xong bao nhiêu phần (không cần số trang / lượt tìm): câu tóm tắt của
+// máy chủ (`text`); việc đếm được -> thanh tiến độ theo done/total, không đếm được -> dấu ... chạy lặp thay cho thanh.
+// Kiểu tìm + thời gian đã chạy nằm ở góc phải đầu hồ sơ. Đang chờ: vị trí trong hàng.
+const JOB_MODE_LABELS = { partial: "Tìm phần còn thiếu", full: "Tìm lại toàn bộ" };
+
+function jobProgressHtml(r) {
+  const info = r._jobInfo || {};
+  if (r._pending === "waiting") {
+    return `<p class="job-now">Đang chờ${info.queue_position ? `, thứ ${info.queue_position} trong hàng` : ""}</p>
+      <p class="job-meta">Bắt đầu khi một hồ sơ đang chạy xong.</p>`;
+  }
+  const text = info.text || "Đang chuẩn bị";
+  if (!(info.total > 0)) {
+    // 3 chấm chạy lặp ở ĐÚNG chỗ thanh tiến độ (progressbar không giá trị = chưa biết bao nhiêu phần)
+    return `<p class="job-now">${escapeHtml(text)}</p>
+      <div class="job-dots" role="progressbar" aria-label="${escapeHtml(text)}"><i></i><i></i><i></i></div>`;
+  }
+  const pct = Math.round(Math.min(100, (info.done / info.total) * 100));
+  return `<p class="job-now">${escapeHtml(text)}</p>
+    <div class="job-meter" role="progressbar" aria-label="${escapeHtml(text)}" aria-valuemin="0" aria-valuemax="100"
+      aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>`;
 }
 
 function elapsedText(t0) {
@@ -1327,7 +1530,7 @@ freeQuestionEl.addEventListener("keydown", (e) => {
 // ---------------------------------------------------------------------
 // Render toàn bộ hồ sơ — mỗi task (tỉnh/KCN đã chọn) 1 hồ sơ riêng.
 // ---------------------------------------------------------------------
-let currentResults = [];  // hồ sơ đang hiển thị (để "Chạy lại" thay đúng 1 mục); mục chưa xong = pendingResult
+let currentResults = [];  // hồ sơ đang hiển thị (để "Chạy lại" thay đúng 1 mục); mục chưa xong = jobPending
 let currentRecords = [];  // recordHtml() của từng hồ sơ (độ đầy đủ cho mục lục); null = mục chưa xong
 
 function fmtStoredAt(iso) {
@@ -1362,8 +1565,18 @@ function placeResult(idx, r) {
   currentRecords[idx] = r._pending ? null : recordHtml(r, idx);
   const el = document.getElementById(`rec-${idx}`);
   if (!el) return;
+  // Vẽ lại cả khung xóa phần tử đang có focus bàn phím -> focus rơi về đầu trang. Giữ lại: nút dừng / bỏ khỏi hàng mới
+  // nếu khung vẫn đang chạy / chờ, không thì tên hồ sơ (kết quả vừa tới).
+  const hadFocus = el.contains(document.activeElement);
   el.outerHTML = r._pending ? loadingRecordHtml(r, idx) : currentRecords[idx].html;
   const fresh = document.getElementById(`rec-${idx}`);
+  if (hadFocus && fresh) {
+    const target = fresh.querySelector(".job-cancel") || fresh.querySelector(".record-title");
+    if (target) {
+      if (!target.matches("button") && !target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
+    }
+  }
   if (r._pending) {
     startLoadingTimer();
   } else {
@@ -1399,7 +1612,7 @@ function renderResultsIndex() {
         <td>${r._pending === "running" ? "Đang thu thập" : "Đang chờ"}</td></tr>`;
     }
     const { tally, filled, total } = currentRecords[idx];
-    const state = r.from_store ? "Lấy từ kho" : (!hasValue(r.merged_entity || {}) && (r.errors || []).length ? "Lỗi" : "Vừa thu thập");
+    const state = r.from_store ? "Lấy từ kho" : r._cancelled ? "Đã hủy" : (!hasValue(r.merged_entity || {}) && (r.errors || []).length ? "Lỗi" : "Vừa thu thập");
     return `<tr>
       <td><button type="button" class="link-btn" data-goto-rec="${idx}">${escapeHtml(recordTitle(r, idx))}</button></td>
       <td>${escapeHtml(ENTITY_TYPE_LABELS[(r.task || {}).entity_type] || "")}</td>
@@ -1518,23 +1731,43 @@ resultsContainer.addEventListener("click", async (event) => {
     }
     return;
   }
+  const cancel = event.target.closest(".job-cancel");
+  if (cancel) {
+    if (cancel.getAttribute("aria-disabled") === "true") return;  // đã bấm, đang chờ máy chủ dừng
+    const id = cancel.dataset.job;
+    jobIndexes(id).forEach((i) => { currentResults[i]._cancelling = true; });
+    cancel.setAttribute("aria-disabled", "true");  // KHÔNG `disabled`: trình duyệt sẽ bỏ focus khỏi nút ngay
+    if (cancel.textContent.trim() === "Dừng thu thập") cancel.textContent = "Đang dừng…";  // đang chờ: bỏ khỏi hàng ngay
+    try {
+      const res = await fetch(`/api/jobs/${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (res.ok) onJob(await res.json());  // job đang chờ: hủy ngay; đang chạy: "cancelled" tới qua SSE
+    } catch (err) {
+      statusEl.className = "status error";
+      statusEl.textContent = `Không hủy được: ${err.message}`;
+    }
+    return;
+  }
   const btn = event.target.closest(".rerun-btn");
   if (!btn) return;
   const idx = Number(btn.dataset.idx);
   const old = currentResults[idx] || {};
   const task = old.task || {};
   const partial = btn.dataset.mode === "partial";
-  placeResult(idx, { ...pendingResult(task.entity_type, task.entity_name, "running"), _partial: partial });
-  const list = currentResults;  // bấm "Thu thập" lô mới trong lúc chờ -> không ghi kết quả vào lô mới
+  btn.disabled = true;
   try {
-    const result = await askOne({ entity_type: task.entity_type, name: task.entity_name,
-      ...(partial ? { partial: true } : { force_refresh: true }) });
-    await ensureSchemas();
-    if (currentResults === list) placeResult(idx, result);
-    loadStored();
+    const data = await postJobs({
+      items: [{ entity_type: task.entity_type, name: task.entity_name, ...(partial ? { partial: true } : { force_refresh: true }) }],
+      batch: currentBatch, slot: old._slot,
+    });
+    currentBatch = data.batch;
+    ensureJobStream(data.seq);
+    const job = data.jobs[0];
+    if (currentResults[idx] !== old) return;  // danh sách đã đổi trong lúc gửi
+    placeResult(idx, jobPending(job, { _slot: job.slot, _prev: { ...old, _job: undefined } }));
+    onJob(freshest(job, data.seq));
+    updateBatchStatus();
   } catch (err) {
-    if (currentResults !== list) return;
-    placeResult(idx, old);
+    btn.disabled = false;
     statusEl.className = "status error";
     statusEl.textContent = `Lỗi khi tìm kiếm ${partial ? "một phần" : "toàn bộ"} ${task.entity_name}: ${err.message}`;
   }
@@ -2074,9 +2307,15 @@ function renderUsedUrls(data) {
     });
   });
   if (!main.length) return "";
+  // giá trị nguồn (agent/source_value.py): % trường schema trang trích được giá trị hợp lệ
+  const values = (((data.validation_feedback || {}).source_value || {}).pages) || {};
+  const valueText = (url) => {
+    const v = values[url];
+    return v ? ` · giá trị ${String(v.pct).replace(".", ",")}% (${v.fields} trường)` : "";
+  };
   return `<details class="record-section"><summary>Nguồn đã dùng (${main.length})</summary><ol class="src-list">${main
     .map(({ url, extra }) => `<li><a data-href="${escapeHtml(url)}">${escapeHtml(titles[url] || hostOf(url))}</a>
-      <span class="host">${escapeHtml(hostOf(url))}${extra ? ` · ${extra}` : ""}</span></li>`)
+      <span class="host">${escapeHtml(hostOf(url))}${extra ? ` · ${extra}` : ""}${valueText(url)}</span></li>`)
     .join("")}</ol></details>`;
 }
 
@@ -2462,7 +2701,11 @@ const powerConfirmBtn = document.getElementById("powerConfirm");
 const powerStatusEl = document.getElementById("powerStatus");
 
 powerBtn.addEventListener("click", () => {
-  document.getElementById("powerBusy").hidden = !submitBtn.disabled;  // đang chạy lô thu thập
+  const busyEl = document.getElementById("powerBusy");
+  busyEl.hidden = !currentResults.some((r) => r && r._job && r._pending);  // đang chạy lô thu thập
+  fetch("/api/jobs").then((res) => res.json()).then((snap) => {  // kể cả job gửi từ tab khác
+    if ((snap.active || []).length) busyEl.hidden = false;
+  }).catch(() => {});
   powerStatusEl.textContent = "";
   powerConfirmBtn.disabled = false;
   powerDialog.showModal();
@@ -2483,6 +2726,7 @@ powerConfirmBtn.addEventListener("click", async () => {
     return;
   }
   powerDialog.close();
+  if (jobStream) { jobStream.close(); jobStream = null; }
   [...navButtons, powerBtn].forEach((b) => { b.disabled = true; });
   document.querySelector(".main").innerHTML = `<section class="view wrap"><h1>Hệ thống đã tắt</h1>
     <div class="results-empty">Đã dừng tools (:8000), extractor (:8001) và giao diện web. Bật lại: chạy
@@ -2691,10 +2935,16 @@ function renderLayer1() {
   document.getElementById("layer1Body").innerHTML = `
     ${toggleField("layer1.link_store", "Dùng kho link",
       "Link đã thu thập sẵn (chủ đầu tư, danh bạ, cổng nhà nước) đặt trước kết quả Tavily, không tính vào số URL bên dưới.")}
+    ${toggleField("layer1.link_save", "Tự lưu nguồn tốt vào kho link",
+      "Sau mỗi lần chạy, chấm điểm từng trang = % trường schema trang trích được giá trị hợp lệ (có evidence). Trang đạt ngưỡng được lưu vào kho link và dùng ở lần chạy sau; link kho được xếp theo điểm.")}
+    ${toggleField("layer1.skip_broken", "Bỏ qua URL hỏng (mọi lớp)",
+      "Kho URL hỏng: trang 404/410, không đọc được, không có chữ (hỏng chung) hoặc không nhắc tên thực thể / trích đủ pass mà 0 trường hợp lệ (hỏng riêng thực thể). Lỗi tạm (timeout, 403…) tính từ lần thứ 2. Áp dụng cả khi tìm toàn bộ, kể cả link kho.")}
     <div class="set-grid">
+      ${numberField("layer1.link_save_min_pct", "Ngưỡng giá trị nguồn để tự lưu (%)", { min: 0, max: 100, step: 0.5,
+        help: "Tỉnh 61 trường, KCN 63 trường: 5% ≈ 3 trường hợp lệ." })}
       ${numberField("layer1.max_sources", "Số URL Tavily đem trích xuất", { min: 1, max: 15 })}
-      ${numberField("layer1.search_max_results", "Số kết quả mỗi lần tìm", { min: 1, max: 20,
-        help: "Áp dụng cho cả lớp 2. Tools luôn thêm 1 kết quả domain ưu tiên ở lần tìm chính." })}
+      ${numberField("layer1.search_max_results", "Số kết quả lấy về mỗi lần tìm (trước khi lọc)", { min: 1, max: 20,
+        help: "Lớp 2, 3: lấy về chừng này kết quả, bỏ URL trùng / đã dùng / hỏng rồi mới lấy số URL đem trích. Lớp 1 thì lấy đúng số URL Tavily ở ô trên trước, rồi mới bỏ URL trùng kho / hỏng (không lấy bù). Tavily không tính thêm credit theo số kết quả. Tools luôn thêm 1 kết quả domain ưu tiên ở lần tìm chính." })}
     </div>
     <div class="sub-title">Nhóm thông tin trích xuất (pass)</div>
     <div class="pass-cols">${passBoxes}</div>`;
@@ -2748,11 +2998,13 @@ function renderGeneral() {
       "Hồ sơ đã có trong kho thì hiện lại, không chạy lại (dù khác phiên bản, cài đặt hay đã lâu); muốn tìm lại 1 hồ sơ thì bấm “Tìm kiếm một phần” (giữ dữ liệu đã có, chỉ tìm trường còn trống) hoặc “Tìm kiếm toàn bộ”. Tắt = luôn chạy lại pipeline (tốn tiền).")}
     ${toggleField("general.save_scraped", "Lưu văn bản các trang đã tải", "output/<thực thể>/scrape/")}
     <div class="set-grid">
+      ${numberField("general.parallel_jobs", "Số hồ sơ chạy cùng lúc", { min: 1, max: 8,
+        help: "Hồ sơ nào xong trước hiện trước. Giới hạn Tavily và số trang trích xuất bên dưới tính chung cho mọi hồ sơ đang chạy, nên tăng số này không vượt hạn mức; tổng chi phí không đổi." })}
       ${numberField("general.extract_concurrency", "Số trang trích xuất cùng lúc", { min: 1, max: 20,
-        help: "Gặp lỗi 429 của OpenAI thì giảm." })}
+        help: "Chung cho mọi hồ sơ đang chạy. Gặp lỗi 429 của OpenAI thì giảm." })}
       ${numberField("general.extract_timeout_seconds", "Chờ trích xuất tối đa (giây / trang)", { min: 30, max: 900 })}
       ${numberField("general.tavily_rpm", "Giới hạn request Tavily / phút", { min: 10, max: 1000,
-        help: "Áp dụng cho lớp 2 + lớp 3 (key dev: 100)." })}
+        help: "Chung cho mọi lớp và mọi hồ sơ đang chạy (gói Tavily miễn phí: 100 / phút / tài khoản)." })}
       ${numberField("general.max_tavily_per_task", "Tổng request Tavily tối đa / task (mọi lớp)", { min: 0, max: 1000,
         help: "1 request ≈ 1 credit (0,005–0,008 USD khi trả phí). Lớp 2 bị cắt trường cuối danh sách nếu vượt; lớp 3 nhận phần còn lại. 0 = không giới hạn." })}
     </div>`;
@@ -3083,6 +3335,7 @@ appearanceBodyEl.addEventListener("change", (e) => {
 });
 
 renderAllResults([]);
+restoreJobs();
 loadProvinceData();
 loadStored();
 ensureSchemas();

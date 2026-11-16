@@ -27,6 +27,15 @@ from app.models.entity import (
 from app.models.evidence import FieldEvidence
 from app.extraction.salvage import coerce_fields, salvage
 from app.normalization.field_units import load_specs
+from app.normalization.units import number_readings
+
+
+class NumberReading(BaseModel):
+    """1 số LLM chép dưới dạng chữ + số nó hiểu (B2, EXTRACTION 22). `number` nhận cả chữ: mục đọc không ra số bị bỏ khi
+    dùng (units.readings_table), không làm hỏng cả pass."""
+
+    text: str
+    number: Optional[float | str] = None
 
 
 # ---------------------------------------------------------------------------
@@ -47,7 +56,8 @@ class _PassBase(BaseModel):
         if not isinstance(data, dict):
             return data
         data = {key: value for key, value in data.items() if value is not None}
-        data = coerce_fields(cls, data, _pass_units(cls))
+        with number_readings(data.get("number_readings")):  # ép "6,500" theo cách đọc của LLM (cùng pass)
+            data = coerce_fields(cls, data, _pass_units(cls))
         for key, value in list(data.items()):
             # null bên trong dict (vd energy_price.gas = null) cũng bỏ, kể cả DataPoint rỗng value.
             if isinstance(value, dict) and key != "field_evidence":
@@ -88,6 +98,9 @@ class _PassBase(BaseModel):
     # Mục LLM trả về nhưng không ép được về kiểu của trường: tên trường của pass (+ ".khóa" / "[i]") -> giá trị gốc.
     raw_values: dict[str, Any] = Field(default_factory=dict)
 
+    # Số LLM chép dưới dạng chữ trong giá trị các trường + số nó hiểu (prompt: NUMBER READINGS).
+    number_readings: list[NumberReading] = Field(default_factory=list)
+
     # Tên trường của pass -> đường dẫn trong entity cuối (vd "social_description" ->
     # "social_infrastructure.description"). Khai báo ở từng pass bên dưới.
     FIELD_PATHS: ClassVar[dict[str, str]] = {}
@@ -122,7 +135,7 @@ class _PassBase(BaseModel):
 
     def has_data(self) -> bool:
         """True when at least one extracted field (not evidence/type) is non-empty."""
-        skip = {"field_evidence", "entity_type"}
+        skip = {"field_evidence", "entity_type", "number_readings"}
         return any(
             value not in (None, "", [], {})
             and not (isinstance(value, BaseModel) and not value.model_dump(exclude_none=True))
@@ -263,16 +276,22 @@ def _empty(value: Any) -> bool:
 
 def build_intermediate(*passes: Optional[_PassBase], collected_year: int | None = None) -> dict[str, Any]:
     """Tầng trung gian: {đường dẫn schema: giá trị như LLM trả} + "_meta" + "_raw_values" (từ bước ép kiểu)
-    + "_evidence" ({đường dẫn: câu trích nguồn} — luật ánh xạ dùng để nhận ra "giai đoạn / phân khu").
+    + "_evidence" ({đường dẫn: câu trích nguồn} — luật ánh xạ dùng để nhận ra "giai đoạn / phân khu")
+    + "_number_readings" ([{text, number}] của mọi pass — ánh xạ / ánh xạ lại đọc số mơ hồ theo bảng này).
     `_meta.schema` = 2 (schema v2, 2026-10-30): tầng trung gian không có khóa này là của schema v1 -> mapping đổi khóa."""
     from datetime import datetime, timezone
 
     meta: dict[str, Any] = {"collected_year": collected_year or datetime.now(timezone.utc).year, "schema": 2}
     inter: dict[str, Any] = {"_meta": meta}
+    readings: list[dict[str, Any]] = []
     for p in passes:
         if p is None:
             continue
-        dumped = p.model_dump(exclude={"field_evidence", "raw_values"})
+        for reading in p.number_readings:
+            item = reading.model_dump()
+            if item not in readings:
+                readings.append(item)
+        dumped = p.model_dump(exclude={"field_evidence", "raw_values", "number_readings"})
         for name, path in p.FIELD_PATHS.items():
             if not _empty(dumped.get(name)):
                 inter[path] = dumped[name]
@@ -283,6 +302,8 @@ def build_intermediate(*passes: Optional[_PassBase], collected_year: int | None 
                 if ev.source_text}
     if evidence:
         inter["_evidence"] = evidence
+    if readings:
+        inter["_number_readings"] = readings
     return inter
 
 
@@ -305,6 +326,11 @@ def entity_from_intermediate(
 
     result = map_intermediate(kind, inter)
     data, raw = result.data, dict(result.raw_values)
+    # Sự kiện đọc số của lần ánh xạ này đi kèm tầng trung gian (`_number_checks`, tính lại mỗi lần ánh xạ) để bước
+    # chuẩn hóa / ánh xạ lại đưa vào ghi chú của document.
+    inter = {k: v for k, v in inter.items() if k != "_number_checks"}
+    if result.number_events:
+        inter["_number_checks"] = result.number_events
     meta = dict(field_evidence=evidence or {}, derivations=result.derivations, intermediate=inter)
     for _ in range(6):
         try:

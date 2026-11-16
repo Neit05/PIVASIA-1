@@ -73,10 +73,24 @@ class ToolsClient:
         )
 
     async def scrape(self, urls: list[str]) -> list[dict[str, Any]]:
-        """Gọi POST /api/v1/scrape."""
+        """Gọi POST /api/v1/scrape. Trang bị chuyển hướng (tools trả `url` = URL đích) -> gắn `requested_url` = URL đã gửi
+        (tools trả đúng thứ tự, 1 trang / URL — kể cả trang lấy qua Tavily dự phòng), để biết URL gửi đi đã được đọc."""
         logger.info("Gọi scrape cho %d URL", len(urls))
         result = await self._post("/api/v1/scrape", {"urls": urls})
         # API trả về 1 list ở top-level theo spec
         if isinstance(result, list):
-            return result
-        return result.get("results", []) if isinstance(result, dict) else []
+            pages = result
+        else:
+            pages = result.get("results", []) if isinstance(result, dict) else []
+        return tag_requested_urls(urls, pages)
+
+
+def tag_requested_urls(urls: list[str], pages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Ghép trang với URL đã gửi theo thứ tự; số trang khác số URL -> không ghép (không đoán)."""
+    if len(pages) != len(urls):
+        logger.warning("scrape trả %d trang cho %d URL -> không gắn requested_url", len(pages), len(urls))
+        return pages
+    for url, page in zip(urls, pages):
+        if isinstance(page, dict) and page.get("url") and page.get("url") != url:
+            page["requested_url"] = url
+    return pages
